@@ -8,6 +8,9 @@ module Marola.Server.Views
   ( url,
     notice,
     loginPath,
+    loginPage,
+    loginChallengePage,
+    tr,
     submitPage,
     studiesPage,
     studyPage,
@@ -201,13 +204,122 @@ tombstone s = el "span" [cls "status off"] [el "i" [] [], text s]
 -- ---- /submit -------------------------------------------------------------------------------------
 
 loginPath :: Locale -> Text
-loginPath loc =
-  "/auth/github/login"
-    <> case loc.language of
-      En -> "?lang=en"
-      Ja -> "?lang=ja"
-      ZhHant -> "?lang=zh-Hant"
-      PtBr -> ""
+loginPath loc = "/auth/github/login" <> langSuffix loc
+
+langSuffix :: Locale -> Text
+langSuffix loc = case loc.language of
+  En -> "?lang=en"
+  Ja -> "?lang=ja"
+  ZhHant -> "?lang=zh-Hant"
+  PtBr -> ""
+
+authPath :: Locale -> Text -> Text
+authPath loc action = "/auth/github/" <> action <> langSuffix loc
+
+-- | The GitHub login the server offers when no OAuth app is configured: the visitor names the
+-- account, then proves it with a public gist, so no password or token reaches the server.
+loginPage :: Locale -> Maybe Text -> Text
+loginPage loc err =
+  loginFrame
+    loc
+    ( [ h2 (tr loc "Entrar com o GitHub" "Log in with GitHub" "GitHubでログイン" "用 GitHub 登入"),
+        p_
+          [ text
+              ( tr
+                  loc
+                  "Use a sua conta do GitHub. O marola lê só o perfil público (número, usuário e data de criação); nenhuma senha ou token passa pelo marola."
+                  "Use your GitHub account. marola reads only the public profile (number, login and creation date); no password or token passes through marola."
+                  "GitHubアカウントを使います。marolaは公開プロフィール（番号、ユーザー名、作成日）だけを読み、パスワードやトークンは受け取りません。"
+                  "使用你的 GitHub 帳號。marola 只讀取公開資料（編號、帳號與建立日期），不會收到密碼或權杖。"
+              )
+          ],
+        el
+          "form"
+          [attr "method" "POST", attr "action" (authPath loc "start"), cls "contact"]
+          [ el
+              "label"
+              []
+              [ el "span" [] [text (tr loc "Usuário do GitHub" "GitHub username" "GitHubユーザー名" "GitHub 帳號")],
+                el
+                  "input"
+                  [attr "type" "text", attr "name" "login", attr "autocomplete" "username", attr "required" "", attr "maxlength" "39"]
+                  []
+              ],
+            button (tr loc "Continuar" "Continue" "続ける" "繼續")
+          ],
+        p_
+          [ text (tr loc "Não tem conta? " "No account? " "アカウントがない場合は " "沒有帳號？"),
+            el
+              "a"
+              [attr "href" "https://github.com/signup", attr "rel" "noopener"]
+              [text (tr loc "Criar uma conta no GitHub" "Create a GitHub account" "GitHubアカウントを作成" "建立 GitHub 帳號")]
+          ]
+      ]
+        <> maybe [] (\e -> [alert e]) err
+    )
+
+-- | The second half of that login: the file name the visitor puts in a public gist. The cookie that
+-- names the same nonce is the only thing that can finish it.
+loginChallengePage :: Locale -> Text -> Text -> Maybe Text -> Text
+loginChallengePage loc login nonce err =
+  loginFrame
+    loc
+    ( [ h2 (tr loc "Confirme a conta" "Confirm the account" "アカウントを確認" "確認帳號"),
+        p_
+          [ text
+              ( tr
+                  loc
+                  ("Para provar que a conta " <> login <> " é sua, crie um gist público com o nome de arquivo abaixo. Qualquer conteúdo serve.")
+                  ("To prove the account " <> login <> " is yours, create a public gist with the file name below. Any content will do.")
+                  ("アカウント " <> login <> " が本人のものであることを確かめるため、下のファイル名で公開gistを作成してください。内容は何でもかまいません。")
+                  ("為證明帳號 " <> login <> " 屬於你，請建立一個檔名如下所示的公開 gist。內容不拘。")
+              )
+          ],
+        p_ [text (tr loc "Nome do arquivo" "File name" "ファイル名" "檔名")],
+        el "pre" [] [text ("marola-" <> nonce <> ".txt")],
+        p_
+          [ el
+              "a"
+              [attr "href" "https://gist.github.com/new", attr "target" "_blank", attr "rel" "noopener"]
+              [text (tr loc "Abrir o GitHub Gist" "Open GitHub Gist" "GitHub Gistを開く" "開啟 GitHub Gist")]
+          ],
+        p_
+          [ text
+              ( tr
+                  loc
+                  "Depois de criar o gist, volte e confirme. Você pode apagá-lo depois de entrar."
+                  "After creating the gist, come back and confirm. You can delete it after logging in."
+                  "gistを作成したら戻って確認してください。ログイン後に削除できます。"
+                  "建立 gist 後請回來確認。登入後可以刪除。"
+              )
+          ],
+        el
+          "form"
+          [attr "method" "POST", attr "action" (authPath loc "verify"), cls "contact"]
+          [button (tr loc "Já criei o gist" "I created the gist" "gistを作成しました" "我已建立 gist")],
+        p_
+          [ el
+              "a"
+              [attr "href" (authPath loc "login")]
+              [text (tr loc "Usar outra conta" "Use another account" "別のアカウントを使う" "使用其他帳號")]
+          ]
+      ]
+        <> maybe [] (\e -> [alert e]) err
+    )
+
+loginFrame :: Locale -> [Node] -> Text
+loginFrame loc children =
+  let pg =
+        PageHead
+          { slug = "login",
+            title = tr loc "Entrar | marola" "Log in | marola" "ログイン | marola" "登入 | marola",
+            description = tr loc "Entre com a sua conta do GitHub." "Log in with your GitHub account." "GitHubアカウントでログインします。" "用你的 GitHub 帳號登入。",
+            noIndex = True,
+            canonical = False,
+            current = Nothing,
+            dynamic = True
+          }
+   in Layout.page loc pg [el "article" [cls "about-body", attr "lang" (Layout.languageTag loc.language)] children]
 
 submitPage :: Locale -> Maybe Text -> Map.Map Text Text -> [FieldError] -> Text
 submitPage loc csrf values errors =
@@ -325,8 +437,10 @@ submitPage loc csrf values errors =
                     "GitHubアカウントを7日以上持つ人なら誰でも、海や海岸や水に関する研究を公開できます。研究は直ちに公開され、「未審査・医学的アドバイスではありません」の注意とともに示されます。"
                     "任何 GitHub 帳號滿 7 天的人，都可以發布關於海洋、海岸與水的研究。研究即時公開，並標示「未經審查，並非醫療建議」。"
                 )
-            ],
-          h3 (tr loc "O que o marola publica" "What marola publishes" "marolaが公開するもの" "marola 會公開什麼"),
+            ]
+        ]
+      details =
+        [ h3 (tr loc "O que o marola publica" "What marola publishes" "marolaが公開するもの" "marola 會公開什麼"),
           el
             "ul"
             []
@@ -378,28 +492,71 @@ submitPage loc csrf values errors =
               "div"
               [cls "panel"]
               [ p_
-                  [ text
+                  [ el
+                      "b"
+                      []
+                      [text (tr loc "Para enviar, você precisa de uma conta. " "Submitting needs an account. " "投稿にはアカウントが必要です。" "提交需要帳號。")],
+                    text
                       ( tr
                           loc
-                          "Para enviar, entre com o GitHub. O marola lê só o seu perfil público (número, usuário e data de criação)."
-                          "To submit, log in with GitHub. marola reads only your public profile (number, login and creation date)."
-                          "投稿するにはGitHubでログインしてください。marolaは公開プロフィール（番号、ユーザー名、作成日）しか読みません。"
-                          "如要提交，請用 GitHub 登入。marola 只讀取你的公開資料（編號、帳號與建立日期）。"
+                          "A sua conta do GitHub é a sua conta no marola, e ela precisa ter pelo menos 7 dias. O marola lê só o perfil público (número, usuário e data de criação)."
+                          "Your GitHub account is your marola account, and it must be at least 7 days old. marola reads only the public profile (number, login and creation date)."
+                          "GitHubアカウントがmarolaのアカウントです。7日以上前のものが必要です。marolaは公開プロフィール（番号、ユーザー名、作成日）だけを読みます。"
+                          "你的 GitHub 帳號就是 marola 帳號，且必須至少建立 7 天。marola 只讀取公開資料（編號、帳號與建立日期）。"
                       )
                   ],
-                p_ [primary (loginPath loc) (tr loc "Entrar com o GitHub" "Log in with GitHub" "GitHubでログイン" "用 GitHub 登入")]
+                p_
+                  [ primary (loginPath loc) (tr loc "Entrar com o GitHub" "Log in with GitHub" "GitHubでログイン" "用 GitHub 登入"),
+                    text " ",
+                    el
+                      "a"
+                      [attr "href" "https://github.com/signup", attr "rel" "noopener"]
+                      [text (tr loc "Criar uma conta no GitHub" "Create a GitHub account" "GitHubアカウントを作成" "建立 GitHub 帳號")]
+                  ]
               ]
           ]
       agents =
-        [ h3 (tr loc "Para agentes" "For agents" "エージェント向け" "給代理程式"),
+        [ h2 (tr loc "Deixe o seu agente enviar" "Let your agent handle the submission" "エージェントに投稿を任せる" "讓你的代理程式處理提交"),
           p_
             [ text
                 ( tr
                     loc
-                    "Um agente envia pela API, com uma chave que você cria na sua conta. As regras estão em "
-                    "An agent submits through the API, with a key you make in your account. The rules are in "
-                    "エージェントはAPIで投稿します。アカウントで作成したキーを使います。規則は "
-                    "代理程式透過 API 提交，使用你在帳戶中建立的金鑰。規則見 "
+                    "Se um agente de IA trabalhou com você na pasta do estudo, ele pode fazer o envio: pega o título, os autores e o resumo do PDF, pergunta o que falta, faz o ensaio e publica. Você recebe o endereço do estudo."
+                    "If an AI agent worked with you in the study's folder, it can do the submission: it takes the title, the authors and the abstract from the PDF, asks you for the rest, runs the dry run and publishes. You get the study's address back."
+                    "AIエージェントが研究のフォルダで作業した場合、投稿を任せられます。PDFからタイトル、著者、要旨を取り、不足を聞き、ドライランを行って公開します。研究のURLが返ります。"
+                    "如果 AI 代理程式曾在研究的資料夾中與你合作，它可以代你提交：從 PDF 取得標題、作者與摘要，詢問其餘欄位，執行試跑後發布。你會收到研究的網址。"
+                )
+            ],
+          h3 (tr loc "Cole no agente" "Paste into the agent" "エージェントに貼り付ける" "貼到代理程式"),
+          el
+            "pre"
+            []
+            [ text
+                "Publish the study in this folder to marola, following https://marola.dev/api/v1/skill.md exactly.\n\
+                \Ask me for the fields the PDF cannot say (authors, area, topic, repository, archive, licence, AI declaration).\n\
+                \If I have no key, open https://marola.dev/auth/github/login, follow the gist login, and make a key at\n\
+                \https://marola.dev/account; then export it as MAROLA_KEY. Run the dry run, and publish only if it passes.\n\
+                \Give me the study's URL."
+            ],
+          h3 (tr loc "Ou digite no seu terminal" "Or type at your own terminal" "または自分で端末に入力する" "或在自己的終端機輸入"),
+          el
+            "pre"
+            []
+            [ text
+                "export MAROLA_KEY=msk_...   # https://marola.dev/account\n\
+                \curl -sS -H \"Authorization: Bearer $MAROLA_KEY\" \"https://marola.dev/api/v1/studies?dry_run=1\" \\\n\
+                \  -F title=\"...\" -F \"authors=...\" -F \"abstract=<abstract.txt\" -F area=rio -F topic=water-quality \\\n\
+                \  -F rights=true -F repository=https://github.com/you/study -F archive=https://zenodo.org/records/... \\\n\
+                \  -F ai_contribution=none -F pdf=@study.pdf"
+            ],
+          p_
+            [ text
+                ( tr
+                    loc
+                    "O ensaio não guarda nada; tire o ?dry_run=1 para publicar. As duas formas fazem o mesmo trabalho: as regras completas estão em "
+                    "The dry run stores nothing; drop ?dry_run=1 to publish. The two ways do the same job: the full rules are in "
+                    "ドライランは何も保存しません。公開するには ?dry_run=1 を外します。どちらの方法も同じ処理です。詳しい規則は "
+                    "試跑不會儲存任何東西；移除 ?dry_run=1 即可發布。兩種方式做同一件事：完整規則見 "
                 ),
               link "/api/v1/skill.md" [text "/api/v1/skill.md"],
               text "."
@@ -414,7 +571,7 @@ submitPage loc csrf values errors =
         )
           { current = Nothing
           }
-   in render loc pg (top <> body <> agents)
+   in render loc pg (top <> body <> details <> agents)
 
 -- ---- /studies ------------------------------------------------------------------------------------
 

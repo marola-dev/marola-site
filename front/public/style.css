@@ -155,7 +155,7 @@ small { font-size: var(--fs-13); letter-spacing: var(--tr-13); }
  * the CSP keeps position out of inline styles. */
 .player {
   position: absolute; right: 64px; bottom: 48px;
-  width: min(420px, calc(100vw - 88px)); height: 168px;
+  width: min(420px, calc(100vw - 88px)); height: 196px;
   overflow: hidden; border-radius: var(--r-panel); box-shadow: var(--shadow-float);
   touch-action: none;
   z-index: 900;
@@ -170,6 +170,8 @@ small { font-size: var(--fs-13); letter-spacing: var(--tr-13); }
   transform: translateX(-50%); border-radius: 2px; background: var(--muted);
 }
 .player .grip:hover, .player:has(.grip:active) .grip { cursor: grabbing; }
+.player .credit { margin: 0; padding: 0 12px 6px; background: var(--surface); color: var(--muted);
+  font-size: var(--fs-12); letter-spacing: var(--tr-12); }
 .player iframe { display: block; width: 100%; height: 152px; border: 0; }
 
 /* One control everywhere: a 34 px pill with a 1px border. Hover turns the border to the accent
@@ -870,7 +872,7 @@ html:lang(pt) .addr:empty::before { content: "ainda não publicado"; }
   .watermark { left: 8px; bottom: 50px; gap: 8px; }
   .watermark .lnt { width: 70px; }
   .watermark svg { width: 18px; height: 18px; }
-  .player { left: 8px; right: 8px; bottom: 44px; width: auto; height: 168px; }
+  .player { left: 8px; right: 8px; bottom: 44px; width: auto; height: 196px; }
   .flowkey { width: 7.5rem; padding: 6px 8px; font-size: var(--fs-11); letter-spacing: var(--tr-11); }
   /* the caption under a ramp hides (the about page explains the field); a key that is only its caption keeps it */
   .flowkey > .ends ~ span:last-child { display: none; }

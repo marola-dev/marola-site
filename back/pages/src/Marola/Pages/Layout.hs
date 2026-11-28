@@ -270,7 +270,7 @@ nav loc p =
       navLink loc p "ecomonitoramento" "nav.ecomonitoramento",
       navLink loc p "about" "nav.about",
       external loc "mailto:admin@marola.dev" "nav.contact",
-      external loc "https://github.com/marola-dev/marola-research/blob/main/README.md" "nav.research",
+      external loc "https://hub.xerj.org/corpus/marola-ocean" "nav.xerj",
       navLink loc p "partners" "nav.partners",
       navLink loc p "members" "nav.members",
       navLink loc p "support" "nav.donate"

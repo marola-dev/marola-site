@@ -59,6 +59,10 @@ spec env = describe "pages" $ do
     let nav = T.concat (betweenAll "<nav class=\"sitenav\"" "</nav>" html)
     nav `shouldNotSatisfy` has "https://docs.marola.dev/"
     nav `shouldNotSatisfy` has "aria-disabled"
+  forEach env "the nav links the XERJ Hub instead of the research README" $ \_ _ html -> do
+    let nav = T.concat (betweenAll "<nav class=\"sitenav\"" "</nav>" html)
+    nav `shouldSatisfy` has "https://hub.xerj.org/corpus/marola-ocean"
+    nav `shouldNotSatisfy` has "marola-research/blob/main/README.md"
   forEach env "the nav links the studies list and the footer the submit page, in the page's language" $ \_ l html -> do
     allHrefs html `shouldContain` [Layout.dynamicPath l "studies"]
     allHrefs html `shouldContain` [Layout.dynamicPath l "submit"]

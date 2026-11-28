@@ -113,7 +113,9 @@ routes =
     Route "GET" "/api/v1/skill.md" False (\_ _ _ -> pure StudyApi.skillResponse),
     Route "GET" OpenApi.path False (\_ _ _ -> pure OpenApi.response),
     Route "GET" Github.loginPath True (\env req _ -> Github.login env req),
-    Route "GET" Github.callbackPath True (\env req _ -> Github.callback env req)
+    Route "GET" Github.callbackPath True (\env req _ -> Github.callback env req),
+    Route "POST" Github.startPath True (\env req _ -> Github.start env req),
+    Route "POST" Github.verifyPath True (\env req _ -> Github.verify env req)
   ]
     <> Web.routes
   where

@@ -22,6 +22,37 @@ import Test.Hspec
 token :: ByteString
 token = "gho_FAKE_ACCESS_TOKEN_0123456789"
 
+same :: ByteString
+same = "http://localhost"
+
+formPost :: ByteString -> Maybe ByteString -> Maybe ByteString -> [(ByteString, Text)] -> Req
+formPost url c origin pairs =
+  ( post
+      url
+      ([("Content-Type", "application/x-www-form-urlencoded")] <> maybe [] (\v -> [("Cookie", v)]) c <> maybe [] (\o -> [("Origin", o)]) origin)
+      (formBody [(k, TE.encodeUtf8 v) | (k, v) <- pairs])
+  )
+    { method = "POST"
+    }
+
+gistFriendly :: Text -> Site -> IO ()
+gistFriendly nonce site = writeIORef site.respond $ \r -> pure $ case pathOf r of
+  "/users/ana-bia" -> (200, "{\"id\":4242,\"login\":\"ana-bia\",\"created_at\":\"2020-05-06T07:08:09Z\"}")
+  "/users/ana-bia/gists" -> (200, "[" <> "{\"files\":{\"marola-" <> TE.encodeUtf8 nonce <> ".txt\":{}}}" <> "]")
+  _ -> (404, "")
+
+-- | Starts the gist login and returns the cookie value and the nonce the page printed.
+fallbackStart :: Site -> IO (ByteString, Text)
+fallbackStart site = do
+  res <- send site (formPost "/auth/github/start" Nothing (Just same) [("login", "ana-bia")])
+  res.status `shouldBe` 200
+  let value = Map.findWithDefault "" "__Host-mlogin" (cookies res)
+      nonce = case T.splitOn "." (TE.decodeUtf8 value) of
+        (_ : n : _) -> n
+        _ -> ""
+  setCookieHeader res "__Host-mlogin" `shouldSatisfy` maybe False (BS.isInfixOf "httponly")
+  pure (value, nonce)
+
 pathOf :: GithubRequest -> Text
 pathOf r = T.takeWhile (/= '?') (T.dropWhile (/= '/') (T.drop 8 r.url))
 
@@ -133,7 +164,7 @@ spec = describe "github login" $ do
     everything <- T.unlines <$> logLines site
     everything `shouldNotSatisfy` T.isInfixOf (TE.decodeUtf8 token)
 
-  it "without the client id or the secret file login answers 503 and the rest of the site works"
+  it "without an OAuth app the login offers the public-gist challenge instead of 503"
     $ forM_
       [ \c -> c {githubClientId = Nothing},
         \c -> c {githubSecretFile = Nothing},
@@ -141,8 +172,61 @@ spec = describe "github login" $ do
       ]
     $ \tweak -> withSiteWith tweak [] $ \site -> do
       login <- send site (get "/auth/github/login")
-      login.status `shouldBe` 503
+      login.status `shouldBe` 200
+      bodyText login `shouldSatisfy` T.isInfixOf "action=\"/auth/github/start\""
+      bodyText login `shouldSatisfy` T.isInfixOf "href=\"/auth/github/login?lang=ja\""
+      bodyText login `shouldNotSatisfy` T.isInfixOf "login is not configured"
       back <- send site (get "/auth/github/callback?code=c&state=s")
       back.status `shouldBe` 503
       home <- send site (get "/contact.html")
       home.status `shouldBe` 200
+
+  it "a public gist named after the cookie's nonce logs the visitor in" $
+    withSiteWith (\c -> c {githubClientId = Nothing}) [] $ \site -> do
+      (value, nonce) <- fallbackStart site
+      gistFriendly nonce site
+      done <- send site (formPost "/auth/github/verify" (Just ("__Host-mlogin=" <> value)) (Just same) [])
+      done.status `shouldBe` 303
+      header done "Location" `shouldBe` Just "/account"
+      let Just sess = setCookieHeader done "__Host-msess"
+      forM_ ["httponly", "secure", "samesite=lax"] $ \part -> sess `shouldSatisfy` BS.isInfixOf part
+      fmap (\a -> (a.login, a.createdGithubUtc)) <$> StudyStore.getAccount site.config.db 4242 >>= (`shouldBe` Just ("ana-bia", "2020-05-06T07:08:09Z"))
+
+  it "the gist challenge refuses a missing gist, a young account, a tampered cookie and an expired one" $
+    withSiteWith (\c -> c {githubClientId = Nothing}) [] $ \site -> do
+      (value, nonce) <- fallbackStart site
+      -- No gist yet.
+      writeIORef site.respond $ \r -> pure $ case pathOf r of
+        "/users/ana-bia" -> (200, "{\"id\":4242,\"login\":\"ana-bia\",\"created_at\":\"2020-05-06T07:08:09Z\"}")
+        "/users/ana-bia/gists" -> (200, "[]")
+        _ -> (404, "")
+      missing <- send site (formPost "/auth/github/verify" (Just ("__Host-mlogin=" <> value)) (Just same) [])
+      missing.status `shouldBe` 200
+      bodyText missing `shouldSatisfy` T.isInfixOf "Não encontrei o gist"
+      -- A gist, but an account younger than 7 days.
+      let young = "2026-11-10T00:00:00Z" :: ByteString
+      writeIORef site.respond $ \r -> pure $ case pathOf r of
+        "/users/ana-bia" -> (200, "{\"id\":4242,\"login\":\"ana-bia\",\"created_at\":\"" <> young <> "\"}")
+        "/users/ana-bia/gists" -> (200, "[" <> "{\"files\":{\"marola-" <> TE.encodeUtf8 nonce <> ".txt\":{}}}" <> "]")
+        _ -> (404, "")
+      tooYoung <- send site (formPost "/auth/github/verify" (Just ("__Host-mlogin=" <> value)) (Just same) [])
+      tooYoung.status `shouldBe` 200
+      bodyText tooYoung `shouldSatisfy` T.isInfixOf "pelo menos 7 dias"
+      isNothing <$> StudyStore.getAccount site.config.db 4242 >>= (`shouldBe` True)
+      -- A tampered cookie.
+      let tampered = value <> "x"
+      bad <- send site (formPost "/auth/github/verify" (Just ("__Host-mlogin=" <> tampered)) (Just same) [])
+      bad.status `shouldBe` 400
+      -- The signed challenge expires.
+      gistFriendly nonce site
+      advance site 601
+      late <- send site (formPost "/auth/github/verify" (Just ("__Host-mlogin=" <> value)) (Just same) [])
+      late.status `shouldBe` 400
+
+  it "the gist start needs the site's origin and a GitHub-shaped login" $
+    withSiteWith (\c -> c {githubClientId = Nothing}) [] $ \site -> do
+      out <- send site (formPost "/auth/github/start" Nothing (Just "https://evil.example") [("login", "ana-bia")])
+      out.status `shouldBe` 403
+      bad <- send site (formPost "/auth/github/start" Nothing (Just same) [("login", "ana bia")])
+      bad.status `shouldBe` 400
+      bodyText bad `shouldSatisfy` T.isInfixOf "usuário do GitHub"

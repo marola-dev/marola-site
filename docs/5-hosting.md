@@ -104,7 +104,7 @@ before this version runs ([The base map](#the-base-map)).
 | `MAROLA_TILES` | `data/tiles` | The folder of the base map's file, `marola.pmtiles`. `/tiles/<name>.pmtiles` is read here first, then under `MAROLA_STATIC/tiles` (the fixture of an offline build). Read-only. Without the file the map page shows its list and the note "the map did not load". |
 | `MAROLA_STUDIES_QUOTA` | `2147483648` (2 GiB) | The most bytes the stored PDFs may take. Past it, a new file gets 507. A wrong number stops the start with exit code 2. |
 | `MAROLA_GITHUB_CLIENT_ID` | unset | The client id of the GitHub OAuth app. Public. |
-| `MAROLA_GITHUB_CLIENT_SECRET_FILE` | unset | A path to the file that holds the client secret. The secret is read from that file at each login, never from an environment variable, and never logged. Without the id and the file, `/auth/github/login` answers 503 "login is not configured" and the rest of the site works. |
+| `MAROLA_GITHUB_CLIENT_SECRET_FILE` | unset | A path to the file that holds the client secret. The secret is read from that file at each login, never from an environment variable, and never logged. Without the id and the file, `/auth/github/login` offers the public-gist challenge instead, and the rest of the site works. |
 | `MAROLA_DEV` | unset | Only the value `1` enables it: the command `dev-account`, cookies without `Secure` and the `__Host-` prefix (plain HTTP), and `MAROLA_GITHUB_BASE` and `MAROLA_GITHUB_API_BASE` (a fake GitHub for tests). Never set it in the unit. |
 | `MAROLA_EMBED_FROM` | unset | The origins whose pages may frame `/embed`, one per line (`https://cantodasaguas.org`), and no other page is frameable ([Embedding the map](4-reference.md#embedding-the-map)). Unset or empty is `frame-ancestors 'none'`: the embed is refused closed. A file the box owns, like its other secrets; never a wildcard. The first entry is Canto das Águas. |
 
@@ -281,7 +281,7 @@ the public profile: id, login and the date the account was made). The owner regi
 an agent cannot do it.
 
 1. In GitHub, Settings, Developer settings, OAuth Apps, make an app. Its callback URL is
-   `https://marola.piabrota.art/auth/github/callback`. Ask for no scope.
+   `https://marola.dev/auth/github/callback`. Ask for no scope.
 2. Put the client id in `MAROLA_GITHUB_CLIENT_ID`.
 3. Write the client secret to a file only root can read, for example `/etc/marola/github-client-secret` (mode 0600).
    The unit passes it with `LoadCredential=`; systemd puts a copy in `$CREDENTIALS_DIRECTORY`, which `%d` names in
@@ -292,6 +292,14 @@ The cookies are `__Host-msess` and `__Host-mstate`, so the site must be served o
 `X-Forwarded-Proto`; the server always sets `Secure`). The server makes `csrf.key` next to `MAROLA_DB` at the first
 start (mode 0600); back it up with the database, because a restart without it only invalidates open forms.
 The upload location of nginx above covers `/submit` and `/en/submit`.
+
+**Without the OAuth app**, `/auth/github/login` does not answer 503: it offers a public-gist challenge. The visitor
+names their GitHub account, the server prints a one-time file name (`marola-<nonce>.txt`), and the visitor creates a
+public gist with that name. The server checks the gist and the account's creation date against the unauthenticated
+GitHub API, then starts the same 12-hour session. The challenge is signed in the `__Host-mlogin` cookie and lasts
+10 minutes; no password, token or secret reaches the server. The unauthenticated GitHub API allows 60 requests an
+hour per address, and one login uses two, so the fallback is for the first weeks and a small site. Configure the
+OAuth app when `github.clientId` can be set on the box; the page then uses the OAuth flow without a change here.
 
 ## systemd
 
