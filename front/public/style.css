@@ -117,6 +117,8 @@ small { font-size: var(--fs-13); letter-spacing: var(--tr-13); }
 .sitenav span, .about-body span[aria-disabled] { color: var(--muted); cursor: default; }
 .sitenav > span { opacity: .8; }
 .sitenav i, .about-body span[aria-disabled] i { font-style: normal; font-size: var(--fs-11); letter-spacing: var(--tr-mono); color: var(--muted); margin-left: 2px; }
+/* XERJ is an acronym and Hub a name: the lowercase nav keeps these capitals */
+.sitenav > a[href="https://hub.xerj.org/corpus/marola-ocean"] { text-transform: none; }
 .sitenav i::before, .about-body span[aria-disabled] i::before { content: "("; }
 .sitenav i::after, .about-body span[aria-disabled] i::after { content: ")"; }
 .navtools { display: flex; align-items: center; gap: 14px; flex: none; margin-left: auto; }
