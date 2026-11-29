@@ -211,3 +211,19 @@ spec = describe "contact" $ do
     forM_ ["0", "70000", "x", ""] $ \bad -> do
       r <- Config.fromEnv (env [("MAROLA_PORT", bad)])
       (bad, isLeft r) `shouldBe` (bad, True)
+
+  it "Config.fromEnv: MAROLA_EMBED_FROM accepts spaces, newlines and a literal \\n" $ do
+    let env pairs name = lookup name pairs
+        origins = map T.pack ["https://a.example", "https://b.example"]
+    forM_
+      [ "https://a.example https://b.example",
+        "https://a.example\nhttps://b.example",
+        "https://a.example\\nhttps://b.example"
+      ]
+      $ \value ->
+        Config.fromEnv (env [("MAROLA_EMBED_FROM", value)]) >>= \case
+          Right c -> (value, c.embedFrom) `shouldBe` (value, origins)
+          Left e -> expectationFailure e
+    Config.fromEnv (env [("MAROLA_EMBED_FROM", "  ")]) >>= \case
+      Right c -> c.embedFrom `shouldBe` []
+      Left e -> expectationFailure e

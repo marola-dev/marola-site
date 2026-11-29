@@ -147,8 +147,8 @@ attribution and a slim strip for the language.
   coliving in Campeche, with the Venus marker. Every pin's label and its hover description follow
   the page language (`pt-BR`, `en`, `ja`, `zh-Hant`). Xavier and Arvoredo are dive sites: the
   **scuba toggle** shows them with a mask marker; Campeche and Casa Örüm stay on the plain map.
-- The server frames `/embed` only for the origins in `MAROLA_EMBED_FROM`, one per line, a file on the
-  host ([hosting](docs/5-hosting.md#variables)). Every other page, and an empty list, keeps
+- The server frames `/embed` only for the origins in `MAROLA_EMBED_FROM`, separated by spaces or
+  newlines, set by the host's deploy ([hosting](docs/5-hosting.md#variables)). Every other page, and an empty list, keeps
   `frame-ancestors 'none'`: a partner asks to be added, and nobody else can frame marola. No origin
   is added by an agent.
 
