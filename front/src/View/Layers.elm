@@ -19,7 +19,8 @@ import Words
 
 
 {-| The iframe exists only while the player is open, so Spotify is not contacted before a click. Spotify's
-compact embed carries its own link to the playlist, so the player is the iframe alone. It sits beside
+compact embed carries its own link to the playlist, so the player is the iframe under a credit line
+that names both people who made the list (Spotify shows only the account that owns it). It sits beside
 the layer rail, above the attribution, not inside the rail's scrolling box (which clipped it to a
 sliver); the grip at its top edge drags it anywhere over the map: the drag lives in the update (Elm's
 own pointer subscriptions); only the moved pixels, which the CSP keeps out of inline styles, go
@@ -38,6 +39,7 @@ player model =
                 , Html.Events.preventDefaultOn "mousedown" (D.map2 PlayerDragStarted (D.field "pageX" D.int) (D.field "pageY" D.int) |> D.map (\m -> ( m, True )))
                 ]
                 []
+            , Html.p [ cls "credit" ] [ Html.text (Words.t model "player.credit") ]
             , Html.iframe
                 [ attr "src" Config.playlistEmbed
                 , attr "title" (Words.t model "player.label")

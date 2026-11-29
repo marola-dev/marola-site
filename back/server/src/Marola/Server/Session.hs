@@ -2,10 +2,13 @@
 module Marola.Server.Session
   ( sessionCookie,
     stateCookie,
+    loginCookie,
     safeEquals,
     loadKey,
     csrfToken,
     csrfValid,
+    signValue,
+    checkSigned,
     Live (..),
     current,
     setCookie,
@@ -23,6 +26,7 @@ import Data.ByteString qualified as BS
 import Data.ByteString.Char8 qualified as BC
 import Data.Char (toUpper)
 import Data.Text (Text)
+import Data.Text qualified as T
 import Data.Text.Encoding qualified as TE
 import Data.Time (NominalDiffTime, UTCTime)
 import Marola.Server.StudyStore (Account, getSession, randomBytes)
@@ -39,6 +43,11 @@ sessionCookie dev = if dev then "msess" else "__Host-msess"
 
 stateCookie :: Bool -> ByteString
 stateCookie dev = if dev then "mstate" else "__Host-mstate"
+
+-- | The login challenge of the GitHub fallback: the browser holds it, and only that browser can
+-- finish the login. It is bound to the account name, the nonce and the expiry by 'signValue'.
+loginCookie :: Bool -> ByteString
+loginCookie dev = if dev then "mlogin" else "__Host-mlogin"
 
 -- | Equal text in time that does not depend on where the texts differ.
 safeEquals :: Text -> Text -> Bool
@@ -80,6 +89,22 @@ csrfToken key sessionHash =
 
 csrfValid :: ByteString -> Text -> Text -> Bool
 csrfValid key sessionHash supplied = safeEquals (csrfToken key sessionHash) supplied
+
+-- | A value followed by an HMAC of it, for a cookie the server must read back untampered.
+signValue :: ByteString -> Text -> Text
+signValue key payload =
+  let mac = hmac key (TE.encodeUtf8 ("login:" <> payload)) :: HMAC SHA256
+   in payload <> "." <> TE.decodeUtf8 (convertToBase Base16 (convert mac :: ByteString))
+
+-- | The payload of 'signValue', or 'Nothing' when the value is not exactly what the server signed.
+checkSigned :: ByteString -> Text -> Maybe Text
+checkSigned key value = case T.breakOnEnd "." value of
+  (before, after)
+    | not (T.null before),
+      not (T.null after) ->
+        let payload = T.dropEnd 1 before
+         in if safeEquals (signValue key payload) value then Just payload else Nothing
+  _ -> Nothing
 
 data Live = Live
   { account :: Account,

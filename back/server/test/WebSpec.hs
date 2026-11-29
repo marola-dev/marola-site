@@ -99,14 +99,20 @@ spec = describe "web" $ do
     out.status `shouldBe` 200
     let html = bodyText out
     html `shouldSatisfy` T.isInfixOf "/auth/github/login"
+    html `shouldSatisfy` T.isInfixOf "Para enviar, você precisa de uma conta"
+    html `shouldSatisfy` T.isInfixOf "Deixe o seu agente enviar"
     html `shouldNotSatisfy` T.isInfixOf "<form method=\"POST\" action=\"/submit\""
     header out "Cache-Control" `shouldSatisfy` maybe False (BC.isInfixOf "no-store")
     header out "Content-Security-Policy" `shouldSatisfy` isJust
     html `shouldSatisfy` T.isInfixOf "/api/v1/skill.md"
+    enOut <- page site "/en/submit" Nothing
+    bodyText enOut `shouldSatisfy` T.isInfixOf "Submitting needs an account"
     (c, csrf) <- loggedIn site 1 "ana"
     inn <- page site "/en/submit" (Just c)
     let p = bodyText inn
     p `shouldSatisfy` T.isInfixOf "action=\"/en/submit\""
+    p `shouldSatisfy` T.isInfixOf "Let your agent handle the submission"
+    p `shouldSatisfy` T.isInfixOf "Paste into the agent"
     p `shouldSatisfy` T.isInfixOf ("name=\"csrf\" value=\"" <> csrf <> "\"")
     p `shouldNotSatisfy` T.isInfixOf "<script"
     p `shouldNotSatisfy` T.isInfixOf "style="

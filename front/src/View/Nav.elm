@@ -144,7 +144,7 @@ sections model =
         , link model "ecomonitoramento.html" "nav.ecomonitoramento"
         , link model "about.html" "nav.about"
         , link model "mailto:admin@marola.dev" "nav.contact"
-        , link model "https://github.com/marola-dev/marola-research/blob/main/README.md" "nav.research"
+        , link model "https://hub.xerj.org/corpus/marola-ocean" "nav.xerj"
         , link model "partners.html" "nav.partners"
         , link model "members.html" "nav.members"
         , link model "support.html" "nav.donate"

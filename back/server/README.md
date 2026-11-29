@@ -41,7 +41,7 @@ MAROLA_DEV=1 marola-server dev-account --login <name> --age-days <n>
 | `MAROLA_TILES` | the folder of the base map's `marola.pmtiles`, answered by byte range under `/tiles/` before the page's own `tiles/` |
 | `MAROLA_DB` | the SQLite file |
 | `MAROLA_STUDIES`, `MAROLA_STUDIES_QUOTA` | where the PDFs go, and their total size |
-| `MAROLA_GITHUB_CLIENT_ID`, `MAROLA_GITHUB_CLIENT_SECRET_FILE` | the GitHub login; without them `/auth/github/*` answers 503 |
+| `MAROLA_GITHUB_CLIENT_ID`, `MAROLA_GITHUB_CLIENT_SECRET_FILE` | the GitHub OAuth login; without them `/auth/github/login` offers the public-gist challenge, and the callback still answers 503 |
 | `MAROLA_DEV` | `1` on a developer's machine only: plain-HTTP cookies, GitHub URLs from `MAROLA_GITHUB_BASE` and `MAROLA_GITHUB_API_BASE`, and `dev-account` |
 
 ## Behaviour worth knowing

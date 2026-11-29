@@ -90,7 +90,18 @@ dynamicPath :: Language -> Text -> Text
 dynamicPath lang s = prefixOf lang <> s
 
 whereOf :: PageHead -> Language -> Text
-whereOf p lang = if p.dynamic then dynamicPath lang p.slug else path lang p.slug
+whereOf p lang
+  -- The login has one address for all four languages; its language is a query, not a path.
+  | p.slug == "login" = "/auth/github/login" <> loginQuery lang
+  | p.dynamic = dynamicPath lang p.slug
+  | otherwise = path lang p.slug
+
+loginQuery :: Language -> Text
+loginQuery = \case
+  En -> "?lang=en"
+  Ja -> "?lang=ja"
+  ZhHant -> "?lang=zh-Hant"
+  PtBr -> ""
 
 mapPath :: Language -> Text
 mapPath = \case
@@ -277,7 +288,7 @@ nav loc p =
       navLink loc p "ecomonitoramento" "nav.ecomonitoramento",
       navLink loc p "about" "nav.about",
       navLink loc p "contact" "nav.contact",
-      external loc "https://github.com/marola-dev/marola-research/blob/main/README.md" "nav.research",
+      external loc "https://hub.xerj.org/corpus/marola-ocean" "nav.xerj",
       navLink loc p "partners" "nav.partners",
       navLink loc p "members" "nav.members",
       navLink loc p "support" "nav.donate"

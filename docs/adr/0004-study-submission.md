@@ -102,9 +102,18 @@ the board's commands, the deletion of an account, and the privacy and takedown p
     shows a plain page with no text from GitHub and no stack trace. The login page language rides in the state
     cookie (`<state>.en`), so the callback returns to `/en/account`. The client id is `MAROLA_GITHUB_CLIENT_ID`; the
     secret is read from the file `MAROLA_GITHUB_CLIENT_SECRET_FILE`, never from the environment (it fits
-    systemd `LoadCredential`). Without both, login answers 503 and the rest of the site works.
-    `MAROLA_GITHUB_BASE` and `MAROLA_GITHUB_API_BASE` count only when `MAROLA_DEV=1`, so a test or the smoke script
-    can use `scripts/fake_github.mjs`; in production the code and the secret can go only to github.com.
+    systemd `LoadCredential`). Without both, `GET /auth/github/login` offers the fallback below and the rest of the
+    site works. `MAROLA_GITHUB_BASE` and `MAROLA_GITHUB_API_BASE` count only when `MAROLA_DEV=1`, so a test or the
+    smoke script can use `scripts/fake_github.mjs`; in production the code and the secret can go only to github.com.
+    **Fallback without an OAuth app.** `POST /auth/github/start` takes a GitHub login, signs `<login>.<nonce>.<expiry>.<lang>`
+    into the cookie `__Host-mlogin` (HttpOnly, Secure, SameSite=Lax, Path=/, 10 minutes) and prints the one-time file
+    name `marola-<nonce>.txt`. `POST /auth/github/verify` reads the cookie, compares the signature in constant time,
+    then reads `GET /users/<login>` and `GET /users/<login>/gists?per_page=100` from the unauthenticated GitHub API.
+    A public gist with that file name proves the visitor controls the account; a missing gist, a renamed account, an
+    account under 7 days, a tampered cookie and an expired cookie are refused with a page, and nothing is stored
+    until the account passes. The nonce is public, so the signed cookie is the secret that finishes the challenge.
+    No password, token or secret reaches the server. The unauthenticated API allows 60 requests an hour per server
+    address and one login uses two; the fallback is for a small site until the owner configures the OAuth app.
 14. **Sessions and CSRF.** A session is 32 random bytes in the cookie `__Host-msess` (HttpOnly, Secure, SameSite=Lax,
     Path=/). Only its SHA-256 is stored (table `sessions`, schema version 2). It lasts 12 hours from login, absolute;
     using it does not extend it. Logout is a POST that deletes the row. `MAROLA_DEV=1` drops `Secure` and the
@@ -197,6 +206,7 @@ the catalog loader; `Thoth.Json.Newtonsoft` comes with it and was already a pack
 | LGPD | No email stored, no IP address stored, nothing from GitHub but the id, the login and the account date. The record holds the GitHub login and id of the author, which the author published on GitHub, and the names and ORCID iDs that the author typed. The server logs no address. Account deletion on request (decision 22), the privacy and takedown pages (decision 23) | The names are personal data of the authors listed, who may not be the submitter: the board removes them on a takedown request, with `--purge` for the file. After an account deletion the rows and files stay on the server until the board purges them. The legal text of the privacy page is the project's own description of its practice and is not approved by the board or reviewed by a lawyer |
 | Cross-site request forgery | `SameSite=Lax` cookies, the Origin check, a token bound to the session in every POST form, `form-action 'self'` | A browser that sends no Origin and no Referer on a POST is refused |
 | Session theft | HttpOnly, Secure, `__Host-` cookies, only a hash stored, 12 hours, no script on any page | A person with the cookie is the account until it ends or they log out |
+| The gist challenge (fallback login) | The nonce is in the file name, the signed `__Host-mlogin` cookie is the secret, it lasts 10 minutes, and the account must be 7 days old. No token or password is involved | A public gist shows that the visitor uses marola until they delete it. The unauthenticated GitHub API allows 60 requests an hour per server address, so a flood can exhaust the fallback until the OAuth app is configured |
 
 ## Consequences
 
@@ -205,7 +215,8 @@ the catalog loader; `Thoth.Json.Newtonsoft` comes with it and was already a pack
 - nginx needs the upload location of [the hosting page](../5-hosting.md).
 - The per-key rate is in memory and resets on a restart.
 - `url` of a receipt is the study page of decision 16.
-- The owner registers the GitHub OAuth app (see [the hosting page](../5-hosting.md#the-github-login)); until then login answers 503.
+- The owner registers the GitHub OAuth app (see [the hosting page](../5-hosting.md#the-github-login)); until then
+  `/auth/github/login` uses the public-gist challenge, which needs no app or secret.
 - Disk for `MAROLA_STUDIES_QUOTA` and a backup of the folder with the database are now part of the host plan.
 - Schema version 3 rebuilds `studies` (decision 22). An older server that opens a version 3 file still reads and writes the study tables, but it does not know `purged_utc`; roll back with care.
 - A restore of a backup brings back a purged file ([the hosting page](../5-hosting.md#the-studies-and-their-backup)): the board keeps its own record of purges.

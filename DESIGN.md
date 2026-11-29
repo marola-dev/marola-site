@@ -412,9 +412,10 @@ Fjalla name or numeral is what the eye lands on, Inter explains it, mono dates a
 - **Player** (`#player`): the playlist's frame in a `--surface` panel that sits beside the layer
   rail and above the attribution, not inside the rail's scrolling box (its `overflow` used to clip
   the player to a dark sliver). It is 420 px wide at most (`min(420px, calc(100vw - 88px))`) and
-  168 px high: a 16 px grip plus Spotify's 152 px compact playlist, which carries its own link to
-  open the playlist in Spotify. The grip (a 16 px bar with a 32 px handle in `--muted`,
-  `cursor: grab`) drags the panel anywhere over the map: the drag runs in Elm's own pointer
+  196 px high: a 16 px grip, a credit line naming both people who made the list (Spotify shows only
+  the account that owns it), and Spotify's 152 px compact playlist, which carries its own link to
+  open the playlist in Spotify. The credit is mono 12 px in `--muted`. The grip (a 16 px bar with a
+  32 px handle in `--muted`, `cursor: grab`) drags the panel anywhere over the map: the drag runs in Elm's own pointer
   subscriptions and only the moved pixels go through a port, because the CSP keeps position out of
   inline styles. On a phone it is a bottom sheet, 8 px from the sides and 44 px above the bottom,
   so the attribution stays visible.
