@@ -32,8 +32,9 @@ data Config = Config
     githubSecretFile :: Maybe FilePath,
     githubBase :: Text,
     githubApiBase :: Text,
-    -- | @MAROLA_EMBED_FROM@: the origins whose pages may frame @/embed@, one per line. Empty means
-    -- nobody: @frame-ancestors 'none'@ (ADR 0008). The allowlist is a file the box owns.
+    -- | @MAROLA_EMBED_FROM@: the origins whose pages may frame @/embed@, separated by whitespace
+    -- (a literal @\\n@ survives some @Environment=@ values too). Empty means nobody:
+    -- @frame-ancestors 'none'@ (ADR 0008). The allowlist is a file the box owns.
     embedFrom :: [Text]
   }
   deriving (Show)
@@ -69,7 +70,7 @@ fromEnv get = do
       ti <- pathOf "MAROLA_TILES" "data/tiles"
       secret <- traverse absolute (nonEmpty "MAROLA_GITHUB_CLIENT_SECRET_FILE")
       let embedFrom =
-            [T.strip (T.pack line) | line <- lines (maybe "" id (get "MAROLA_EMBED_FROM")), not (T.null (T.strip (T.pack line)))]
+            T.words (T.replace "\\n" " " (T.pack (maybe "" id (get "MAROLA_EMBED_FROM"))))
       pure . Right $
         Config
           { port = p,
