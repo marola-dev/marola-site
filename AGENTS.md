@@ -59,6 +59,7 @@ app image (`marola-image`); this repo never builds the app.
 - `nix/package.nix`, `nix/elm-srcs.nix`, `nix/registry.dat`: the whole site (Haskell server and pages, Elm page)
   as one Nix package that builds with no network, for piabrota/nix-os (`just nix-build`, `just package-smoke`;
   [docs/5-hosting.md](docs/5-hosting.md#build-with-nix)). `flake.nix` exposes it as `packages.default`.
+- `site/alerts/`: `latest.json`, the CEMADEN daily bulletin as one point per IBGE intermediate region (the snapshot the build copies to `dist/alerts.json`), and `regions.json`, the region-to-centroid table. `site/alerts.schema.json` and `site/fixtures/alerts.json` are the contract and the fixture; `ALERTS.md` records the source, its freshness and its CC BY-ND licence.
 - `site/areas.json`: the areas the boards are built for. `site/fixtures/board.json`: the board the
   harness renders. `site/board.schema.json`: the board contract, vendored from the pinned image.
 - `front/`: the Elm map page. `src/` holds the domain types, the board decoder, the model, `update` (which returns
@@ -84,10 +85,10 @@ app image (`marola-image`); this repo never builds the app.
   never the HTML; the pages carry no script and no inline style. The Python builders and the old `site/static`
   files stay until the cutover.
 - `back/tools` (`marola-tools`): the repo's own checks and test harnesses, in Haskell (ADR 0007): `design-check`
-  (DESIGN.md against `style.css`; `just design-check`), `js-check`, `elm-fixtures` (`front/tests/Fixtures.elm`
+  (DESIGN.md against `style.css`; `just design-check`), `js-check`, `alerts` (refresh or check `site/alerts/latest.json` from CEMADEN's bulletin), `elm-fixtures` (`front/tests/Fixtures.elm`
   for elm-test), the server smoke checks and the fake GitHub. `marola-pages fixtures` writes `data/areas.json` and
   a board per area for an offline preview.
-- `dist/` (not in git): what the server serves, assembled by `scripts/site_build.sh` (`just dist-build`).
+- `dist/` (not in git): what the server serves, assembled by `scripts/site_build.sh` (`just dist-build`), which also copies the alerts snapshot to `dist/alerts.json`.
 - `scripts/`, the new site: `site_build.sh` (assembles `dist/`), `front_build.sh` (Vite into `front/dist`),
   `front_check.js` (the built page in a fake DOM and a MapLibre stub), `server_smoke.sh` (the built server on a
   free port, checked by `marola-tools smoke*` against `marola-tools fake-github`), `pages_parity.sh` (the pages
@@ -108,8 +109,8 @@ app image (`marola-image`); this repo never builds the app.
 - `DESIGN.md`: the visual system (tokens, type, components, contrast, known gaps) of the new site.
   `just design-check` fails when it and `front/public/style.css` drift. Inter is self-hosted in
   `front/public/vendor/fonts/`.
-- `ALERTS.md`: the CEMADEN sources an alerts section could stand on — what each publishes, its
-  freshness, its licence — and the rule that marola links out and never speaks as the alert.
+- `ALERTS.md`: the source note of the alerts layer — what CEMADEN publishes, its freshness and its
+  licence — and the rule that marola links out and never speaks as the alert.
 - `.claude/skills/site-frontend/`: the entry point for anything a visitor sees; it orders the other
   frontend skills and settles their conflicts. `ptbr-humanizer/` keeps the Portuguese natural,
   `citizen-science-site/` keeps sources, freshness, limits and the way to contribute on the page,
@@ -150,6 +151,7 @@ just back-test            # the pages' and the server's tests; `just front-test`
 just front-fmt            # elm-format --validate (`just front-fmt write` formats); `just back-fmt` is ormolu's check, same argument
 just server-smoke         # the built server on a free port, end to end
 just design-check         # DESIGN.md against style.css
+just alerts               # refresh the CEMADEN alerts snapshot (a person reviews the diff)
 just js-check             # every JavaScript file is on scripts/js-allowlist.tsv with its reason (ADR 0007)
 just audit                # npm vulnerabilities of front/ (by hand, needs network; not in `just quality`)
 just nix-build            # nix build .#default: the whole site as one package
@@ -188,6 +190,7 @@ with the version in a comment.
 | File | Regenerate with |
 |---|---|
 | `front/tests/golden.json` | `just golden` (runs the old JavaScript; `--check` is in `just quality`) |
+| `site/alerts/latest.json` | `just alerts` (`marola-tools alerts`; a person reviews the diff before committing) |
 | `front/public/map/style.json`, `front/public/map/fonts/` | `just basemap-style` (`node scripts/basemap_style.mjs`; the colours and the layer choices are in that script; needs the network once) |
 | `site/fixtures/basemap.pmtiles` | `just basemap-extract --fixture site/fixtures/basemap.pmtiles` (pmtiles, tile-join, network) |
 | `front/public/vendor/pmtiles/pmtiles.mjs` | the command in its `INTEGRITY.txt` |

@@ -5,10 +5,12 @@ import Beach exposing (Beach)
 import Fmt
 import Html exposing (Html)
 import Html.Keyed
+import Layer
 import Model exposing (Model, Panel(..))
 import Msg exposing (Msg(..))
 import Rank
 import Ui exposing (attr, cls, idAttr)
+import View.Alerts
 import Water
 import Words
 
@@ -80,6 +82,10 @@ row model ( beach, km ) =
 
 view : Model -> Html Msg
 view model =
-    Html.aside
-        ([ idAttr "list", cls "list" ] ++ Ui.hidden (model.panel /= BeachList))
-        [ Html.Keyed.node "ol" [] (List.map (row model) (ranked model)) ]
+    if model.layer == Layer.Alerts then
+        View.Alerts.list model
+
+    else
+        Html.aside
+            ([ idAttr "list", cls "list" ] ++ Ui.hidden (model.panel /= BeachList))
+            [ Html.Keyed.node "ol" [] (List.map (row model) (ranked model)) ]

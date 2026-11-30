@@ -1,6 +1,7 @@
 -- | One executable for the repo's checks and test harnesses, so none of them needs Node (ADR 0007).
 module Marola.Tools.Main (main) where
 
+import Marola.Tools.Alerts qualified as Alerts
 import Marola.Tools.Client (newManager)
 import Marola.Tools.DesignCheck qualified as DesignCheck
 import Marola.Tools.ElmFixtures qualified as ElmFixtures
@@ -21,6 +22,7 @@ usage =
   unlines
     [ "usage: marola-tools <command> [args]",
       "  design-check [--self-test]   DESIGN.md against front/public/style.css",
+      "  alerts [--check|--self-test] the CEMADEN bulletin snapshot (site/alerts/latest.json)",
       "  js-check                     every JavaScript file is on scripts/js-allowlist.tsv",
       "  elm-fixtures                 write front/tests/Fixtures.elm for elm-test",
       "  free-port                    print a free port on 127.0.0.1",
@@ -37,6 +39,7 @@ main :: IO ()
 main =
   getArgs >>= \case
     ("design-check" : rest) -> DesignCheck.main rest
+    ("alerts" : rest) -> Alerts.main rest
     ["js-check"] -> JsCheck.main
     ["elm-fixtures"] -> ElmFixtures.main
     ["free-port"] -> freePort >>= print

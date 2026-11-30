@@ -1,5 +1,6 @@
-module Model exposing (DayEntry, MapState(..), Model, Panel(..), Status(..), TrailsFile(..), WaterFileState(..), beaches, initial, lagoonWater, trails)
+module Model exposing (AlertsState(..), DayEntry, MapState(..), Model, Panel(..), Status(..), TrailsFile(..), WaterFileState(..), beaches, initial, lagoonWater, trails)
 
+import Alerts
 import Area exposing (Area)
 import Beach exposing (Beach, Selection)
 import Board exposing (Board)
@@ -47,6 +48,14 @@ type WaterFileState
     | WaterFileMissing
 
 
+{-| The CEMADEN bulletin snapshot (`alerts.json`): the map layer's global points.
+-}
+type AlertsState
+    = AlertsPending
+    | AlertsReady Alerts.Alerts
+    | AlertsFailed
+
+
 {-| The one panel that may fill the map's left edge.
 -}
 type Panel
@@ -83,6 +92,8 @@ type alias Model =
     , trailSelected : Maybe Int
     , trailsFile : TrailsFile
     , waterFile : WaterFileState
+    , alerts : AlertsState
+    , selectedAlert : Maybe String
     , loreOpen : Bool
     , blurbOpen : Bool
     , sosOpen : Bool
@@ -93,6 +104,7 @@ type alias Model =
     , status : Status
     , zoomedOut : Bool
     , fitted : Bool
+    , alertsFitted : Bool
     , reducedMotion : Bool
     , embed : Bool
     }
@@ -136,6 +148,8 @@ initial loc path query reducedMotion =
     , trailSelected = Nothing
     , trailsFile = TrailsPending
     , waterFile = WaterFilePending
+    , alerts = AlertsPending
+    , selectedAlert = Nothing
     , loreOpen = False
     , blurbOpen = False
     , sosOpen = False
@@ -146,6 +160,7 @@ initial loc path query reducedMotion =
     , status = Idle
     , zoomedOut = False
     , fitted = False
+    , alertsFitted = False
     , reducedMotion = reducedMotion
     , embed = False
     }

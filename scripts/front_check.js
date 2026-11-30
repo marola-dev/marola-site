@@ -400,12 +400,12 @@ async function floripa() {
   ok(!shown($('#card')), 'a click on the empty map closes the card');
 
   const layers = $$('button[data-layer]');
-  ok(layers.length === 7, 'seven layer buttons', layers.length);
+  ok(layers.length === 3, 'three layer buttons: alerts, water, clouds', layers.length);
   const enabled = layers.filter((b) => !b.hasAttribute('disabled'));
-  ok(enabled.length === 2 && enabled.map((b) => b.getAttribute('data-layer')).join() === 'water,clouds', 'the water and satellite layers are enabled; scuba is its own toggle');
+  ok(enabled.length === 3 && enabled.map((b) => b.getAttribute('data-layer')).join() === 'alerts,water,clouds', 'alerts, bathing water and clouds are enabled; scuba is its own toggle');
   ok(layers.every((b) => b.getAttribute('aria-pressed') === 'false'), 'no layer starts pressed');
   const before = live().length;
-  await click(enabled[0]);
+  await click(enabled[1]);
   ok($('button[data-layer=water]').getAttribute('aria-pressed') === 'true', 'pressing water sets aria-pressed');
   ok(lastUrl().searchParams.get('layer') === 'water', 'the URL carries layer=water');
   ok(cls($('main')).includes('layer-water'), 'main gets class layer-water');
@@ -424,7 +424,7 @@ async function floripa() {
   const hosts = new Set(fetched.map((u) => u.host));
   ok([...hosts].every((h) => h === '127.0.0.1:8000' || h === 'gibs.earthdata.nasa.gov'), 'every request stays on the origin or NASA GIBS', [...hosts].join());
   const paths = fetched.map((u) => u.pathname);
-  ok(['/data/areas.json', '/i18n/en.json', '/i18n/pt-BR.json', '/i18n/ja.json', '/i18n/zh-Hant.json', '/data/floripa/latest.json', '/data/trails/floripa.json'].every((p) => paths.includes(p)), 'the page fetched the four catalogs, areas, latest and trails');
+  ok(['/data/areas.json', '/i18n/en.json', '/i18n/pt-BR.json', '/i18n/ja.json', '/i18n/zh-Hant.json', '/data/floripa/latest.json', '/data/trails/floripa.json', '/alerts.json'].every((p) => paths.includes(p)), 'the page fetched the four catalogs, areas, latest, trails and the alerts snapshot');
   ok(!JSON.stringify({ ...map.opts, container: null }).includes('pk.'), 'no token in the map options');
 }
 
@@ -560,7 +560,7 @@ async function nearDenied() {
 async function embed() {
   ok(!$('.top') && !$('.bar') && !$('.footer'), 'an embed has no nav, tool row or footer');
   ok($('.embed') && $('.embedbar') && $('.embedbar button[lang=pt-BR]'), 'the embed strip carries the language switch');
-  ok($('#map') && $('#watermark') && $('#sos') && $$('button[data-layer]').length === 7, 'the map, the watermark, the layer rail and the emergency button stay');
+  ok($('#map') && $('#watermark') && $('#sos') && $$('button[data-layer]').length === 3, 'the map, the watermark, the layer rail and the emergency button stay');
   ok($$('a[href=news.html]').length === 0, 'no site navigation leaks into the embed');
 }
 
@@ -674,10 +674,31 @@ async function playlist() {
   ok(eye && eye.getAttribute('href') === 'https://piabrota.art' && $('a.piabrota svg'), 'the piabrota eye is an inline svg linking to piabrota.art');
 }
 
+async function alarmsLayer() {
+  const points = live().filter((m) => cls(m.el).includes('apoint'));
+  const regions = distJson('alerts.json').alerts;
+  const first = points.find((m) => (m.el.getAttribute('aria-label') || '').includes('Juíz de Fora'));
+  ok($$('button[data-layer]')[0].getAttribute('data-layer') === 'alerts' && !$$('button[data-layer]')[0].hasAttribute('disabled'), 'alerts is the first layer button and enabled');
+  ok($('button[data-layer=alerts]').getAttribute('aria-pressed') === 'true', '?layer=alerts starts pressed');
+  ok(points.length === regions.length, 'one point per region in the snapshot', points.length);
+  ok(points.some((m) => cls(m.el).includes('high')) && points.some((m) => cls(m.el).includes('moderate')), 'the ALTA and MODERADA points are styled by their grade');
+  ok($('#flowkeys').textContent.includes('ALTA') && $('#flowkeys').textContent.includes('MODERADA') && $('#flowkeys').textContent.includes('boletim do CEMADEN'), 'the alerts key names the grades and the bulletin');
+  ok(first && first.el.getAttribute('aria-label') === 'ALTA: Juíz de Fora (MG), risco hidrológico e geológico', "the point is named by CEMADEN's headline", first && first.el.getAttribute('aria-label'));
+  await click(first.el);
+  const card = $('#card');
+  ok(shown(card) && card.textContent.includes('Juíz de Fora') && $('p[lang=pt-BR]', card) && card.textContent.includes('Considera-se ALTA'), 'the card quotes CEMADEN verbatim in Portuguese', card && card.textContent.slice(0, 120));
+  ok(card.textContent.includes('lido em') && card.textContent.includes('não substitui os canais oficiais'), "the card carries marola's limit and the read date");
+  await click($('#toggle-list'));
+  ok($$('li[data-alert]').length === regions.length, 'the list shows one row per region', $$('li[data-alert]').length);
+  await click($$('li[data-alert]')[1]);
+  ok($('#card').textContent.includes('Uruguaiana'), 'a list row opens its own card');
+}
+
 const SCENARIOS = {
   floripa: { search: '?area=floripa', run: floripa },
   english: { search: '?lang=en', run: english },
   'layer-water': { search: '?layer=water', run: layerWater },
+  'layer-alerts': { search: '?area=floripa&layer=alerts', run: alarmsLayer },
   'layer-wind': { search: '?layer=wind', run: layerWind },
   'layer-clouds': { search: '?layer=clouds', run: layerClouds },
   rio: { search: '?area=rio', run: rio },
@@ -710,7 +731,7 @@ async function child(name) {
     // Every request starts with "./", so the page works from any path; the stub resolves it against the page.
     ok(fetched.length > 0 && raw.every((u) => u.startsWith('./')), 'the page makes its requests, and every URL starts with ./', raw.join());
     if (ml.mode === 'error') await until(() => shown($('#map-note')), '#map-note');
-    else await until(() => ml.maps[0] && ml.maps[0].loaded && $('li[data-name]'), 'the board and the map');
+    else await until(() => ml.maps[0] && ml.maps[0].loaded && ($('li[data-name]') || $('li[data-alert]') || $('.alert-empty')), 'the board and the map');
     await sleep(60);
     await sc.run();
   } catch (e) { ok(false, name + ' ran to the end', e && e.stack ? e.stack.split('\n').slice(0, 4).join(' | ') : e); }

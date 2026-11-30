@@ -8,6 +8,7 @@ import Layer
 import Model exposing (MapState(..), Model)
 import Msg exposing (Msg)
 import Ui exposing (attr, cls, idAttr)
+import View.Alerts
 import View.Bar
 import View.Card
 import View.Footer
@@ -41,6 +42,9 @@ mainClass model =
         ++ (if model.layer == Layer.Water then
                 " layer-water"
 
+            else if model.layer == Layer.Alerts then
+                " layer-alerts"
+
             else
                 ""
            )
@@ -54,11 +58,14 @@ mainClass model =
 
 cardSlot : Model -> Html Msg
 cardSlot model =
-    case View.Trails.picked model of
-        Just route ->
+    case ( View.Trails.picked model, View.Alerts.picked model ) of
+        ( Just route, _ ) ->
             View.Trails.card model route
 
-        Nothing ->
+        ( Nothing, Just alert ) ->
+            View.Alerts.card model alert
+
+        ( Nothing, Nothing ) ->
             View.Card.view model
 
 

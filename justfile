@@ -54,6 +54,19 @@ design-check:
 js-check:
     cabal run -v0 exe:marola-tools -- js-check
 
+# The CEMADEN bulletin snapshot: --check validates site/alerts/latest.json; no flags refreshes it from the live page (network; a person reviews the diff).
+alerts *args:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    if [ -n "{{ args }}" ]; then
+      cabal run -v0 exe:marola-tools -- alerts {{ args }}
+    else
+      tmp="$(mktemp)"
+      cabal run -v0 exe:marola-tools -- alerts --out "$tmp"
+      python3 -m json.tool "$tmp" > site/alerts/latest.json
+      rm -f "$tmp"
+    fi
+
 # npm packages of front/ with a known vulnerability. By hand, needs network (it asks the npm registry); not in `quality`.
 audit:
     cd front && npm audit
@@ -77,6 +90,7 @@ quality:
     node scripts/redirect_check.js
     node scripts/golden.js --check
     just design-check
+    cabal run -v0 exe:marola-tools -- alerts --check
     just js-check
     just front-fmt
     just back-fmt

@@ -1,0 +1,933 @@
+[
+ {
+  "code": "1201",
+  "name": "Rio Branco",
+  "uf": "AC",
+  "lat": -9.9415,
+  "lon": -69.0661
+ },
+ {
+  "code": "1202",
+  "name": "Cruzeiro do Sul",
+  "uf": "AC",
+  "lat": -8.5398,
+  "lon": -71.7739
+ },
+ {
+  "code": "2701",
+  "name": "Maceió",
+  "uf": "AL",
+  "lat": -9.5149,
+  "lon": -35.9933
+ },
+ {
+  "code": "2702",
+  "name": "Arapiraca",
+  "uf": "AL",
+  "lat": -9.5127,
+  "lon": -37.172
+ },
+ {
+  "code": "1301",
+  "name": "Manaus",
+  "uf": "AM",
+  "lat": -1.7729,
+  "lon": -63.6072
+ },
+ {
+  "code": "1302",
+  "name": "Tefé",
+  "uf": "AM",
+  "lat": -4.5276,
+  "lon": -68.7068
+ },
+ {
+  "code": "1303",
+  "name": "Lábrea",
+  "uf": "AM",
+  "lat": -7.2762,
+  "lon": -63.7772
+ },
+ {
+  "code": "1304",
+  "name": "Parintins",
+  "uf": "AM",
+  "lat": -2.9089,
+  "lon": -58.2543
+ },
+ {
+  "code": "1601",
+  "name": "Macapá",
+  "uf": "AP",
+  "lat": 0.6267,
+  "lon": -52.4992
+ },
+ {
+  "code": "1602",
+  "name": "Oiapoque - Porto Grande",
+  "uf": "AP",
+  "lat": 1.9835,
+  "lon": -51.6179
+ },
+ {
+  "code": "2901",
+  "name": "Salvador",
+  "uf": "BA",
+  "lat": -12.0253,
+  "lon": -38.2175
+ },
+ {
+  "code": "2902",
+  "name": "Santo Antônio de Jesus",
+  "uf": "BA",
+  "lat": -13.1585,
+  "lon": -39.3077
+ },
+ {
+  "code": "2903",
+  "name": "Ilhéus ¿ Itabuna",
+  "uf": "BA",
+  "lat": -16.2644,
+  "lon": -39.6038
+ },
+ {
+  "code": "2904",
+  "name": "Vitória da Conquista",
+  "uf": "BA",
+  "lat": -14.3617,
+  "lon": -40.8509
+ },
+ {
+  "code": "2905",
+  "name": "Guanambi",
+  "uf": "BA",
+  "lat": -13.7993,
+  "lon": -43.016
+ },
+ {
+  "code": "2906",
+  "name": "Barreiras",
+  "uf": "BA",
+  "lat": -12.5624,
+  "lon": -45.1055
+ },
+ {
+  "code": "2907",
+  "name": "Irecê",
+  "uf": "BA",
+  "lat": -11.3913,
+  "lon": -42.5899
+ },
+ {
+  "code": "2908",
+  "name": "Juazeiro",
+  "uf": "BA",
+  "lat": -9.8357,
+  "lon": -41.2716
+ },
+ {
+  "code": "2909",
+  "name": "Paulo Afonso",
+  "uf": "BA",
+  "lat": -10.0758,
+  "lon": -38.753
+ },
+ {
+  "code": "2910",
+  "name": "Feira de Santana",
+  "uf": "BA",
+  "lat": -12.015,
+  "lon": -40.4422
+ },
+ {
+  "code": "2301",
+  "name": "Fortaleza",
+  "uf": "CE",
+  "lat": -4.1277,
+  "lon": -39.1989
+ },
+ {
+  "code": "2302",
+  "name": "Quixadá",
+  "uf": "CE",
+  "lat": -5.279,
+  "lon": -38.6455
+ },
+ {
+  "code": "2303",
+  "name": "Iguatu",
+  "uf": "CE",
+  "lat": -6.2716,
+  "lon": -39.3853
+ },
+ {
+  "code": "2304",
+  "name": "Juazeiro do Norte",
+  "uf": "CE",
+  "lat": -7.0795,
+  "lon": -39.5492
+ },
+ {
+  "code": "2305",
+  "name": "Crateús",
+  "uf": "CE",
+  "lat": -5.5012,
+  "lon": -40.4986
+ },
+ {
+  "code": "2306",
+  "name": "Sobral",
+  "uf": "CE",
+  "lat": -3.7588,
+  "lon": -40.5457
+ },
+ {
+  "code": "5301",
+  "name": "Distrito Federal",
+  "uf": "DF",
+  "lat": -15.7812,
+  "lon": -47.7968
+ },
+ {
+  "code": "3201",
+  "name": "Vitória",
+  "uf": "ES",
+  "lat": -20.2343,
+  "lon": -40.7708
+ },
+ {
+  "code": "3202",
+  "name": "São Mateus",
+  "uf": "ES",
+  "lat": -18.918,
+  "lon": -40.1237
+ },
+ {
+  "code": "3203",
+  "name": "Colatina",
+  "uf": "ES",
+  "lat": -18.9458,
+  "lon": -40.7304
+ },
+ {
+  "code": "3204",
+  "name": "Cachoeiro do Itapemirim",
+  "uf": "ES",
+  "lat": -20.7581,
+  "lon": -41.3462
+ },
+ {
+  "code": "5201",
+  "name": "Goiânia",
+  "uf": "GO",
+  "lat": -16.1518,
+  "lon": -49.5097
+ },
+ {
+  "code": "5202",
+  "name": "Itumbiara",
+  "uf": "GO",
+  "lat": -17.859,
+  "lon": -49.2501
+ },
+ {
+  "code": "5203",
+  "name": "Rio Verde",
+  "uf": "GO",
+  "lat": -17.9224,
+  "lon": -51.6605
+ },
+ {
+  "code": "5204",
+  "name": "São Luís de Montes Belos - Iporá",
+  "uf": "GO",
+  "lat": -16.6064,
+  "lon": -50.9626
+ },
+ {
+  "code": "5205",
+  "name": "Porangatu - Uruaçu",
+  "uf": "GO",
+  "lat": -14.1496,
+  "lon": -49.2572
+ },
+ {
+  "code": "5206",
+  "name": "Luziânia - Águas Lindas de Goiás",
+  "uf": "GO",
+  "lat": -14.7996,
+  "lon": -47.3312
+ },
+ {
+  "code": "2101",
+  "name": "São Luís",
+  "uf": "MA",
+  "lat": -2.9433,
+  "lon": -44.026
+ },
+ {
+  "code": "2102",
+  "name": "Santa Inês - Bacabal",
+  "uf": "MA",
+  "lat": -3.5727,
+  "lon": -45.7372
+ },
+ {
+  "code": "2103",
+  "name": "Caxias",
+  "uf": "MA",
+  "lat": -4.8594,
+  "lon": -43.5659
+ },
+ {
+  "code": "2104",
+  "name": "Presidente Dutra",
+  "uf": "MA",
+  "lat": -6.1728,
+  "lon": -44.245
+ },
+ {
+  "code": "2105",
+  "name": "Imperatriz",
+  "uf": "MA",
+  "lat": -6.6231,
+  "lon": -46.3883
+ },
+ {
+  "code": "3101",
+  "name": "Belo Horizonte",
+  "uf": "MG",
+  "lat": -19.1518,
+  "lon": -44.0455
+ },
+ {
+  "code": "3102",
+  "name": "Montes Claros",
+  "uf": "MG",
+  "lat": -16.1091,
+  "lon": -43.9485
+ },
+ {
+  "code": "3103",
+  "name": "Teófilo Otoni",
+  "uf": "MG",
+  "lat": -17.2259,
+  "lon": -41.7559
+ },
+ {
+  "code": "3104",
+  "name": "Governador Valadares",
+  "uf": "MG",
+  "lat": -18.8082,
+  "lon": -42.0577
+ },
+ {
+  "code": "3105",
+  "name": "Ipatinga",
+  "uf": "MG",
+  "lat": -19.5896,
+  "lon": -42.4801
+ },
+ {
+  "code": "3106",
+  "name": "Juíz de Fora",
+  "uf": "MG",
+  "lat": -20.9981,
+  "lon": -42.8103
+ },
+ {
+  "code": "3107",
+  "name": "Barbacena",
+  "uf": "MG",
+  "lat": -21.0244,
+  "lon": -43.9737
+ },
+ {
+  "code": "3108",
+  "name": "Varginha",
+  "uf": "MG",
+  "lat": -21.0425,
+  "lon": -45.9674
+ },
+ {
+  "code": "3109",
+  "name": "Pouso Alegre",
+  "uf": "MG",
+  "lat": -22.2001,
+  "lon": -45.685
+ },
+ {
+  "code": "3110",
+  "name": "Uberaba",
+  "uf": "MG",
+  "lat": -19.6871,
+  "lon": -48.3052
+ },
+ {
+  "code": "3111",
+  "name": "Uberlândia",
+  "uf": "MG",
+  "lat": -18.9613,
+  "lon": -48.9312
+ },
+ {
+  "code": "3112",
+  "name": "Patos de Minas",
+  "uf": "MG",
+  "lat": -17.2707,
+  "lon": -46.4026
+ },
+ {
+  "code": "3113",
+  "name": "Divinópolis",
+  "uf": "MG",
+  "lat": -19.8048,
+  "lon": -45.2476
+ },
+ {
+  "code": "5001",
+  "name": "Campo Grande",
+  "uf": "MS",
+  "lat": -19.8448,
+  "lon": -53.5177
+ },
+ {
+  "code": "5002",
+  "name": "Dourados",
+  "uf": "MS",
+  "lat": -22.5228,
+  "lon": -54.5252
+ },
+ {
+  "code": "5003",
+  "name": "Corumbá",
+  "uf": "MS",
+  "lat": -19.7704,
+  "lon": -56.6304
+ },
+ {
+  "code": "5101",
+  "name": "Cuiabá",
+  "uf": "MT",
+  "lat": -14.6756,
+  "lon": -56.9164
+ },
+ {
+  "code": "5102",
+  "name": "Cáceres",
+  "uf": "MT",
+  "lat": -15.0266,
+  "lon": -59.0067
+ },
+ {
+  "code": "5103",
+  "name": "Sinop",
+  "uf": "MT",
+  "lat": -10.8323,
+  "lon": -57.122
+ },
+ {
+  "code": "5104",
+  "name": "Barra do Garças",
+  "uf": "MT",
+  "lat": -12.8063,
+  "lon": -52.1771
+ },
+ {
+  "code": "5105",
+  "name": "Rondonópolis",
+  "uf": "MT",
+  "lat": -15.6243,
+  "lon": -54.1169
+ },
+ {
+  "code": "1501",
+  "name": "Belém",
+  "uf": "PA",
+  "lat": -2.249,
+  "lon": -48.8626
+ },
+ {
+  "code": "1502",
+  "name": "Castanhal",
+  "uf": "PA",
+  "lat": -2.458,
+  "lon": -47.3963
+ },
+ {
+  "code": "1503",
+  "name": "Marabá",
+  "uf": "PA",
+  "lat": -4.9279,
+  "lon": -49.6895
+ },
+ {
+  "code": "1504",
+  "name": "Redenção",
+  "uf": "PA",
+  "lat": -7.6367,
+  "lon": -51.4018
+ },
+ {
+  "code": "1505",
+  "name": "Santarém",
+  "uf": "PA",
+  "lat": -3.2224,
+  "lon": -56.2153
+ },
+ {
+  "code": "1506",
+  "name": "Altamira",
+  "uf": "PA",
+  "lat": -4.1267,
+  "lon": -53.5455
+ },
+ {
+  "code": "1507",
+  "name": "Breves",
+  "uf": "PA",
+  "lat": -1.3407,
+  "lon": -50.3922
+ },
+ {
+  "code": "2501",
+  "name": "João Pessoa",
+  "uf": "PB",
+  "lat": -6.9642,
+  "lon": -35.2973
+ },
+ {
+  "code": "2502",
+  "name": "Campina Grande",
+  "uf": "PB",
+  "lat": -7.3302,
+  "lon": -36.3726
+ },
+ {
+  "code": "2503",
+  "name": "Patos",
+  "uf": "PB",
+  "lat": -7.0409,
+  "lon": -37.7152
+ },
+ {
+  "code": "2504",
+  "name": "Sousa - Cajazeiras",
+  "uf": "PB",
+  "lat": -6.8224,
+  "lon": -38.3789
+ },
+ {
+  "code": "2601",
+  "name": "Recife",
+  "uf": "PE",
+  "lat": -8.1295,
+  "lon": -35.3343
+ },
+ {
+  "code": "2602",
+  "name": "Caruaru",
+  "uf": "PE",
+  "lat": -8.5444,
+  "lon": -36.7582
+ },
+ {
+  "code": "2603",
+  "name": "Serra Talhada",
+  "uf": "PE",
+  "lat": -8.1894,
+  "lon": -38.1358
+ },
+ {
+  "code": "2604",
+  "name": "Petrolina",
+  "uf": "PE",
+  "lat": -8.2893,
+  "lon": -39.9838
+ },
+ {
+  "code": "2201",
+  "name": "Teresina",
+  "uf": "PI",
+  "lat": -5.528,
+  "lon": -42.0133
+ },
+ {
+  "code": "2202",
+  "name": "Parnaíba",
+  "uf": "PI",
+  "lat": -3.8522,
+  "lon": -41.7415
+ },
+ {
+  "code": "2203",
+  "name": "Picos",
+  "uf": "PI",
+  "lat": -7.482,
+  "lon": -41.4553
+ },
+ {
+  "code": "2204",
+  "name": "São Raimundo Nonato",
+  "uf": "PI",
+  "lat": -8.8066,
+  "lon": -42.5576
+ },
+ {
+  "code": "2205",
+  "name": "Corrente - Bom Jesus",
+  "uf": "PI",
+  "lat": -9.5515,
+  "lon": -44.7568
+ },
+ {
+  "code": "2206",
+  "name": "Floriano",
+  "uf": "PI",
+  "lat": -7.7872,
+  "lon": -43.8924
+ },
+ {
+  "code": "4101",
+  "name": "Curitiba",
+  "uf": "PR",
+  "lat": -25.5723,
+  "lon": -49.6008
+ },
+ {
+  "code": "4102",
+  "name": "Guarapuava",
+  "uf": "PR",
+  "lat": -25.2313,
+  "lon": -51.6864
+ },
+ {
+  "code": "4103",
+  "name": "Cascavel",
+  "uf": "PR",
+  "lat": -25.3876,
+  "lon": -53.2191
+ },
+ {
+  "code": "4104",
+  "name": "Maringá",
+  "uf": "PR",
+  "lat": -23.6067,
+  "lon": -52.7672
+ },
+ {
+  "code": "4105",
+  "name": "Londrina",
+  "uf": "PR",
+  "lat": -23.5882,
+  "lon": -50.8908
+ },
+ {
+  "code": "4106",
+  "name": "Ponta Grossa",
+  "uf": "PR",
+  "lat": -24.7761,
+  "lon": -50.3312
+ },
+ {
+  "code": "3301",
+  "name": "Rio de Janeiro",
+  "uf": "RJ",
+  "lat": -22.778,
+  "lon": -43.3139
+ },
+ {
+  "code": "3302",
+  "name": "Volta Redonda - Barra Mansa",
+  "uf": "RJ",
+  "lat": -22.4368,
+  "lon": -43.9726
+ },
+ {
+  "code": "3303",
+  "name": "Petrópolis",
+  "uf": "RJ",
+  "lat": -22.1291,
+  "lon": -42.6081
+ },
+ {
+  "code": "3304",
+  "name": "Campos dos Goytacazes",
+  "uf": "RJ",
+  "lat": -21.5168,
+  "lon": -41.6363
+ },
+ {
+  "code": "3305",
+  "name": "Macaé - Rio das Ostras - Cabo Frio",
+  "uf": "RJ",
+  "lat": -22.4345,
+  "lon": -41.9502
+ },
+ {
+  "code": "2401",
+  "name": "Natal",
+  "uf": "RN",
+  "lat": -5.8295,
+  "lon": -35.7274
+ },
+ {
+  "code": "2402",
+  "name": "Caicó",
+  "uf": "RN",
+  "lat": -6.3832,
+  "lon": -36.8468
+ },
+ {
+  "code": "2403",
+  "name": "Mossoró",
+  "uf": "RN",
+  "lat": -5.6435,
+  "lon": -37.3046
+ },
+ {
+  "code": "1101",
+  "name": "Porto Velho",
+  "uf": "RO",
+  "lat": -9.9429,
+  "lon": -63.748
+ },
+ {
+  "code": "1102",
+  "name": "Ji-Paraná",
+  "uf": "RO",
+  "lat": -11.9826,
+  "lon": -61.8432
+ },
+ {
+  "code": "1401",
+  "name": "Boa Vista",
+  "uf": "RR",
+  "lat": 3.3545,
+  "lon": -61.6455
+ },
+ {
+  "code": "1402",
+  "name": "Rorainópolis - Caracaraí",
+  "uf": "RR",
+  "lat": 0.8322,
+  "lon": -61.1425
+ },
+ {
+  "code": "4301",
+  "name": "Porto Alegre",
+  "uf": "RS",
+  "lat": -30.2133,
+  "lon": -51.197
+ },
+ {
+  "code": "4302",
+  "name": "Pelotas",
+  "uf": "RS",
+  "lat": -31.7727,
+  "lon": -53.296
+ },
+ {
+  "code": "4303",
+  "name": "Santa Maria",
+  "uf": "RS",
+  "lat": -29.899,
+  "lon": -54.059
+ },
+ {
+  "code": "4304",
+  "name": "Uruguaiana",
+  "uf": "RS",
+  "lat": -29.8823,
+  "lon": -55.9159
+ },
+ {
+  "code": "4305",
+  "name": "Ijuí",
+  "uf": "RS",
+  "lat": -28.14,
+  "lon": -54.4408
+ },
+ {
+  "code": "4306",
+  "name": "Passo Fundo",
+  "uf": "RS",
+  "lat": -28.1947,
+  "lon": -52.7045
+ },
+ {
+  "code": "4307",
+  "name": "Caxias do Sul",
+  "uf": "RS",
+  "lat": -28.8177,
+  "lon": -50.9216
+ },
+ {
+  "code": "4308",
+  "name": "Santa Cruz do Sul - Lajeado",
+  "uf": "RS",
+  "lat": -29.7744,
+  "lon": -52.443
+ },
+ {
+  "code": "4201",
+  "name": "Florianópolis",
+  "uf": "SC",
+  "lat": -27.7225,
+  "lon": -48.8864
+ },
+ {
+  "code": "4202",
+  "name": "Criciúma",
+  "uf": "SC",
+  "lat": -28.5962,
+  "lon": -49.3677
+ },
+ {
+  "code": "4203",
+  "name": "Lages",
+  "uf": "SC",
+  "lat": -27.7924,
+  "lon": -50.2609
+ },
+ {
+  "code": "4204",
+  "name": "Chapecó",
+  "uf": "SC",
+  "lat": -26.9249,
+  "lon": -52.4158
+ },
+ {
+  "code": "4205",
+  "name": "Caçador",
+  "uf": "SC",
+  "lat": -26.8383,
+  "lon": -50.9933
+ },
+ {
+  "code": "4206",
+  "name": "Joinville",
+  "uf": "SC",
+  "lat": -26.3561,
+  "lon": -49.7495
+ },
+ {
+  "code": "4207",
+  "name": "Blumenau",
+  "uf": "SC",
+  "lat": -27.0596,
+  "lon": -49.4356
+ },
+ {
+  "code": "2801",
+  "name": "Aracaju",
+  "uf": "SE",
+  "lat": -10.8149,
+  "lon": -37.1943
+ },
+ {
+  "code": "2802",
+  "name": "Itabaiana",
+  "uf": "SE",
+  "lat": -10.4043,
+  "lon": -37.6373
+ },
+ {
+  "code": "3501",
+  "name": "São Paulo",
+  "uf": "SP",
+  "lat": -23.7327,
+  "lon": -46.5855
+ },
+ {
+  "code": "3502",
+  "name": "Sorocaba",
+  "uf": "SP",
+  "lat": -23.9314,
+  "lon": -48.295
+ },
+ {
+  "code": "3503",
+  "name": "Bauru",
+  "uf": "SP",
+  "lat": -22.3492,
+  "lon": -48.8997
+ },
+ {
+  "code": "3504",
+  "name": "Marília",
+  "uf": "SP",
+  "lat": -22.4639,
+  "lon": -50.0978
+ },
+ {
+  "code": "3505",
+  "name": "Presidente Prudente",
+  "uf": "SP",
+  "lat": -22.0589,
+  "lon": -51.598
+ },
+ {
+  "code": "3506",
+  "name": "Araçatuba",
+  "uf": "SP",
+  "lat": -21.0361,
+  "lon": -50.7521
+ },
+ {
+  "code": "3507",
+  "name": "São José do Rio Preto",
+  "uf": "SP",
+  "lat": -20.6146,
+  "lon": -49.7776
+ },
+ {
+  "code": "3508",
+  "name": "Ribeirão Preto",
+  "uf": "SP",
+  "lat": -20.7758,
+  "lon": -48.0042
+ },
+ {
+  "code": "3509",
+  "name": "Araraquara",
+  "uf": "SP",
+  "lat": -21.7933,
+  "lon": -48.1947
+ },
+ {
+  "code": "3510",
+  "name": "Campinas",
+  "uf": "SP",
+  "lat": -22.4758,
+  "lon": -47.0993
+ },
+ {
+  "code": "3511",
+  "name": "São José dos Campos",
+  "uf": "SP",
+  "lat": -23.0517,
+  "lon": -45.3089
+ },
+ {
+  "code": "1701",
+  "name": "Palmas",
+  "uf": "TO",
+  "lat": -10.3241,
+  "lon": -48.4155
+ },
+ {
+  "code": "1702",
+  "name": "Araguaína",
+  "uf": "TO",
+  "lat": -7.6428,
+  "lon": -48.1035
+ },
+ {
+  "code": "1703",
+  "name": "Gurupi",
+  "uf": "TO",
+  "lat": -12.2069,
+  "lon": -48.4318
+ }
+]

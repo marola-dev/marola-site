@@ -6,6 +6,7 @@ ports, because `ports.js` holds what Elm has no binding for: MapLibre, WebGL, ge
 browser's storage and history, the document's language, and alerts (ADR 0007).
 -}
 
+import Alerts
 import Area
 import Browser
 import Browser.Dom
@@ -129,6 +130,9 @@ run effect =
         FetchWater area ->
             fetch (WaterFile area)
 
+        FetchAlerts ->
+            fetch AlertsFile
+
         ReplaceUrl path query ->
             send "replaceUrl" (text "path" path ++ text "query" query)
 
@@ -222,3 +226,6 @@ answered request result =
 
         WaterFile area ->
             WaterFileLoaded area (decode WaterFile.decoder)
+
+        AlertsFile ->
+            AlertsLoaded (decode Alerts.decoder)

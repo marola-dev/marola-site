@@ -16,6 +16,7 @@ constants =
     ("catalogEn", "site/i18n/en.json"),
     ("board", "site/fixtures/board.json"),
     ("boardSchema1", "site/fixtures/board-schema1.json"),
+    ("alerts", "site/fixtures/alerts.json"),
     ("areas", "site/areas.json")
   ]
 

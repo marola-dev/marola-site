@@ -1,8 +1,8 @@
 # marola-site
 
 The map at [marola.dev](https://marola.dev): every beach in an area ranked hour by hour for sea,
-wind, waves, water quality and tide, with the trails near the coast and a place for studies about the
-sea. It is one of the marola repos under the [umbrella](https://github.com/marola-dev/marola). Its
+wind, waves, water quality and tide, with the trails near the coast, CEMADEN's national alerts and
+a place for studies about the sea. It is one of the marola repos under the [umbrella](https://github.com/marola-dev/marola). Its
 history before the split is marola's, filtered to these files.
 
 The repo holds two builds of the site:
@@ -81,6 +81,13 @@ development flow at `/develop-flow`; `just figures` regenerates them.
   [`site/fixtures/board.json`](site/fixtures/board.json) for an offline preview.
 - **Trails.** `front/public/data/trails/<area>.json` holds the hiking routes, from OpenStreetMap
   (ODbL). The map page fetches the file of the area on show. See [the reference](docs/4-reference.md#trail-files).
+- **Alerts.** [`site/alerts/latest.json`](site/alerts/latest.json) is the CEMADEN daily bulletin as one
+  point per IBGE intermediate region, the snapshot the build copies to `dist/alerts.json`;
+  [`site/alerts/regions.json`](site/alerts/regions.json) maps those regions to their centroids, and
+  [`site/alerts.schema.json`](site/alerts.schema.json) is the contract. `just alerts` refreshes the
+  snapshot and `marola-tools alerts --check` validates it. The map's alerts layer reads only that
+  file, fits the national points and links out to CEMADEN; [`ALERTS.md`](ALERTS.md) records the source
+  and its CC BY-ND licence. A failed refresh keeps the committed snapshot.
 - **Water points.** `front/public/data/water/<area>.json` holds an area's official sampling points
   when the board cannot draw them: the app matches a point to a beach by name and never falls back
   to distance for an inland name, so a lagoon point reaches no beach. The page draws the file's
@@ -118,9 +125,9 @@ attribution and a slim strip for the language.
 - `area` is an id from [`site/areas.json`](site/areas.json) (`floripa`, `rio`, `salvador`,
   `complexo-lagunar`, `parana`, `minas-gerais`). With no `day`, the embed shows today's board; `day=YYYY-MM-DD` pins a
   past one.
-- `layer` picks the layer on show (`water`, `clouds`, …), `lang` the language (`pt-BR`, `en`,
-  `ja`, `zh-Hant`), and `beaches=0` / `trails=0` start with those hidden. Bathing water and the
-  NASA GIBS satellite are the live layers; the other rail buttons still read as soon.
+- `layer` picks the layer on show (`alerts`, `water`, `clouds`), `lang` the language (`pt-BR`, `en`,
+  `ja`, `zh-Hant`), and `beaches=0` / `trails=0` start with those hidden. The CEMADEN alerts,
+  bathing water and the NASA GIBS satellite are the live layers.
 - A bounded area frames its own waters: the Complexo Lagunar opens on the lagoons (Imaruí, Mirim,
   Santo Antônio, Cabeçuda, Camacho, Arroio Corrente) with the **Instituto Canto das Águas SC**, in Taquaraçatuba,
   Imaruí, pinned inside and linked to the institute's site, opens on the bathing-water layer, and
@@ -174,7 +181,7 @@ just quality    # every check CI runs that needs no docker: the Elm and Haskell 
 The parts have their own recipes: `just front-test` (elm-test), `just back-test` (the pages' and the
 server's hspec suites), `just front-fmt` and `just back-fmt` (elm-format and ormolu), `just front-check` (the built page in a fake DOM, no browser),
 `just server-smoke` (the built server on a free port), `just pages-parity <dir>` (the pages against
-another build), `just design-check` and `just js-check` (both `marola-tools`, in Haskell). `just --list` shows all of them.
+another build), `just design-check`, `just js-check` and `marola-tools alerts --check` (all `marola-tools`, in Haskell). `just --list` shows all of them.
 `scripts/nav_measure.sh` measures the phone nav in a real browser. It needs a Chromium and is not in
 `just quality`.
 
@@ -225,16 +232,16 @@ one). `404.html` forwards `marola.dev/docs/*` to [docs.marola.dev](https://docs.
 | The pages' text | [`site/content/`](site/content), the chrome words in [`site/i18n/`](site/i18n) |
 | The legacy page | [`site/static/`](site/static) |
 | The areas | [`site/areas.json`](site/areas.json) |
+| The alerts data | [`site/alerts/latest.json`](site/alerts/latest.json), [`site/alerts/regions.json`](site/alerts/regions.json), [`site/alerts.schema.json`](site/alerts.schema.json), the fixture [`site/fixtures/alerts.json`](site/fixtures/alerts.json); the source note is [`ALERTS.md`](ALERTS.md) |
 | The board contract | the image's `board.schema.json`, vendored as [`site/board.schema.json`](site/board.schema.json) |
 | The members list | [`site/members/MEMBERS.md`](site/members/MEMBERS.md), pinned by [`site/members.version`](site/members.version) |
-| The alerts sources, for a section not built yet | [`ALERTS.md`](ALERTS.md) |
 | The legacy build and deploy (on piabrota2, INEA and INEMA) | [`docs/3-development.md`](docs/3-development.md#the-build-and-deploy-on-piabrota2-not-github-actions) |
 
 ## Contracts
 
 | Direction | What |
 |---|---|
-| Consumes | the app image pinned in [`marola-image`](marola-image), run with `--site --areas site/areas.json`; the `site-data` branch's `coverage/` and `smoke/` (written by the app), `stats/` (written by the umbrella) |
+| Consumes | the app image pinned in [`marola-image`](marola-image), run with `--site --areas site/areas.json`; the `site-data` branch's `coverage/` and `smoke/` (written by the app), `stats/` (written by the umbrella); CEMADEN's daily geo-hydrological bulletin, best effort, with the committed snapshot as the fallback |
 | Publishes | the legacy site at marola.dev; `site/areas.json` and `site/fixtures/board.json`, which the app keeps checked-in copies of; `README.md` and `docs/`, aggregated into [docs.marola.dev](https://docs.marola.dev) |
 | Pinned by | nothing: this repo is a leaf |
 

@@ -239,5 +239,20 @@
   "flow.scuba": "dive",
   "flow.key_scuba": "dive sites",
   "flow.key_water_next": "next bulletin {when}",
-  "flow.key_water_season": "and {source}'s in the area, from the {season} season, on {when}"
+  "flow.key_water_season": "and {source}'s in the area, from the {season} season, on {when}",
+  "alerts.and": " and ",
+  "alerts.bulletin": "bulletin of {date}",
+  "alerts.empty": "the {date} bulletin names no geo-hydrological risk in the monitored regions.",
+  "alerts.failed": "could not load the alerts.",
+  "alerts.headline": "{level}: {region} ({uf}), {kinds} risk",
+  "alerts.kind_geological": "geological",
+  "alerts.kind_hydrological": "hydrological",
+  "alerts.limit": "marola quotes the CEMADEN bulletin; it does not replace the official alert channels.",
+  "alerts.loading": "loading the CEMADEN alerts…",
+  "alerts.published": "published at {when}",
+  "alerts.read": "read on {when}",
+  "alerts.source_link": "open the bulletin at CEMADEN",
+  "flow.alerts": "alerts",
+  "flow.alerts_title": "CEMADEN alerts",
+  "flow.key_alerts": "geo-hydrological risk by region, CEMADEN bulletin"
 }

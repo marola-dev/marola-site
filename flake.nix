@@ -61,6 +61,7 @@
             pkgs.pkg-config
             pkgs.sqlite
             pkgs.zlib
+            pkgs.brotli
           ] ++ devkit.tools;
           shellHook = devkit.shellHook + ''
             git config core.hooksPath .devkit/.githooks 2>/dev/null || true

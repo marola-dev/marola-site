@@ -1,5 +1,6 @@
 module Msg exposing (FetchError(..), Fold(..), Loaded(..), Msg(..))
 
+import Alerts
 import Area exposing (Area)
 import Board exposing (Board)
 import Dict exposing (Dict)
@@ -39,12 +40,14 @@ type Msg
     | BoardLoaded String String String (Result FetchError Loaded)
     | TrailsFileLoaded String (Result FetchError Trails)
     | WaterFileLoaded String (Result FetchError WaterFile)
+    | AlertsLoaded (Result FetchError Alerts.Alerts)
     | AreaPicked String
     | DayPicked String
       -- The slider's position: -1 is each beach at its own best hour.
     | HourMoved Int
       -- `pan` is true from the list and false from the map, where the beach is already in view.
     | BeachPicked String Bool
+    | AlertPicked String Bool
     | CardClosed
     | LayerPressed Layer
     | BeachesToggled
