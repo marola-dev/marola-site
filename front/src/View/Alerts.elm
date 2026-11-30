@@ -130,9 +130,9 @@ card model a =
                                 Nothing ->
                                     []
                            )
-                        ++ [ Html.text " · "
+                        ++ [ Html.text ", "
                            , Html.text (readText model (String.left 10 found.generatedAt))
-                           , Html.text " "
+                           , Html.text ", "
                            , sourceLink model found.bulletin.url
                            ]
                     )

@@ -381,6 +381,7 @@ button[aria-pressed="true"] > .ic, button[aria-expanded="true"] > .ic { color: i
 .card .past { color: var(--muted); }
 /* the alert card: CEMADEN's grade and words verbatim, with marola's own limit under them */
 .card .alert-headline { margin: 0 40px 14px 0; color: var(--muted); font-size: var(--fs-13); letter-spacing: var(--tr-13); text-transform: none; }
+.card dt.high, .card dt.moderate, .card dt.low { text-transform: none; }
 .card dt.high { color: var(--alert-high); font-weight: 600; }
 .card dt.moderate { color: var(--alert-moderate); font-weight: 600; }
 .card dt.low { color: var(--alert-low); font-weight: 600; }
