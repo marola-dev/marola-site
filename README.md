@@ -86,7 +86,7 @@ development flow at `/develop-flow`; `just figures` regenerates them.
   [`site/alerts/regions.json`](site/alerts/regions.json) maps those regions to their centroids, and
   [`site/alerts.schema.json`](site/alerts.schema.json) is the contract. `just alerts` refreshes the
   snapshot and `marola-tools alerts --check` validates it; `.github/workflows/alerts.yml` does the
-  same every day at 06:00 local and opens a PR. The map's alerts layer reads only that file, fits the
+  same every day at 06:00 local, opens a PR and enables auto-merge once `ci-ok` is green. The map's alerts layer reads only that file, fits the
   national points and links out to CEMADEN; [`ALERTS.md`](ALERTS.md) records the source and its
   CC BY-ND licence. A failed refresh keeps the committed snapshot. The workflow is alerts-only: the
   boards and the bathing-water data keep their own build cadence.
