@@ -1,9 +1,11 @@
 name: alerts
 
 # Daily at 06:00 America/Sao_Paulo: read today's CEMADEN geo-hydrological bulletin and move
-# site/alerts/latest.json to it, as one PR for a person to read. Only the alerts snapshot moves:
-# the boards and the bathing-water data are not built or fetched here. The page keeps the last
-# committed snapshot when CEMADEN cannot be read, so a failed run never blanks the layer.
+# site/alerts/latest.json to it. The PR enables auto-merge and merges once ci-ok is green; the
+# owner authorized this one standing exception to "automation opens PRs, a person merges".
+# Only the alerts snapshot moves; the boards and the bathing-water data are not built or fetched
+# here. The page keeps the last committed snapshot when CEMADEN cannot be read, so a failed run
+# never blanks the layer.
 #
 # Brazil has no daylight saving: 06:00 local is 09:00 UTC all year.
 on:
@@ -104,9 +106,13 @@ jobs:
             echo
             echo "The page keeps the previous snapshot when CEMADEN cannot be read, so this PR never blanks the layer."
           } > body.md
-          number="$(gh pr view "$branch" --json number --jq .number 2>/dev/null || true)"
+          number="$(gh pr list --head "$branch" --state open --json number --jq '.[0].number // empty')"
           if [ -n "$number" ]; then
             gh pr edit "$number" --title "chore(site): CEMADEN alerts for $date" --body-file body.md
+            pr="$number"
           else
-            gh pr create --head "$branch" --title "chore(site): CEMADEN alerts for $date" --body-file body.md
+            pr="$(gh pr create --head "$branch" --title "chore(site): CEMADEN alerts for $date" --body-file body.md)"
+          fi
+          if [ "$(gh pr view "$pr" --json autoMergeRequest --jq '.autoMergeRequest == null')" = "true" ]; then
+            gh pr merge "$pr" --auto --squash
           fi

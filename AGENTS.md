@@ -60,7 +60,7 @@ app image (`marola-image`); this repo never builds the app.
   as one Nix package that builds with no network, for piabrota/nix-os (`just nix-build`, `just package-smoke`;
   [docs/5-hosting.md](docs/5-hosting.md#build-with-nix)). `flake.nix` exposes it as `packages.default`.
 - `site/alerts/`: `latest.json`, the CEMADEN daily bulletin as one point per IBGE intermediate region (the snapshot the build copies to `dist/alerts.json`), and `regions.json`, the region-to-centroid table. `site/alerts.schema.json` and `site/fixtures/alerts.json` are the contract and the fixture; `ALERTS.md` records the source, its freshness and its CC BY-ND licence.
-- `.github/workflows/alerts.yml`: daily at 06:00 America/Sao_Paulo, reads the CEMADEN bulletin with `marola-tools alerts` and opens or updates one PR for `site/alerts/latest.json`; a failed fetch leaves the committed snapshot (the page keeps its last alerts). It never builds the boards or fetches water quality.
+- `.github/workflows/alerts.yml`: daily at 06:00 America/Sao_Paulo, reads the CEMADEN bulletin with `marola-tools alerts` and opens or updates one PR for `site/alerts/latest.json`; a failed fetch leaves the committed snapshot (the page keeps its last alerts). The PR enables auto-merge and merges once `ci-ok` is green, the owner's one standing exception to "automation opens PRs, a person merges". It never builds the boards or fetches water quality.
 - `site/areas.json`: the areas the boards are built for. `site/fixtures/board.json`: the board the
   harness renders. `site/board.schema.json`: the board contract, vendored from the pinned image.
 - `front/`: the Elm map page. `src/` holds the domain types, the board decoder, the model, `update` (which returns
