@@ -63,6 +63,38 @@
       "local_edits": null,
       "hold": null
     },
+    "grill-me": {
+      "upstream": "mattpocock/skills",
+      "path": "skills/productivity/grill-me",
+      "commit": "fcf0071560d32913c9d4f820e0d7ca467c881619",
+      "files": {
+        "LICENSE": "f1dd2c09108dde1a5f56097cee8461b3ea834499",
+        "SKILL.md": "3947ff9c4ad980d14fc07fccbf659d47c114e81d",
+        "agents/openai.yaml": "4d6fb0c746c5d21364dce5d0cf8c51eab9712e7b"
+      },
+      "license": "MIT",
+      "local_edits": null,
+      "hold": null,
+      "paths": {
+        "LICENSE": "LICENSE"
+      }
+    },
+    "grilling": {
+      "upstream": "mattpocock/skills",
+      "path": "skills/productivity/grilling",
+      "commit": "7739eaed7f8f3915437a8def198a6d0d7206dbc7",
+      "files": {
+        "LICENSE": "f1dd2c09108dde1a5f56097cee8461b3ea834499",
+        "SKILL.md": "d2f09a18e6a6c65c55f1271ba08dfeaf06f0bed3",
+        "agents/openai.yaml": "ddbdb96139c0c1dfe6bca698f39d0465674b8a39"
+      },
+      "license": "MIT",
+      "local_edits": null,
+      "hold": null,
+      "paths": {
+        "LICENSE": "LICENSE"
+      }
+    },
     "karpathy-guidelines": {
       "upstream": "forrestchang/andrej-karpathy-skills",
       "path": "skills/karpathy-guidelines",

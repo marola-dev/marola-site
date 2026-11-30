@@ -108,6 +108,8 @@ app image (`marola-image`); this repo never builds the app.
 - `DESIGN.md`: the visual system (tokens, type, components, contrast, known gaps) of the new site.
   `just design-check` fails when it and `front/public/style.css` drift. Inter is self-hosted in
   `front/public/vendor/fonts/`.
+- `ALERTS.md`: the CEMADEN sources an alerts section could stand on — what each publishes, its
+  freshness, its licence — and the rule that marola links out and never speaks as the alert.
 - `.claude/skills/site-frontend/`: the entry point for anything a visitor sees; it orders the other
   frontend skills and settles their conflicts. `ptbr-humanizer/` keeps the Portuguese natural,
   `citizen-science-site/` keeps sources, freshness, limits and the way to contribute on the page,
@@ -118,6 +120,8 @@ app image (`marola-image`); this repo never builds the app.
   (mapbox/mapbox-agent-skills) are vendored unchanged with their licences, pinned in
   `.claude/skills/skills.lock` (MIP-0080): `skills-vendor check` verifies the copies, and
   `.github/workflows/skills.yml` opens a weekly update PR for a person to read.
+  `grill-me/` and `grilling/` (mattpocock/skills, same lock) interview a person about a plan before
+  it is built; they write nothing here.
   The one local edit: `design-taste-frontend` sets `disable-model-invocation: true`, so it loads
   only when asked (its npm and framework advice contradicts this repo; `design-taste-frontend.patch`).
 - `.claude/agents/`: a news post's two reviews, `news-fact-check` (claims against their links,
