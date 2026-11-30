@@ -1,6 +1,7 @@
 module Main (main) where
 
 import Data.Text qualified as T
+import Marola.Tools.Alerts qualified as Alerts
 import Marola.Tools.DesignCheck qualified as DesignCheck
 import Marola.Tools.ElmFixtures (elmString)
 import Marola.Tools.JsCheck (Entry (..), check, parse)
@@ -11,6 +12,9 @@ main = hspec $ do
   describe "design-check" $
     it "fails each rule on its bad fixture and passes the good pair" $
       DesignCheck.selfTest `shouldReturn` True
+  describe "alerts" $
+    it "parses a bulletin, joins the region table and round-trips the snapshot" $
+      Alerts.selfTest `shouldReturn` True
   describe "elm-fixtures" $ do
     it "escapes what an Elm string literal cannot hold" $
       elmString "a\"b\\c\nd\te\r\x01" `shouldBe` "\"a\\\"b\\\\c\\nd\\te\\r\\u{0001}\""

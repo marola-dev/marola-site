@@ -4,9 +4,10 @@ The sources an alerts section could stand on: what each one publishes, how fresh
 could take from it, and what this repo may not do with it. Every claim below comes from a fetch of
 the live page on 2026-11-30. The one thing not read is named at the end.
 
-There is no alerts section yet. The legacy nav had an `alerts` item marked "em breve" and the new
-one ([`back/pages`](back/pages)) does not show it at all, so this file is the source list for
-whoever builds it.
+There is an alerts layer now: the map's `alertas` rail button reads `site/alerts/latest.json`, the
+CEMADEN daily bulletin as one point per IBGE intermediate region, and `marola-tools alerts`
+refreshes that snapshot from the source below. The rest of this note is the source list the layer
+stands on, and its licence constraints.
 
 ## The rule the section would carry
 

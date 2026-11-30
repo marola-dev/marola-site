@@ -239,5 +239,20 @@
   "flow.scuba": "mergulho",
   "flow.key_scuba": "pontos de mergulho",
   "flow.key_water_next": "próximo boletim {when}",
-  "flow.key_water_season": "e os do {source} na área, da temporada {season}, de {when}"
+  "flow.key_water_season": "e os do {source} na área, da temporada {season}, de {when}",
+  "alerts.and": " e ",
+  "alerts.bulletin": "boletim de {date}",
+  "alerts.empty": "o boletim de {date} não indica risco geo-hidrológico nas regiões monitoradas.",
+  "alerts.failed": "não foi possível carregar os alertas.",
+  "alerts.headline": "{level}: {region} ({uf}), risco {kinds}",
+  "alerts.kind_geological": "geológico",
+  "alerts.kind_hydrological": "hidrológico",
+  "alerts.limit": "o marola reproduz o boletim do CEMADEN; ele não substitui os canais oficiais de alerta.",
+  "alerts.loading": "carregando os alertas do CEMADEN…",
+  "alerts.published": "publicado às {when}",
+  "alerts.read": "lido em {when}",
+  "alerts.source_link": "abrir o boletim no CEMADEN",
+  "flow.alerts": "alertas",
+  "flow.alerts_title": "alertas do CEMADEN",
+  "flow.key_alerts": "risco geo-hidrológico por região, boletim do CEMADEN"
 }

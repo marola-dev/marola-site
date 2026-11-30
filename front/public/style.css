@@ -32,6 +32,8 @@
   --emergency: #FF6B5E;   /* the phone icon, and unfit text on ink */
   --ok: #3FB950;          /* "proper" water text on ink */
   --warn: #E3B341;        /* the dot and the edge of "not reviewed"; never a score */
+  /* CEMADEN's own grades on the alert points; data, never decoration */
+  --alert-high: #FF6B5E; --alert-moderate: #E3B341; --alert-low: #9AA3B2;
   /* flow ramps (flow.js), calm to strong, after Windy's muted scales; the score dots sit on top
    * with a ring and a number, so a field colour is never read as a score */
   --flow-wind-0: #5b6db3; --flow-wind-1: #4a94a9; --flow-wind-2: #4d9a6e; --flow-wind-3: #8fa64a;
@@ -278,6 +280,13 @@ button[aria-pressed="true"] > .ic, button[aria-expanded="true"] > .ic { color: i
 .flowkey .dots { display: flex; flex-wrap: wrap; gap: 2px 10px; color: var(--glass-ink); }
 .flowkey .dots i { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 5px; vertical-align: 1px; }
 .flowkey .dots .wpoint { display: inline-block; width: 12px; height: 12px; background: none; border-radius: 0; margin-right: 5px; vertical-align: -1px; }
+.flowkey .dots .akey { display: inline-block; width: 11px; height: 11px; background: var(--alert-moderate); border-radius: 0; margin-right: 5px; vertical-align: -1px;
+  clip-path: polygon(50% 0, 100% 100%, 0 100%); }
+.flowkey .dots .akey.high { background: var(--alert-high); }
+.flowkey .dots .akey.moderate { background: var(--alert-moderate); }
+.flowkey .dots .akey.low { background: var(--alert-low); }
+.flowkey .when { color: var(--glass-ink); font: 400 var(--fs-11)/1.4 var(--mono); letter-spacing: var(--tr-mono); }
+.flowkey a { color: var(--accent); }
 /* the watermark: Leave No Trace's logo as supplied and piabrota's eye in one colour. Multiply drops the
  * logo's white ground on the map; it sits on the group, since the z-index isolates the children. Under
  * MapLibre's controls (z-index 2), the key and every panel, and it takes no tap. The key sits above it. */
@@ -314,6 +323,17 @@ button[aria-pressed="true"] > .ic, button[aria-expanded="true"] > .ic { color: i
   border-radius: 999px; color: var(--bg); font: 400 var(--fs-22)/1 var(--display); letter-spacing: var(--tr-fjalla); }
 .list ol .score.c0 { color: var(--on-fill); }
 .list .water.unfit { color: var(--emergency); font-weight: 500; }
+/* the alerts list: the grade is the row's chip at the right edge, as a score is on a beach */
+.list ol .alevel { grid-column: 3; grid-row: 1 / span 2; min-width: 72px; padding: 6px 10px 5px; text-align: center;
+  border-radius: 999px; color: var(--bg); font: 600 var(--fs-11)/1.4 var(--sans); letter-spacing: var(--tr-11); text-transform: none; }
+.list ol .alevel.high { background: var(--alert-high); }
+.list ol .alevel.moderate { background: var(--alert-moderate); }
+.list ol .alevel.low { background: var(--alert-low); }
+.list .alert-kinds { color: var(--muted); }
+.list .alert-when { margin: 0; padding: 12px 16px 8px; color: var(--muted);
+  font: 400 var(--fs-11)/1.5 var(--mono); letter-spacing: var(--tr-mono); text-transform: none; }
+.list .alert-empty { margin: 0; padding: 16px; color: var(--muted); font-size: var(--fs-14); letter-spacing: var(--tr-14); line-height: 1.5; }
+.list .alert-empty a { color: var(--accent); }
 /* the trails panel: routes under their bairro */
 .list.trails { padding: 14px 0 0; }
 .list.trails h2 { margin: 0 16px 10px; font: 400 var(--fs-22)/1.15 var(--display); letter-spacing: var(--tr-fjalla); }
@@ -359,6 +379,17 @@ button[aria-pressed="true"] > .ic, button[aria-expanded="true"] > .ic { color: i
 .card .improper { color: var(--emergency); }
 .card .proper { color: var(--ok); }
 .card .past { color: var(--muted); }
+/* the alert card: CEMADEN's grade and words verbatim, with marola's own limit under them */
+.card .alert-headline { margin: 0 40px 14px 0; color: var(--muted); font-size: var(--fs-13); letter-spacing: var(--tr-13); text-transform: none; }
+.card dt.high { color: var(--alert-high); font-weight: 600; }
+.card dt.moderate { color: var(--alert-moderate); font-weight: 600; }
+.card dt.low { color: var(--alert-low); font-weight: 600; }
+.card .kind { display: block; color: var(--muted); font: 400 var(--fs-11)/1.5 var(--mono); letter-spacing: var(--tr-mono); text-transform: none; }
+.card .alert-text { margin: 4px 0 0; max-width: 65ch; text-transform: none; }
+.card .alert-source, .card .alert-limit { margin: 14px 0 0; color: var(--muted); font: 400 var(--fs-11)/1.5 var(--mono); letter-spacing: var(--tr-mono); text-transform: none; }
+.card .alert-source { padding-top: 12px; border-top: 1px solid var(--line); }
+.card .alert-source a { color: var(--accent); }
+.card .alert-limit { margin-top: 8px; }
 
 /* the footer: provenance in mono at left, the folds at right, the credit line last */
 .footer { padding: 9px 24px 10px; font-size: var(--fs-13); letter-spacing: var(--tr-13); line-height: 1.55; color: var(--muted); background: var(--surface); border-top: 1px solid var(--line); }
@@ -699,6 +730,25 @@ html:lang(pt) .addr:empty::before { content: "ainda não publicado"; }
 .peak-0 svg { transform: translate(-7px, -4px); }
 .peak-1 svg { transform: translate(7px, -4px); }
 .peak-2 svg { transform: translate(0, 7px); }
+/* an alert point: CEMADEN's grade on a triangle, never the round score dot */
+.maplibregl-marker.apoint { width: 20px; height: 20px; line-height: 0; background: none; cursor: pointer; }
+.apoint svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.apoint .shape { fill: currentColor; stroke: var(--bg); stroke-width: 1.8; stroke-linejoin: round; }
+.apoint .mark { fill: none; stroke: var(--bg); stroke-width: 2; stroke-linecap: round; }
+.apoint.high { color: var(--alert-high); }
+.apoint.moderate { color: var(--alert-moderate); }
+.apoint.low { color: var(--alert-low); }
+/* on the alerts layer the beach dots step back, as they do under the water points */
+.layer-alerts .maplibregl-marker.wave { opacity: .35; }
+.maplibregl-popup.alert .maplibregl-popup-content { padding: 10px 12px; line-height: 1.4; width: max-content; max-width: 20rem; white-space: normal; text-transform: none; }
+.alert .head { margin-bottom: 6px; font-weight: 600; }
+.alert .alert-risks { display: grid; gap: 3px; }
+.alert .alert-risk { font-weight: 600; }
+.alert .alert-risk.high { color: var(--alert-high); }
+.alert .alert-risk.moderate { color: var(--alert-moderate); }
+.alert .alert-risk.low { color: var(--alert-low); }
+.alert .alert-risk .kind { font-weight: 400; color: var(--glass-muted); }
+.alert .alert-when { margin-top: 6px; color: var(--glass-muted); font: 400 var(--fs-11)/1.5 var(--mono); letter-spacing: var(--tr-mono); }
 /* on the water layer the sampling points are the data: the beach dots step back */
 .layer-water .maplibregl-marker.wave { opacity: .4; }
 .no-beaches .maplibregl-marker.wave { display: none; }

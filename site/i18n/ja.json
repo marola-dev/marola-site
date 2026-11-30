@@ -239,5 +239,20 @@
   "flow.scuba": "ダイビング",
   "flow.key_scuba": "ダイビングポイント",
   "flow.key_water_next": "次の速報 {when}",
-  "flow.key_water_season": "および {source} の {season} シーズンの速報、{when}"
+  "flow.key_water_season": "および {source} の {season} シーズンの速報、{when}",
+  "alerts.and": "・",
+  "alerts.bulletin": "CEMADEN 公報 {date}",
+  "alerts.empty": "CEMADEN の {date} の公報では、監視地域に水文・地質リスクは示されていません。",
+  "alerts.failed": "注意報を読み込めませんでした。",
+  "alerts.headline": "{level}: {region}（{uf}）、{kinds}リスク",
+  "alerts.kind_geological": "地質",
+  "alerts.kind_hydrological": "水文",
+  "alerts.limit": "marola は CEMADEN の公報を引用するもので、公式の警報チャネルの代わりにはなりません。",
+  "alerts.loading": "CEMADEN の注意報を読み込み中…",
+  "alerts.published": "{when} 公開",
+  "alerts.read": "{when} 取得",
+  "alerts.source_link": "CEMADEN の公報を開く",
+  "flow.alerts": "注意報",
+  "flow.alerts_title": "CEMADEN の注意報",
+  "flow.key_alerts": "地域ごとの水文・地質リスク、CEMADEN 公報"
 }

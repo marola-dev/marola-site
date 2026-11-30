@@ -239,5 +239,20 @@
   "flow.scuba": "潛水",
   "flow.key_scuba": "潛水點",
   "flow.key_water_next": "下一期公告 {when}",
-  "flow.key_water_season": "以及 {source} 在該地區的 {season} 季公告，{when}"
+  "flow.key_water_season": "以及 {source} 在該地區的 {season} 季公告，{when}",
+  "alerts.and": "與",
+  "alerts.bulletin": "CEMADEN 公報 {date}",
+  "alerts.empty": "CEMADEN {date} 的公報未顯示監測區域有水文地質風險。",
+  "alerts.failed": "無法載入警報。",
+  "alerts.headline": "{level}: {region}（{uf}），{kinds}風險",
+  "alerts.kind_geological": "地質",
+  "alerts.kind_hydrological": "水文",
+  "alerts.limit": "marola 引述 CEMADEN 公報，不能取代官方警報管道。",
+  "alerts.loading": "正在載入 CEMADEN 警報…",
+  "alerts.published": "{when} 發布",
+  "alerts.read": "{when} 讀取",
+  "alerts.source_link": "開啟 CEMADEN 公報",
+  "flow.alerts": "警報",
+  "flow.alerts_title": "CEMADEN 警報",
+  "flow.key_alerts": "各地區的水文地質風險，CEMADEN 公報"
 }

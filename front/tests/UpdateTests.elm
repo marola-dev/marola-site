@@ -11,10 +11,10 @@ import Expect
 import I18n
 import Language
 import Layer
-import Model exposing (MapState(..), Panel(..), Status(..), TrailsFile(..))
+import Model exposing (AlertsState(..), MapState(..), Panel(..), Status(..), TrailsFile(..))
 import Msg exposing (FetchError(..), Fold(..), Loaded(..), Msg(..))
 import Params
-import Support exposing (areaNamed, browser, fixture, loaded, run, trailsSample)
+import Support exposing (alertsSample, areaNamed, browser, fixture, loaded, run, trailsSample)
 import Test exposing (Test, describe, test)
 import Update
 
@@ -62,6 +62,16 @@ isPan e =
             False
 
 
+isSync : Effect -> Bool
+isSync e =
+    case e of
+        SyncMap _ ->
+            True
+
+        _ ->
+            False
+
+
 withTrails : String -> Model.Model
 withTrails search =
     Tuple.first (Update.update (TrailsFileLoaded "floripa" (Ok trailsSample)) (page search))
@@ -91,7 +101,7 @@ suite =
                     , Expect.equal model.showBeaches False
                     , Expect.equal model.showTrails False
                     , Expect.equal model.loc.language Language.En
-                    , Expect.equal effects [ FetchCatalog Language.PtBr, FetchCatalog Language.En, FetchCatalog Language.Ja, FetchCatalog Language.ZhHant ]
+                    , Expect.equal effects [ FetchCatalog Language.PtBr, FetchCatalog Language.En, FetchCatalog Language.Ja, FetchCatalog Language.ZhHant, FetchAlerts ]
                     ]
         , test "init ignores a layer whose button is off" <|
             \_ ->
@@ -344,6 +354,58 @@ suite =
                     , \_ -> Expect.equal ( off.scuba, Params.get off.query "scuba" ) ( False, Just "0" )
                     ]
                     ()
+        , test "the rail ships the alerts layer first, then water and clouds" <|
+            \_ ->
+                all
+                    [ Expect.equal Layer.all [ Layer.Alerts, Layer.Water, Layer.Clouds ]
+                    , Expect.equal (Layer.enabled Layer.Alerts) True
+                    , Expect.equal (Layer.ofKey "wind") Nothing
+                    ]
+        , test "opening the alerts layer fetches the bulletin when it is not loaded" <|
+            \_ ->
+                let
+                    ( model, effects ) =
+                        Update.update (LayerPressed Layer.Alerts) (page "")
+                in
+                all
+                    [ Expect.equal model.layer Layer.Alerts
+                    , Expect.equal (has effects FetchAlerts) True
+                    ]
+        , test "opening the alerts layer after the snapshot loads fits the country and syncs the map" <|
+            \_ ->
+                let
+                    ( loadedModel, _ ) =
+                        Update.update (AlertsLoaded (Ok alertsSample)) (page "")
+
+                    ( model, effects ) =
+                        Update.update (LayerPressed Layer.Alerts) loadedModel
+                in
+                all
+                    [ Expect.equal model.layer Layer.Alerts
+                    , Expect.equal (List.any isFit effects) True
+                    , Expect.equal (List.any isSync effects) True
+                    ]
+        , test "a ?alert= selection and AlertPicked open the alert, not a beach" <|
+            \_ ->
+                let
+                    ( loadedModel, _ ) =
+                        Update.update (AlertsLoaded (Ok alertsSample)) (page "?alert=3106")
+
+                    ( picked, effects ) =
+                        Update.update (AlertPicked "4304" True) loadedModel
+
+                    ( closed, _ ) =
+                        Update.update CardClosed picked
+                in
+                all
+                    [ Expect.equal loadedModel.selectedAlert (Just "3106")
+                    , Expect.equal picked.selectedAlert (Just "4304")
+                    , Expect.equal picked.selected Nothing
+                    , Expect.equal (Params.get picked.query "alert") (Just "4304")
+                    , Expect.equal (List.any isPan effects) True
+                    , Expect.equal closed.selectedAlert Nothing
+                    , Expect.equal (Params.get closed.query "alert") Nothing
+                    ]
         , test "a layer button that is off does nothing" <|
             \_ -> unchanged (page "") (LayerPressed Layer.Wind)
         , test "pressing the water layer twice turns it off" <|

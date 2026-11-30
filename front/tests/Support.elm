@@ -1,5 +1,6 @@
-module Support exposing (allClose, areaNamed, beachNamed, browser, catalog, check, close, emptyMessages, fixture, golden, goldenOne, langDecoder, loaded, locale, run, selection, trailsSample)
+module Support exposing (alertsSample, allClose, areaNamed, beachNamed, browser, catalog, check, close, emptyMessages, fixture, golden, goldenOne, langDecoder, loaded, locale, run, selection, trailsSample)
 
+import Alerts
 import Area exposing (Area)
 import Beach exposing (Beach, Selection(..))
 import Board exposing (Board)
@@ -155,6 +156,13 @@ loaded search =
         , LatestLoaded "floripa" (Ok [ { date = b.day, file = b.day ++ ".json" } ])
         , BoardLoaded "floripa" b.day (b.day ++ ".json") (Ok (Read b))
         ]
+
+
+{-| The CEMADEN fixture: two regions, one ALTA with both risks and one MODERADA.
+-}
+alertsSample : Alerts.Alerts
+alertsSample =
+    decodeOrCrash Alerts.decoder Fixtures.alerts
 
 
 {-| A trails file of two bairros and three routes, the second with no drawable line.

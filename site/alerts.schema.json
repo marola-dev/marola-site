@@ -1,0 +1,67 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://marola.dev/alerts.schema.json",
+  "title": "marola alerts snapshot, one CEMADEN bulletin",
+  "type": "object",
+  "required": ["schema_version", "generated_at", "bulletin", "source", "alerts"],
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": { "const": 1 },
+    "generated_at": { "type": "string", "format": "date-time" },
+    "bulletin": {
+      "type": "object",
+      "required": ["date", "published_at", "url", "title"],
+      "additionalProperties": false,
+      "properties": {
+        "date": { "type": "string", "format": "date" },
+        "published_at": { "type": ["string", "null"], "format": "date-time" },
+        "url": { "type": "string", "pattern": "^https://" },
+        "title": { "type": "string" }
+      }
+    },
+    "source": {
+      "type": "object",
+      "required": ["name", "full_name", "url", "licence", "licence_url"],
+      "additionalProperties": false,
+      "properties": {
+        "name": { "const": "CEMADEN" },
+        "full_name": { "type": "string" },
+        "url": { "type": "string", "pattern": "^https://" },
+        "licence": { "type": "string" },
+        "licence_url": { "type": "string", "pattern": "^https://" }
+      }
+    },
+    "alerts": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "region_code", "region", "uf", "lat", "lon", "level", "level_label", "risks"],
+        "additionalProperties": false,
+        "properties": {
+          "id": { "type": "string" },
+          "region_code": { "type": "string", "pattern": "^[0-9]{4}$" },
+          "region": { "type": "string" },
+          "uf": { "type": "string", "pattern": "^[A-Z]{2}$" },
+          "lat": { "type": "number" },
+          "lon": { "type": "number" },
+          "level": { "enum": ["high", "moderate", "low"] },
+          "level_label": { "enum": ["ALTA", "MODERADA", "BAIXA"] },
+          "risks": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": ["kind", "level", "level_label", "text"],
+              "additionalProperties": false,
+              "properties": {
+                "kind": { "enum": ["hydrological", "geological"] },
+                "level": { "enum": ["high", "moderate", "low"] },
+                "level_label": { "enum": ["ALTA", "MODERADA", "BAIXA"] },
+                "text": { "type": "string" }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

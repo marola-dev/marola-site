@@ -5,6 +5,7 @@ points, the visitor, the satellite layer and the trail visibility. The map keeps
 each part and redraws only the part that changed.
 -}
 
+import Alerts
 import Area
 import Aspects
 import AspectsView
@@ -14,11 +15,13 @@ import Board exposing (Board)
 import I18n
 import Json.Encode as E
 import Layer
-import Model exposing (Model)
+import Model exposing (AlertsState(..), Model)
 import Raster
 import Tree exposing (Tree)
+import View.Alerts
 import Water exposing (WaterPoint)
 import WaterFile
+import Words
 
 
 {-| The west, south, east and north edges of the beaches, or none.
@@ -191,6 +194,70 @@ beachMarker model b =
             10
     , click = Just "beach"
     }
+
+
+alertIcon : Alerts.Level -> Tree
+alertIcon _ =
+    Tree.svg "svg"
+        [ ( "viewBox", "0 0 24 24" ), ( "aria-hidden", "true" ), ( "focusable", "false" ) ]
+        [ Tree.svg "path" [ ( "class", "shape" ), ( "d", "M21.73 18l-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z" ) ] []
+        , Tree.svg "path" [ ( "class", "mark" ), ( "d", "M12 9v4M12 17h.01" ) ] []
+        ]
+
+
+alertTip : Model -> Alerts.Alert -> Tree
+alertTip model a =
+    let
+        risks =
+            List.map
+                (\r ->
+                    Tree.el "span"
+                        [ ( "class", "alert-risk " ++ Alerts.levelClass r.level ) ]
+                        [ Tree.text (r.levelLabel ++ " ")
+                        , Tree.el "span" [ ( "class", "kind" ) ] [ Tree.text (Words.t model (Alerts.kindKey r.kind)) ]
+                        ]
+                )
+                a.risks
+
+        date =
+            case model.alerts of
+                AlertsReady found ->
+                    found.bulletin.date
+
+                _ ->
+                    ""
+    in
+    Tree.el "div"
+        []
+        [ Tree.el "div" [ ( "class", "head" ) ] [ Tree.text (a.levelLabel ++ " · " ++ a.region ++ " (" ++ a.uf ++ ")") ]
+        , Tree.el "div" [ ( "class", "alert-risks" ) ] risks
+        , Tree.el "div" [ ( "class", "alert-when" ) ] [ Tree.text (View.Alerts.bulletinText model date) ]
+        ]
+
+
+alertMarker : Model -> Alerts.Alert -> Marker
+alertMarker model a =
+    { key = a.id
+    , lon = a.lon
+    , lat = a.lat
+    , label = Just (View.Alerts.headline model a)
+    , node = Tree.el "div" [ ( "class", "apoint " ++ Alerts.levelClass a.level ) ] [ alertIcon a.level ]
+    , tip = alertTip model a
+    , tipClass = "alert"
+    , tipAnchor = ""
+    , offset = 12
+    , click = Just "alert"
+    }
+
+
+alertMarkers : Model -> List Marker
+alertMarkers model =
+    case ( model.layer, model.alerts ) of
+        ( Layer.Alerts, AlertsReady found ) ->
+            List.map (alertMarker model) found.alerts
+
+        _ ->
+            []
 
 
 {-| Lucide's droplet, so a sampling point never reads as a beach dot; `style.css` fills it by band.
@@ -579,7 +646,7 @@ ninoJson model =
 syncJson : Model -> String
 syncJson model =
     E.object
-        [ ( "markers", E.list markerJson (List.map (beachMarker model) (Model.beaches model) ++ pinMarker model) )
+        [ ( "markers", E.list markerJson (List.map (beachMarker model) (Model.beaches model) ++ alertMarkers model ++ pinMarker model) )
         , ( "points", E.list (waterMarker model >> markerJson) (waterPoints model) )
         , ( "here", E.list markerJson (hereMarker model) )
         , ( "raster", rasterJson model )

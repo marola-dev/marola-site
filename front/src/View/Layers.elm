@@ -15,6 +15,7 @@ import Model exposing (Model, Panel(..))
 import Msg exposing (Msg(..))
 import Raster
 import Ui exposing (attr, cls, idAttr)
+import View.Alerts
 import Words
 
 
@@ -56,6 +57,9 @@ player model =
 iconOf : Layer -> String
 iconOf layer =
     case layer of
+        Layer.Alerts ->
+            "alert"
+
         Layer.Wind ->
             "wind"
 
@@ -140,13 +144,6 @@ rail model =
                 [ Words.icon "list", Html.span [] [ Html.text (Words.t model "trails.list") ] ]
             )
 
-        bathymetry =
-            ( "bathymetry"
-            , Html.button
-                [ attr "type" "button", cls "soon", Ui.flag "disabled" True, attr "title" (Words.t model "flow.bathymetry_soon") ]
-                [ Words.icon "mountain", Html.span [] [ Html.text (Words.t model "flow.bathymetry_soon") ] ]
-            )
-
         scuba =
             toggle model "scuba" "scuba" model.scuba ScubaToggled
 
@@ -174,7 +171,7 @@ rail model =
              , ( "sep", Html.span [ cls "sep", attr "aria-hidden" "true" ] [] )
              ]
                 ++ List.map (layerButton model) Layer.all
-                ++ [ scuba, bathymetry ]
+                ++ [ scuba ]
             )
         ]
 
@@ -280,6 +277,9 @@ key model =
             case model.layer of
                 Layer.Off ->
                     []
+
+                Layer.Alerts ->
+                    View.Alerts.key model
 
                 Layer.Wind ->
                     [ ramp "wind", ends "0" "40 km/h", note model "flow.key_wind" ]

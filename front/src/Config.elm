@@ -86,12 +86,12 @@ piabrota =
     "https://piabrota.art"
 
 
-{-| The layers whose button works; the others show as "em breve" and a `?layer=` link to one is
-ignored. The wind, wave and satellite layers are built; adding one here turns it on.
+{-| The layers whose button works; a `?layer=` link to any other layer is ignored. `Layer.all`
+names the buttons the rail ships; adding one here and to that list turns it on.
 -}
 enabledLayers : List String
 enabledLayers =
-    [ "water", "clouds" ]
+    [ "alerts", "water", "clouds" ]
 
 
 bandColour : Band -> String

@@ -1,0 +1,223 @@
+{
+    "alerts": [
+        {
+            "id": "3106",
+            "lat": -20.9981,
+            "level": "high",
+            "level_label": "ALTA",
+            "lon": -42.8103,
+            "region": "Ju\u00edz de Fora",
+            "region_code": "3106",
+            "risks": [
+                {
+                    "kind": "hydrological",
+                    "level": "high",
+                    "level_label": "ALTA",
+                    "text": "Considera-se ALTA a possibilidade de ocorr\u00eancia de eventos hidrol\u00f3gicos na Regi\u00e3o Geogr\u00e1fica Intermedi\u00e1ria de Juiz de Fora (MG), devido a cheia observada no rio Paraibuna, resultante de acumulados pr\u00e9vios de precipita\u00e7\u00e3o, e \u00e0 previs\u00e3o de pancadas de chuva r\u00e1pidas e isoladas, que podem ter intensidade moderada a forte, favorecendo a ocorr\u00eancia de novos processos de enchente, enxurradas urbanas, alagamentos em \u00e1reas rebaixadas e extravasamentos pontuais de c\u00f3rregos em locais com baixa efici\u00eancia do sistema de drenagem."
+                },
+                {
+                    "kind": "geological",
+                    "level": "high",
+                    "level_label": "ALTA",
+                    "text": "Considera-se ALTA a possibilidade de ocorr\u00eancia de eventos de movimentos de massa na Regi\u00e3o Geogr\u00e1fica Intermedi\u00e1ria de Juiz de Fora (MG), devido aos acumulados pr\u00e9vios e \u00e0 previs\u00e3o de chuvas com intensidade moderada a forte, podendo gerar acumulados de forma localizada e deflagrar deslizamentos esparsos e pontuais em encostas suscept\u00edveis."
+                }
+            ],
+            "uf": "MG"
+        },
+        {
+            "id": "3107",
+            "lat": -21.0244,
+            "level": "moderate",
+            "level_label": "MODERADA",
+            "lon": -43.9737,
+            "region": "Barbacena",
+            "region_code": "3107",
+            "risks": [
+                {
+                    "kind": "hydrological",
+                    "level": "moderate",
+                    "level_label": "MODERADA",
+                    "text": "Considera-se MODERADA a possibilidade de ocorr\u00eancia de eventos hidrol\u00f3gicos nas Regi\u00f5es Geogr\u00e1ficas Intermedi\u00e1rias de S\u00e3o Jos\u00e9 dos Campos e Campinas (SP), Volta Redonda-Barra Mansa e Petr\u00f3polis (RJ) e Barbacena e Pouso Alegre (MG), devido ao acumulado pr\u00e9vio de precipita\u00e7\u00e3o e \u00e0 previs\u00e3o de pancadas de chuva r\u00e1pidas e isoladas, que podem ter intensidade moderada, favorecendo a ocorr\u00eancia de enxurradas urbanas, alagamentos em \u00e1reas rebaixadas e extravasamentos pontuais de c\u00f3rregos em locais com baixa efici\u00eancia do sistema de drenagem."
+                },
+                {
+                    "kind": "geological",
+                    "level": "moderate",
+                    "level_label": "MODERADA",
+                    "text": "Considera-se MODERADA a possibilidade de ocorr\u00eancia de eventos de movimentos de massa nas Regi\u00f5es Geogr\u00e1ficas Intermedi\u00e1rias de Barbacena, Varginha, Pouso Alegre (MG), Petr\u00f3polis, Volta Redonda - Barra Mansa (RJ), S\u00e3o Jos\u00e9 dos Campos e Campinas (SP), devido aos acumulados pr\u00e9vios e \u00e0 previs\u00e3o de chuvas com intensidade moderada, podendo gerar acumulados de forma localizada e deflagrar deslizamentos pontuais em encostas suscept\u00edveis."
+                }
+            ],
+            "uf": "MG"
+        },
+        {
+            "id": "3109",
+            "lat": -22.2001,
+            "level": "moderate",
+            "level_label": "MODERADA",
+            "lon": -45.685,
+            "region": "Pouso Alegre",
+            "region_code": "3109",
+            "risks": [
+                {
+                    "kind": "hydrological",
+                    "level": "moderate",
+                    "level_label": "MODERADA",
+                    "text": "Considera-se MODERADA a possibilidade de ocorr\u00eancia de eventos hidrol\u00f3gicos nas Regi\u00f5es Geogr\u00e1ficas Intermedi\u00e1rias de S\u00e3o Jos\u00e9 dos Campos e Campinas (SP), Volta Redonda-Barra Mansa e Petr\u00f3polis (RJ) e Barbacena e Pouso Alegre (MG), devido ao acumulado pr\u00e9vio de precipita\u00e7\u00e3o e \u00e0 previs\u00e3o de pancadas de chuva r\u00e1pidas e isoladas, que podem ter intensidade moderada, favorecendo a ocorr\u00eancia de enxurradas urbanas, alagamentos em \u00e1reas rebaixadas e extravasamentos pontuais de c\u00f3rregos em locais com baixa efici\u00eancia do sistema de drenagem."
+                },
+                {
+                    "kind": "geological",
+                    "level": "moderate",
+                    "level_label": "MODERADA",
+                    "text": "Considera-se MODERADA a possibilidade de ocorr\u00eancia de eventos de movimentos de massa nas Regi\u00f5es Geogr\u00e1ficas Intermedi\u00e1rias de Barbacena, Varginha, Pouso Alegre (MG), Petr\u00f3polis, Volta Redonda - Barra Mansa (RJ), S\u00e3o Jos\u00e9 dos Campos e Campinas (SP), devido aos acumulados pr\u00e9vios e \u00e0 previs\u00e3o de chuvas com intensidade moderada, podendo gerar acumulados de forma localizada e deflagrar deslizamentos pontuais em encostas suscept\u00edveis."
+                }
+            ],
+            "uf": "MG"
+        },
+        {
+            "id": "3108",
+            "lat": -21.0425,
+            "level": "moderate",
+            "level_label": "MODERADA",
+            "lon": -45.9674,
+            "region": "Varginha",
+            "region_code": "3108",
+            "risks": [
+                {
+                    "kind": "geological",
+                    "level": "moderate",
+                    "level_label": "MODERADA",
+                    "text": "Considera-se MODERADA a possibilidade de ocorr\u00eancia de eventos de movimentos de massa nas Regi\u00f5es Geogr\u00e1ficas Intermedi\u00e1rias de Barbacena, Varginha, Pouso Alegre (MG), Petr\u00f3polis, Volta Redonda - Barra Mansa (RJ), S\u00e3o Jos\u00e9 dos Campos e Campinas (SP), devido aos acumulados pr\u00e9vios e \u00e0 previs\u00e3o de chuvas com intensidade moderada, podendo gerar acumulados de forma localizada e deflagrar deslizamentos pontuais em encostas suscept\u00edveis."
+                }
+            ],
+            "uf": "MG"
+        },
+        {
+            "id": "3303",
+            "lat": -22.1291,
+            "level": "moderate",
+            "level_label": "MODERADA",
+            "lon": -42.6081,
+            "region": "Petr\u00f3polis",
+            "region_code": "3303",
+            "risks": [
+                {
+                    "kind": "hydrological",
+                    "level": "moderate",
+                    "level_label": "MODERADA",
+                    "text": "Considera-se MODERADA a possibilidade de ocorr\u00eancia de eventos hidrol\u00f3gicos nas Regi\u00f5es Geogr\u00e1ficas Intermedi\u00e1rias de S\u00e3o Jos\u00e9 dos Campos e Campinas (SP), Volta Redonda-Barra Mansa e Petr\u00f3polis (RJ) e Barbacena e Pouso Alegre (MG), devido ao acumulado pr\u00e9vio de precipita\u00e7\u00e3o e \u00e0 previs\u00e3o de pancadas de chuva r\u00e1pidas e isoladas, que podem ter intensidade moderada, favorecendo a ocorr\u00eancia de enxurradas urbanas, alagamentos em \u00e1reas rebaixadas e extravasamentos pontuais de c\u00f3rregos em locais com baixa efici\u00eancia do sistema de drenagem."
+                },
+                {
+                    "kind": "geological",
+                    "level": "moderate",
+                    "level_label": "MODERADA",
+                    "text": "Considera-se MODERADA a possibilidade de ocorr\u00eancia de eventos de movimentos de massa nas Regi\u00f5es Geogr\u00e1ficas Intermedi\u00e1rias de Barbacena, Varginha, Pouso Alegre (MG), Petr\u00f3polis, Volta Redonda - Barra Mansa (RJ), S\u00e3o Jos\u00e9 dos Campos e Campinas (SP), devido aos acumulados pr\u00e9vios e \u00e0 previs\u00e3o de chuvas com intensidade moderada, podendo gerar acumulados de forma localizada e deflagrar deslizamentos pontuais em encostas suscept\u00edveis."
+                }
+            ],
+            "uf": "RJ"
+        },
+        {
+            "id": "3302",
+            "lat": -22.4368,
+            "level": "moderate",
+            "level_label": "MODERADA",
+            "lon": -43.9726,
+            "region": "Volta Redonda - Barra Mansa",
+            "region_code": "3302",
+            "risks": [
+                {
+                    "kind": "hydrological",
+                    "level": "moderate",
+                    "level_label": "MODERADA",
+                    "text": "Considera-se MODERADA a possibilidade de ocorr\u00eancia de eventos hidrol\u00f3gicos nas Regi\u00f5es Geogr\u00e1ficas Intermedi\u00e1rias de S\u00e3o Jos\u00e9 dos Campos e Campinas (SP), Volta Redonda-Barra Mansa e Petr\u00f3polis (RJ) e Barbacena e Pouso Alegre (MG), devido ao acumulado pr\u00e9vio de precipita\u00e7\u00e3o e \u00e0 previs\u00e3o de pancadas de chuva r\u00e1pidas e isoladas, que podem ter intensidade moderada, favorecendo a ocorr\u00eancia de enxurradas urbanas, alagamentos em \u00e1reas rebaixadas e extravasamentos pontuais de c\u00f3rregos em locais com baixa efici\u00eancia do sistema de drenagem."
+                },
+                {
+                    "kind": "geological",
+                    "level": "moderate",
+                    "level_label": "MODERADA",
+                    "text": "Considera-se MODERADA a possibilidade de ocorr\u00eancia de eventos de movimentos de massa nas Regi\u00f5es Geogr\u00e1ficas Intermedi\u00e1rias de Barbacena, Varginha, Pouso Alegre (MG), Petr\u00f3polis, Volta Redonda - Barra Mansa (RJ), S\u00e3o Jos\u00e9 dos Campos e Campinas (SP), devido aos acumulados pr\u00e9vios e \u00e0 previs\u00e3o de chuvas com intensidade moderada, podendo gerar acumulados de forma localizada e deflagrar deslizamentos pontuais em encostas suscept\u00edveis."
+                }
+            ],
+            "uf": "RJ"
+        },
+        {
+            "id": "4304",
+            "lat": -29.8823,
+            "level": "moderate",
+            "level_label": "MODERADA",
+            "lon": -55.9159,
+            "region": "Uruguaiana",
+            "region_code": "4304",
+            "risks": [
+                {
+                    "kind": "hydrological",
+                    "level": "moderate",
+                    "level_label": "MODERADA",
+                    "text": "Considera-se MODERADA a possibilidade de ocorr\u00eancia de eventos hidrol\u00f3gicos na Regi\u00e3o Geogr\u00e1fica Intermedi\u00e1ria de Uruguaiana (RS), devido \u00e0 propaga\u00e7\u00e3o de onda de cheia na bacia do Rio Uruguai e afluentes. Regi\u00e3o Sudeste: S\u00e3o Paulo, Rio de Janeiro e Minas Gerais"
+                }
+            ],
+            "uf": "RS"
+        },
+        {
+            "id": "3510",
+            "lat": -22.4758,
+            "level": "moderate",
+            "level_label": "MODERADA",
+            "lon": -47.0993,
+            "region": "Campinas",
+            "region_code": "3510",
+            "risks": [
+                {
+                    "kind": "hydrological",
+                    "level": "moderate",
+                    "level_label": "MODERADA",
+                    "text": "Considera-se MODERADA a possibilidade de ocorr\u00eancia de eventos hidrol\u00f3gicos nas Regi\u00f5es Geogr\u00e1ficas Intermedi\u00e1rias de S\u00e3o Jos\u00e9 dos Campos e Campinas (SP), Volta Redonda-Barra Mansa e Petr\u00f3polis (RJ) e Barbacena e Pouso Alegre (MG), devido ao acumulado pr\u00e9vio de precipita\u00e7\u00e3o e \u00e0 previs\u00e3o de pancadas de chuva r\u00e1pidas e isoladas, que podem ter intensidade moderada, favorecendo a ocorr\u00eancia de enxurradas urbanas, alagamentos em \u00e1reas rebaixadas e extravasamentos pontuais de c\u00f3rregos em locais com baixa efici\u00eancia do sistema de drenagem."
+                },
+                {
+                    "kind": "geological",
+                    "level": "moderate",
+                    "level_label": "MODERADA",
+                    "text": "Considera-se MODERADA a possibilidade de ocorr\u00eancia de eventos de movimentos de massa nas Regi\u00f5es Geogr\u00e1ficas Intermedi\u00e1rias de Barbacena, Varginha, Pouso Alegre (MG), Petr\u00f3polis, Volta Redonda - Barra Mansa (RJ), S\u00e3o Jos\u00e9 dos Campos e Campinas (SP), devido aos acumulados pr\u00e9vios e \u00e0 previs\u00e3o de chuvas com intensidade moderada, podendo gerar acumulados de forma localizada e deflagrar deslizamentos pontuais em encostas suscept\u00edveis."
+                }
+            ],
+            "uf": "SP"
+        },
+        {
+            "id": "3511",
+            "lat": -23.0517,
+            "level": "moderate",
+            "level_label": "MODERADA",
+            "lon": -45.3089,
+            "region": "S\u00e3o Jos\u00e9 dos Campos",
+            "region_code": "3511",
+            "risks": [
+                {
+                    "kind": "hydrological",
+                    "level": "moderate",
+                    "level_label": "MODERADA",
+                    "text": "Considera-se MODERADA a possibilidade de ocorr\u00eancia de eventos hidrol\u00f3gicos nas Regi\u00f5es Geogr\u00e1ficas Intermedi\u00e1rias de S\u00e3o Jos\u00e9 dos Campos e Campinas (SP), Volta Redonda-Barra Mansa e Petr\u00f3polis (RJ) e Barbacena e Pouso Alegre (MG), devido ao acumulado pr\u00e9vio de precipita\u00e7\u00e3o e \u00e0 previs\u00e3o de pancadas de chuva r\u00e1pidas e isoladas, que podem ter intensidade moderada, favorecendo a ocorr\u00eancia de enxurradas urbanas, alagamentos em \u00e1reas rebaixadas e extravasamentos pontuais de c\u00f3rregos em locais com baixa efici\u00eancia do sistema de drenagem."
+                },
+                {
+                    "kind": "geological",
+                    "level": "moderate",
+                    "level_label": "MODERADA",
+                    "text": "Considera-se MODERADA a possibilidade de ocorr\u00eancia de eventos de movimentos de massa nas Regi\u00f5es Geogr\u00e1ficas Intermedi\u00e1rias de Barbacena, Varginha, Pouso Alegre (MG), Petr\u00f3polis, Volta Redonda - Barra Mansa (RJ), S\u00e3o Jos\u00e9 dos Campos e Campinas (SP), devido aos acumulados pr\u00e9vios e \u00e0 previs\u00e3o de chuvas com intensidade moderada, podendo gerar acumulados de forma localizada e deflagrar deslizamentos pontuais em encostas suscept\u00edveis."
+                }
+            ],
+            "uf": "SP"
+        }
+    ],
+    "bulletin": {
+        "date": "2026-11-30",
+        "published_at": "2026-11-30T03:26:00-03:00",
+        "title": "30/11/2026 - Previs\u00e3o de Riscos Geo-Hidrol\u00f3gicos",
+        "url": "https://www.gov.br/cemaden/pt-br/assuntos/riscos-geo-hidrologicos/30-11-2026-previsao-de-riscos-geo-hidrologicos-1"
+    },
+    "generated_at": "2026-11-30T11:17:20-03:00",
+    "schema_version": 1,
+    "source": {
+        "full_name": "Centro Nacional de Monitoramento e Alertas de Desastres Naturais",
+        "licence": "CC BY-ND 3.0",
+        "licence_url": "https://creativecommons.org/licenses/by-nd/3.0/br/",
+        "name": "CEMADEN",
+        "url": "https://www.gov.br/cemaden/pt-br/assuntos/riscos-geo-hidrologicos"
+    }
+}

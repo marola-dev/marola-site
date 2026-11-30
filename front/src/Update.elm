@@ -4,6 +4,7 @@ module Update exposing (Env, describe, init, update)
 Nothing here touches the browser, so every path is a test.
 -}
 
+import Alerts
 import Area exposing (Area)
 import Beach exposing (Beach, Selection(..))
 import Board exposing (Board)
@@ -16,7 +17,7 @@ import I18n
 import Language exposing (Language)
 import Layer exposing (Layer)
 import MapView
-import Model exposing (DayEntry, MapState(..), Model, Panel(..), Status(..), TrailsFile(..))
+import Model exposing (AlertsState(..), DayEntry, MapState(..), Model, Panel(..), Status(..), TrailsFile(..))
 import Msg exposing (FetchError(..), Fold(..), Loaded(..), Msg(..))
 import Params exposing (Query)
 import Parse
@@ -223,7 +224,7 @@ selectArea model area =
             else
                 model.layer
 
-        next =
+        next0 =
             setParam
                 { model
                     | area = Just area
@@ -231,6 +232,7 @@ selectArea model area =
                     , status = Loading area.name
                     , trailsFile = TrailsPending
                     , waterFile = Model.WaterFilePending
+                    , selectedAlert = Nothing
                     , trailSelected = Nothing
                     , map =
                         if firstMap then
@@ -242,27 +244,46 @@ selectArea model area =
                 "area"
                 area.id
 
+        -- A ?alert= link belongs to the map, not to an area: the first area keeps it, a change clears it.
+        next =
+            if model.area == Nothing then
+                next0
+
+            else
+                deleteParam next0 "alert"
+
         zoom =
             area.zoom
                 |> Maybe.map toFloat
                 |> Maybe.withDefault Config.areaZoom
 
+        -- The alert points are national: changing the area must not take the camera away from them.
+        alertsLayer =
+            model.layer == Layer.Alerts
+
         mapEffect =
             if firstMap then
-                InitMap area.lon area.lat zoom
+                [ InitMap area.lon area.lat zoom ]
+
+            else if alertsLayer then
+                []
 
             else
-                MoveCamera (Jump area.lon area.lat zoom)
+                [ MoveCamera (Jump area.lon area.lat zoom) ]
 
         boundsEffect =
-            case area.bounds of
-                Just b ->
-                    [ MoveCamera (Fit b.west b.south b.east b.north 40 12 True) ]
+            if alertsLayer then
+                []
 
-                Nothing ->
-                    []
+            else
+                case area.bounds of
+                    Just b ->
+                        [ MoveCamera (Fit b.west b.south b.east b.north 40 12 True) ]
+
+                    Nothing ->
+                        []
     in
-    ( next, [ url next, mapEffect ] ++ boundsEffect ++ [ FetchLatest area.id, FetchTrails area.id, FetchWater area.id ] )
+    ( next, [ url next ] ++ mapEffect ++ boundsEffect ++ [ FetchLatest area.id, FetchTrails area.id, FetchWater area.id ] )
 
 
 areasLoaded : Model -> List Area -> ( Model, List Effect )
@@ -297,7 +318,12 @@ areaPicked model id =
             let
                 -- A new area starts afresh: no beach picked, the map fits its beaches.
                 reset =
-                    deleteParam (deleteParam { model | fitted = False, selected = Nothing, board = Nothing, day = Nothing } "beach") "day"
+                    deleteParam
+                        (deleteParam
+                            (deleteParam { model | fitted = False, selected = Nothing, selectedAlert = Nothing, board = Nothing, day = Nothing } "beach")
+                            "day"
+                        )
+                        "alert"
 
                 ( next, effects ) =
                     selectArea reset area
@@ -372,7 +398,7 @@ fit : Model -> ( Bool, List Effect )
 fit model =
     case model.board of
         Just board ->
-            if pinned model then
+            if pinned model || model.layer == Layer.Alerts then
                 ( model.fitted, [] )
 
             else if not (model.fitted || model.zoomedOut || not (active model)) then
@@ -498,7 +524,7 @@ beachPicked : Model -> String -> Bool -> ( Model, List Effect )
 beachPicked model name pan =
     let
         next =
-            setParam { model | selected = Just name, trailSelected = Nothing } "beach" name
+            setParam (deleteParam { model | selected = Just name, selectedAlert = Nothing, trailSelected = Nothing } "alert") "beach" name
 
         camera =
             case ( pan, active next, findBeach next name ) of
@@ -515,35 +541,122 @@ beachPicked model name pan =
 -}
 closeCards : Model -> ( Model, List Effect )
 closeCards model =
-    if model.selected == Nothing && model.trailSelected == Nothing then
+    if model.selected == Nothing && model.trailSelected == Nothing && model.selectedAlert == Nothing then
         ( model, [] )
 
     else
         let
             next =
-                deleteParam { model | selected = Nothing, trailSelected = Nothing } "beach"
+                deleteParam
+                    (deleteParam { model | selected = Nothing, selectedAlert = Nothing, trailSelected = Nothing } "beach")
+                    "alert"
         in
         sync next [ url next ]
 
 
-{-| El Nino needs the Pacific in view, below the area's own minimum zoom.
+alertsLoaded : Model -> Result FetchError Alerts.Alerts -> ( Model, List Effect )
+alertsLoaded model result =
+    case result of
+        Err _ ->
+            ( { model | alerts = AlertsFailed }, [] )
+
+        Ok found ->
+            let
+                wanted =
+                    Params.get model.query "alert"
+
+                selected =
+                    wanted
+                        |> Maybe.andThen (\id -> Alerts.byId id found)
+                        |> Maybe.map .id
+
+                next =
+                    { model | alerts = AlertsReady found, selectedAlert = selected }
+            in
+            if model.layer == Layer.Alerts then
+                let
+                    ( fitted, effects ) =
+                        fitAlerts next
+                in
+                sync fitted effects
+
+            else
+                ( next, [] )
+
+
+{-| A national point, not the area's: the list and the map open its card and keep the area as it is.
+-}
+alertPicked : Model -> String -> Bool -> ( Model, List Effect )
+alertPicked model id pan =
+    case model.alerts of
+        AlertsReady found ->
+            case Alerts.byId id found of
+                Nothing ->
+                    ( model, [] )
+
+                Just a ->
+                    let
+                        next =
+                            setParam
+                                (deleteParam { model | selectedAlert = Just id, selected = Nothing, trailSelected = Nothing } "beach")
+                                "alert"
+                                id
+
+                        camera =
+                            if pan && active next then
+                                [ MoveCamera (Pan a.lon a.lat) ]
+
+                            else
+                                []
+                    in
+                    sync next (url next :: camera)
+
+        _ ->
+            ( model, [] )
+
+
+{-| The alert points are national, so their fit is the country, not the area's beaches.
+-}
+fitAlerts : Model -> ( Model, List Effect )
+fitAlerts model =
+    if model.alertsFitted then
+        ( model, [] )
+
+    else
+        case model.alerts of
+            AlertsReady found ->
+                case Alerts.bounds found of
+                    Just ( ( w, s ), ( e, n ) ) ->
+                        ( { model | alertsFitted = True }, [ MoveCamera (Fit w s e n 40 5 model.reducedMotion) ] )
+
+                    Nothing ->
+                        ( model, [] )
+
+            _ ->
+                ( model, [] )
+
+
+{-| El Nino needs the Pacific in view, below the area's own minimum zoom; the alerts need the
+country; every other layer hands the view back to the beaches.
 -}
 zoomForLayer : Model -> ( Model, List Effect )
 zoomForLayer model =
     let
         nino =
             model.layer == Layer.Elnino
-    in
-    if nino == model.zoomedOut then
-        ( model, [] )
 
-    else
-        let
-            next =
-                { model | zoomedOut = nino }
+        leavingAlerts =
+            model.alertsFitted && model.layer /= Layer.Alerts
 
-            minZoom =
-                MoveCamera
+        base =
+            { model | zoomedOut = nino, alertsFitted = model.alertsFitted && not leavingAlerts }
+
+        minZoom =
+            if nino == model.zoomedOut then
+                []
+
+            else
+                [ MoveCamera
                     (MinZoom
                         (if nino then
                             0
@@ -552,19 +665,35 @@ zoomForLayer model =
                             Config.areaMinZoom
                         )
                     )
+                ]
 
-            view =
-                case ( nino, Maybe.andThen MapView.beachBounds next.board ) of
-                    ( True, _ ) ->
-                        [ MoveCamera (Pacific next.reducedMotion) ]
+        ninoView =
+            if nino && not model.zoomedOut then
+                [ MoveCamera (Pacific base.reducedMotion) ]
 
-                    ( False, Just ( ( w, s ), ( e, n ) ) ) ->
-                        [ MoveCamera (Fit w s e n 40 13 next.reducedMotion) ]
+            else
+                []
 
-                    ( False, Nothing ) ->
+        ( afterAlerts, alertEffects ) =
+            if model.layer == Layer.Alerts then
+                fitAlerts base
+
+            else
+                ( base, [] )
+
+        beachView =
+            if not nino && leavingAlerts then
+                case Maybe.andThen MapView.beachBounds afterAlerts.board of
+                    Just ( ( w, s ), ( e, n ) ) ->
+                        [ MoveCamera (Fit w s e n 40 13 afterAlerts.reducedMotion) ]
+
+                    Nothing ->
                         []
-        in
-        ( next, minZoom :: view )
+
+            else
+                []
+    in
+    ( afterAlerts, minZoom ++ ninoView ++ alertEffects ++ beachView )
 
 
 layerPressed : Model -> Layer -> ( Model, List Effect )
@@ -582,10 +711,32 @@ layerPressed model layer =
                 else
                     layer
 
+            alertsReady =
+                case model.alerts of
+                    AlertsReady _ ->
+                        True
+
+                    _ ->
+                        False
+
+            fetch =
+                if picked == Layer.Alerts && not alertsReady then
+                    [ FetchAlerts ]
+
+                else
+                    []
+
+            base =
+                if picked == Layer.Alerts then
+                    { model | alertsFitted = False }
+
+                else
+                    model
+
             ( next, camera ) =
-                zoomForLayer (setParam { model | layer = picked } "layer" (Layer.key picked))
+                zoomForLayer (setParam { base | layer = picked } "layer" (Layer.key picked))
         in
-        sync next (camera ++ flowEffects next ++ [ url next ])
+        sync next (fetch ++ camera ++ flowEffects next ++ [ url next ])
 
 
 toggled : Model -> String -> Bool -> ( Model, List Effect )
@@ -648,7 +799,9 @@ trailChosen model id fitIt =
         Just route ->
             let
                 next =
-                    deleteParam { model | trailSelected = Just id, selected = Nothing } "beach"
+                    deleteParam
+                        (deleteParam { model | trailSelected = Just id, selected = Nothing, selectedAlert = Nothing } "beach")
+                        "alert"
 
                 camera =
                     case ( fitIt, active next, routeBounds route ) of
@@ -720,7 +873,15 @@ mapEvent : Model -> String -> String -> ( Model, List Effect )
 mapEvent model kind arg =
     case kind of
         "ready" ->
-            ( { model | map = MapReady }, [] )
+            let
+                ready =
+                    { model | map = MapReady }
+            in
+            if model.layer == Layer.Alerts then
+                zoomForLayer ready
+
+            else
+                ( ready, [] )
 
         "error" ->
             -- An error before the map loads is the style or its sprites: the list carries the
@@ -736,6 +897,9 @@ mapEvent model kind arg =
 
         "beach" ->
             beachPicked model arg False
+
+        "alert" ->
+            alertPicked model arg False
 
         "trail" ->
             case Parse.tryInt arg of
@@ -783,7 +947,7 @@ init env =
         , embed = Params.get env.query "embed" == Just "1"
         , zoomedOut = layer == Layer.Elnino
       }
-    , List.map FetchCatalog Language.all
+    , List.map FetchCatalog Language.all ++ [ FetchAlerts ]
     )
 
 
@@ -814,6 +978,9 @@ update message model =
         WaterFileLoaded area result ->
             guardArea model area (\() -> waterLoaded model result)
 
+        AlertsLoaded result ->
+            alertsLoaded model result
+
         AreaPicked id ->
             areaPicked model id
 
@@ -825,6 +992,9 @@ update message model =
 
         BeachPicked name pan ->
             beachPicked model name pan
+
+        AlertPicked id pan ->
+            alertPicked model id pan
 
         CardClosed ->
             closeCards model

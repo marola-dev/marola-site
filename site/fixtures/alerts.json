@@ -1,0 +1,61 @@
+{
+  "schema_version": 1,
+  "generated_at": "2026-11-30T12:00:00-03:00",
+  "bulletin": {
+    "date": "2026-11-30",
+    "published_at": "2026-11-30T03:26:00-03:00",
+    "url": "https://www.gov.br/cemaden/pt-br/assuntos/riscos-geo-hidrologicos/30-11-2026-previsao-de-riscos-geo-hidrologicos-1",
+    "title": "30/11/2026 - Previsão de Riscos Geo-Hidrológicos"
+  },
+  "source": {
+    "name": "CEMADEN",
+    "full_name": "Centro Nacional de Monitoramento e Alertas de Desastres Naturais",
+    "url": "https://www.gov.br/cemaden/pt-br/assuntos/riscos-geo-hidrologicos",
+    "licence": "CC BY-ND 3.0",
+    "licence_url": "https://creativecommons.org/licenses/by-nd/3.0/br/"
+  },
+  "alerts": [
+    {
+      "id": "3106",
+      "region_code": "3106",
+      "region": "Juíz de Fora",
+      "uf": "MG",
+      "lat": -20.9981,
+      "lon": -42.8103,
+      "level": "high",
+      "level_label": "ALTA",
+      "risks": [
+        {
+          "kind": "hydrological",
+          "level": "high",
+          "level_label": "ALTA",
+          "text": "Considera-se ALTA a possibilidade de ocorrência de eventos hidrológicos na Região Geográfica Intermediária de Juiz de Fora (MG), devido a cheia observada no rio Paraibuna."
+        },
+        {
+          "kind": "geological",
+          "level": "high",
+          "level_label": "ALTA",
+          "text": "Considera-se ALTA a possibilidade de ocorrência de eventos de movimentos de massa na Região Geográfica Intermediária de Juiz de Fora (MG), devido aos acumulados prévios."
+        }
+      ]
+    },
+    {
+      "id": "4304",
+      "region_code": "4304",
+      "region": "Uruguaiana",
+      "uf": "RS",
+      "lat": -29.8823,
+      "lon": -55.9159,
+      "level": "moderate",
+      "level_label": "MODERADA",
+      "risks": [
+        {
+          "kind": "hydrological",
+          "level": "moderate",
+          "level_label": "MODERADA",
+          "text": "Considera-se MODERADA a possibilidade de ocorrência de eventos hidrológicos na Região Geográfica Intermediária de Uruguaiana (RS), devido à propagação de onda de cheia na bacia do Rio Uruguai."
+        }
+      ]
+    }
+  ]
+}

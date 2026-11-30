@@ -79,6 +79,9 @@ these rows. Do not change a row without the same change in `:root`.
 | `--emergency` | `#FF6B5E` | the emergency button's phone icon, and unfit or improper water text on ink |
 | `--ok` | `#3FB950` | the "proper" water text on ink |
 | `--warn` | `#E3B341` | the dot of the "not reviewed" status pill and the edge of its banner; never text, never a score |
+| `--alert-high` | `#FF6B5E` | CEMADEN's ALTA alert points, their grade chips and card labels; data, never decoration |
+| `--alert-moderate` | `#E3B341` | CEMADEN's MODERADA alert points, their grade chips and card labels; data |
+| `--alert-low` | `#9AA3B2` | CEMADEN's BAIXA alert points, when a bulletin names one; data |
 
 ### Glass
 
@@ -440,21 +443,30 @@ Fjalla name or numeral is what the eye lands on, Inter explains it, mono dates a
   events. The beach popup (`.aspects`) has its head in Fjalla 17 px over a two-column grid of
   readings, up to 22 rem wide. In the beach card the same grid shows without its head.
 - **Layer rail** (`.flow`): at the top right of the map, in glass, scrolls on a map too short for
-  it. Order: three toggles (beaches, trails, scuba), the trail-list button, a 1 px rule, then one round
-  36 px icon button per layer (wind, waves, bathing water, clouds, sea temperature, anomaly,
-  El Niño) and bathymetry. No button shows text: the word is the button's `title` and its hidden
-  label. In the current build the bathing-water layer is enabled
-  (`Config.enabledLayers`); scuba is its own toggle, so the bathing water and the dive sites can be
-  on together.
-  The other layer buttons are disabled at 50% opacity and titled "em breve". The map opens with no
-  layer on, and a pressed layer button turns it off. The pressed button is a solid `--bg` circle
-  with an `--accent` ring and icon.
+  it. Order: three toggles (beaches, trails, scuba), the trail-list button, a 1 px rule, then the
+  alerts layer, bathing water and clouds. No button shows text: the word is the button's `title` and
+  its hidden label. In the current build those three layers are enabled (`Config.enabledLayers`),
+  with the alerts layer first; scuba is its own toggle, so the bathing water and the dive sites can
+  be on together. The wind, wave and satellite buttons not in `Layer.all` are not shipped; their
+  code stays for when a layer returns. The map opens with no layer on, and a pressed layer button
+  turns it off. The pressed button is a solid `--bg` circle with an `--accent` ring and icon.
 - **Layer key** (`.flowkeys`, `.flowkey`): at the bottom left, in glass, 13 rem wide (7.5 rem on
   phones, where the caption under a ramp hides; a key that is only its caption, such as bathing
   water, keeps it). A ramp 8 px high with its two ends in mono, or the fit and unfit dots, then a
   caption. On the bathing-water layer an area with its own `data/water/<area>.json` adds one caption:
   the agency's points, its name from the file (`IMA/SC`, `IAT/PR`) and the bulletin's day in the
-  page's short date. On a phone it sits 72 px up, above the attribution that MapLibre opens on load.
+  page's short date. The alerts key draws the same triangles as the points, ALTA and MODERADA, the
+  bulletin's day in the page's short date and a link to CEMADEN. On a phone it sits 72 px up, above
+  the attribution that MapLibre opens on load.
+- **Alert point** (`.apoint`): a 20 px triangle in `--alert-high` or `--alert-moderate`, rimmed in
+  the ink `--bg` like a marker, so it never reads as the round score dot. One point per IBGE
+  intermediate region the CEMADEN daily bulletin grades; the layer is national and does not depend
+  on the area picker, and opening it fits the map to every point (max zoom 5) and steps the beach
+  dots back. Its list and card reuse the panel shape: the grade is the chip at the row's right edge,
+  and the card quotes CEMADEN's sentence verbatim in a `lang="pt-BR"` block, with the bulletin's day,
+  the day marola read it, a link to the bulletin and `alerts.limit` (`o marola reproduz o boletim do
+  CEMADEN; ele não substitui os canais oficiais de alerta`). `ALERTS.md` is the source and licence
+  record.
 - **Pin** (`.pin`): the area's named places on the map, from `site/areas.json`'s `pin` and `pins`: a
   14 px `--accent` teardrop with an `--on-fill` ring and the `--bg` rim of a marker, and the place's
   name in a glass pill 15 px above it, mono 11 px. The name and the hover description are localized
@@ -476,7 +488,7 @@ Fjalla name or numeral is what the eye lands on, Inter explains it, mono dates a
 - **Flow layer** (wind and waves, `flow_layer_ffi.mjs`): a WebGL layer. The field is drawn at 65%
   opacity, so the light base map shows through, and particles run over it. Its edge fades. Under
   `prefers-reduced-motion: reduce` the particles are drawn once as still streaks. It is built, but
-  its layer buttons are disabled in the current build.
+  its buttons are not in the current rail.
 - **Footer** (`.footer`): `--surface`. The status line (`#status`: freshness and linked sources)
   is mono 11 px and always shows. The day's sea lore and the score note fold behind compact pills
   (28 px, 12 px; on a phone 44 px, 14 px, with the sign in a 20 px `--accent` circle). The plus

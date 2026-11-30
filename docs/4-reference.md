@@ -249,3 +249,30 @@ list beside its paths.
 **Licence.** The data is OpenStreetMap data under the ODbL 1.0. The page shows the credit in the
 map's attribution control and in the panel footer. Do not edit the files by hand: make them again
 with the query above.
+
+## Alert files
+
+`site/alerts/latest.json` is the CEMADEN daily geo-hydrological bulletin as the map's alert
+points: one point per IBGE intermediate region the bulletin grades. `site/alerts/regions.json`
+maps every intermediate region (`code`, `name`, `uf`, `lat`, `lon`) to a centroid, and
+`site/alerts.schema.json` is the contract. `scripts/site_build.sh` copies the snapshot to
+`dist/alerts.json`; the map page fetches only that file.
+
+| Field | Notes |
+|---|---|
+| `schema_version` | The number 1 |
+| `generated_at` | When marola read the bulletin, in `America/Sao_Paulo` |
+| `bulletin` | `date`, `published_at`, the exact CEMADEN `url` and its `title` |
+| `source` | CEMADEN, its full name, its index URL, `CC BY-ND 3.0` and the licence URL |
+| `alerts` | One `{id, region_code, region, uf, lat, lon, level, level_label, risks}` per region |
+| `alerts[].risks` | One `{kind, level, level_label, text}` per hydrological or geological risk; `text` is CEMADEN's sentence, verbatim in Portuguese |
+
+`level` is `high`, `moderate` or `low`; `level_label` is CEMADEN's own `ALTA`, `MODERADA` or
+`BAIXA`. `kind` is `hydrological` or `geological`. The page never redraws CEMADEN's PNG maps: it
+quotes the sentence, names the bulletin date and read date, and links the bulletin. `ALERTS.md`
+records the source, freshness and no-derivatives licence.
+
+`just alerts` runs `marola-tools alerts` to fetch the latest page and rewrite the snapshot; a
+person reviews the diff before committing. `marola-tools alerts --check` validates the committed
+file, and `marola-tools alerts --self-test` exercises the parser. A failed fetch keeps the
+committed snapshot, so the layer always has the last-known points.

@@ -7,6 +7,7 @@ import Config
 -}
 type Layer
     = Off
+    | Alerts
     | Wind
     | Waves
     | Water
@@ -20,7 +21,7 @@ type Layer
 -}
 all : List Layer
 all =
-    [ Wind, Waves, Water, Clouds, Sst, Anomaly, Elnino ]
+    [ Alerts, Water, Clouds ]
 
 
 key : Layer -> String
@@ -28,6 +29,9 @@ key layer =
     case layer of
         Off ->
             "off"
+
+        Alerts ->
+            "alerts"
 
         Wind ->
             "wind"
