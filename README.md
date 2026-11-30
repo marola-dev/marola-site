@@ -85,9 +85,11 @@ development flow at `/develop-flow`; `just figures` regenerates them.
   point per IBGE intermediate region, the snapshot the build copies to `dist/alerts.json`;
   [`site/alerts/regions.json`](site/alerts/regions.json) maps those regions to their centroids, and
   [`site/alerts.schema.json`](site/alerts.schema.json) is the contract. `just alerts` refreshes the
-  snapshot and `marola-tools alerts --check` validates it. The map's alerts layer reads only that
-  file, fits the national points and links out to CEMADEN; [`ALERTS.md`](ALERTS.md) records the source
-  and its CC BY-ND licence. A failed refresh keeps the committed snapshot.
+  snapshot and `marola-tools alerts --check` validates it; `.github/workflows/alerts.yml` does the
+  same every day at 06:00 local and opens a PR. The map's alerts layer reads only that file, fits the
+  national points and links out to CEMADEN; [`ALERTS.md`](ALERTS.md) records the source and its
+  CC BY-ND licence. A failed refresh keeps the committed snapshot. The workflow is alerts-only: the
+  boards and the bathing-water data keep their own build cadence.
 - **Water points.** `front/public/data/water/<area>.json` holds an area's official sampling points
   when the board cannot draw them: the app matches a point to a beach by name and never falls back
   to distance for an inland name, so a lagoon point reaches no beach. The page draws the file's
