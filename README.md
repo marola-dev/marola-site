@@ -235,7 +235,6 @@ one). `404.html` forwards `marola.dev/docs/*` to [docs.marola.dev](https://docs.
 | The alerts data | [`site/alerts/latest.json`](site/alerts/latest.json), [`site/alerts/regions.json`](site/alerts/regions.json), [`site/alerts.schema.json`](site/alerts.schema.json), the fixture [`site/fixtures/alerts.json`](site/fixtures/alerts.json); the source note is [`ALERTS.md`](ALERTS.md) |
 | The board contract | the image's `board.schema.json`, vendored as [`site/board.schema.json`](site/board.schema.json) |
 | The members list | [`site/members/MEMBERS.md`](site/members/MEMBERS.md), pinned by [`site/members.version`](site/members.version) |
-| The alerts sources, for a section not built yet | [`ALERTS.md`](ALERTS.md) |
 | The legacy build and deploy (on piabrota2, INEA and INEMA) | [`docs/3-development.md`](docs/3-development.md#the-build-and-deploy-on-piabrota2-not-github-actions) |
 
 ## Contracts
