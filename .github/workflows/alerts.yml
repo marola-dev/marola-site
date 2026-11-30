@@ -106,7 +106,7 @@ jobs:
             echo
             echo "The page keeps the previous snapshot when CEMADEN cannot be read, so this PR never blanks the layer."
           } > body.md
-          number="$(gh pr view "$branch" --json number --jq .number 2>/dev/null || true)"
+          number="$(gh pr list --head "$branch" --state open --json number --jq '.[0].number // empty')"
           if [ -n "$number" ]; then
             gh pr edit "$number" --title "chore(site): CEMADEN alerts for $date" --body-file body.md
             pr="$number"
