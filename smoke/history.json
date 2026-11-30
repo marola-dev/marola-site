@@ -2,6 +2,23 @@
  "schema": 1,
  "runs": [
   {
+   "run_id": "46530177577",
+   "run_url": "https://github.com/marola-dev/marola-app/actions/runs/46530177577",
+   "when": "2026-11-30T22:49:32Z",
+   "lat": -27.6733,
+   "lon": -48.47,
+   "model": "llama3.2:1b",
+   "ok": true,
+   "top_pick": {
+    "name": "Praia do Morro das Pedras",
+    "score": 75
+   },
+   "review": {
+    "score": 85,
+    "verdict": "approve"
+   }
+  },
+  {
    "run_id": "46292703003",
    "run_url": "https://github.com/marola-dev/marola-app/actions/runs/46292703003",
    "when": "2026-11-29T18:07:53Z",
@@ -693,23 +710,6 @@
    },
    "review": {
     "score": 40,
-    "verdict": "approve"
-   }
-  },
-  {
-   "run_id": "38152929718",
-   "run_url": "https://github.com/marola-dev/marola-app/actions/runs/38152929718",
-   "when": "2026-10-11T15:52:13Z",
-   "lat": -27.6733,
-   "lon": -48.47,
-   "model": "llama3.2:1b",
-   "ok": true,
-   "top_pick": {
-    "name": "Praia da Joaquina",
-    "score": 75
-   },
-   "review": {
-    "score": 70,
     "verdict": "approve"
    }
   }
