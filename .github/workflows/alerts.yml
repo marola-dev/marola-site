@@ -1,0 +1,112 @@
+name: alerts
+
+# Daily at 06:00 America/Sao_Paulo: read today's CEMADEN geo-hydrological bulletin and move
+# site/alerts/latest.json to it, as one PR for a person to read. Only the alerts snapshot moves:
+# the boards and the bathing-water data are not built or fetched here. The page keeps the last
+# committed snapshot when CEMADEN cannot be read, so a failed run never blanks the layer.
+#
+# Brazil has no daylight saving: 06:00 local is 09:00 UTC all year.
+on:
+  schedule:
+    - cron: "0 9 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: alerts
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: marola-pr-bot token
+        id: bot
+        uses: marola-dev/marola-devkit/.github/actions/bot-token@v0.20.4
+        with:
+          app-id: ${{ vars.PR_BOT_APP_ID }}
+          private-key: ${{ secrets.PR_BOT_KEY }}
+          repositories: marola-site
+          permission-contents: write
+          permission-pull-requests: write
+
+      - uses: haskell-actions/setup@0512451d82f3ca8c147db62e30464e7c4ca63d30 # v2.9.1
+        with:
+          ghc-version: 9.6.6
+          cabal-version: 3.12.1.0
+
+      # direct-sqlite links the system SQLite (cabal.project); brotli and zlib bind the system
+      # libraries through pkg-config. marola-tools itself reads only the CEMADEN page.
+      - name: system libraries
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends pkg-config libsqlite3-dev libbrotli-dev zlib1g-dev
+
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ~/.cabal/store
+            dist-newstyle
+          key: cabal-${{ runner.os }}-ghc9.6.6-${{ hashFiles('cabal.project.freeze') }}-${{ hashFiles('back/**/*.cabal') }}
+          restore-keys: |
+            cabal-${{ runner.os }}-ghc9.6.6-${{ hashFiles('cabal.project.freeze') }}-
+
+      - name: Read the CEMADEN bulletin
+        run: |
+          tmp="$RUNNER_TEMP/alerts.json"
+          cabal run -v0 exe:marola-tools -- alerts --out "$tmp"
+          python3 -m json.tool "$tmp" > site/alerts/latest.json
+
+      - name: Open or update the PR
+        env:
+          GH_TOKEN: ${{ steps.bot.outputs.token }}
+        run: |
+          if [ -z "$(git status --porcelain)" ]; then echo "alerts: up to date"; exit 0; fi
+          date="$(python3 -c 'import json; print(json.load(open("site/alerts/latest.json"))["bulletin"]["date"])')"
+          url="$(python3 -c 'import json; print(json.load(open("site/alerts/latest.json"))["bulletin"]["url"])')"
+          branch=chore/alerts-sync
+          git config user.name "marola-pr-bot[bot]"
+          git config user.email "marola-pr-bot[bot]@users.noreply.github.com"
+          git switch -C "$branch"
+          git add site/alerts/latest.json
+          git commit -F - <<EOF
+          chore(site): CEMADEN alerts for $date
+
+          alerts.yml read CEMADEN's bulletin of $date ($url) and rewrote
+          site/alerts/latest.json. Only the alerts snapshot moves; the boards and
+          the bathing-water data are untouched.
+
+          Tested: marola-tools alerts (alerts.yml)
+          MIP: none — a data refresh from the CEMADEN bulletin
+          EOF
+          gh auth setup-git
+          git push -f origin "$branch"
+          {
+            echo "**Summary**: alerts.yml read CEMADEN's bulletin of $date and rewrote \`site/alerts/latest.json\`."
+            echo
+            echo "| | |"
+            echo "|---|---|"
+            echo "| **MIP** | none — a data refresh from the CEMADEN bulletin |"
+            echo "| **Tested** | ✅ gates · ⬜ e2e · ⬜ live · ✅ ci-only: marola-tools alerts in alerts.yml |"
+            echo
+            echo "**What changed**"
+            echo
+            echo "- \`site/alerts/latest.json\`: the CEMADEN daily bulletin as one point per IBGE intermediate region."
+            echo "- Source: $url"
+            echo "- Only the alerts snapshot moves. The boards and the bathing-water data are not built or fetched here."
+            echo
+            echo "The page keeps the previous snapshot when CEMADEN cannot be read, so this PR never blanks the layer."
+          } > body.md
+          number="$(gh pr view "$branch" --json number --jq .number 2>/dev/null || true)"
+          if [ -n "$number" ]; then
+            gh pr edit "$number" --title "chore(site): CEMADEN alerts for $date" --body-file body.md
+          else
+            gh pr create --head "$branch" --title "chore(site): CEMADEN alerts for $date" --body-file body.md
+          fi

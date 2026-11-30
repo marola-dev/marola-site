@@ -273,6 +273,8 @@ quotes the sentence, names the bulletin date and read date, and links the bullet
 records the source, freshness and no-derivatives licence.
 
 `just alerts` runs `marola-tools alerts` to fetch the latest page and rewrite the snapshot; a
-person reviews the diff before committing. `marola-tools alerts --check` validates the committed
-file, and `marola-tools alerts --self-test` exercises the parser. A failed fetch keeps the
-committed snapshot, so the layer always has the last-known points.
+person reviews the diff before committing. `.github/workflows/alerts.yml` does the same every day at
+06:00 America/Sao_Paulo and opens one PR for the snapshot. `marola-tools alerts --check` validates
+the committed file, and `marola-tools alerts --self-test` exercises the parser. A failed fetch keeps
+the committed snapshot, so the layer always has the last-known points. The workflow is alerts-only:
+it does not build the boards or fetch the bathing-water data, which keep their own cadence.

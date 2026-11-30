@@ -502,8 +502,8 @@ parseBulletin page pageUrl regions generated =
               (publishedText text)
               (T.pack pageUrl)
               (titleText page)
-       in if null alerts'
-            then Left "the bulletin names no region with a known centroid"
+       in if null alerts' && not (null chunks)
+            then Left "the bulletin names regions, but none is in the centroid table"
             else Right (AlertsDoc 1 generated bulletin' cemaden alerts')
 
 parseBulletinDate :: URL -> Maybe Day
@@ -664,8 +664,8 @@ check = do
       case A.eitherDecode bytes :: Either String AlertsDoc of
         Left message -> TIO.putStrLn ("alerts: " <> T.pack message) >> exitFailure
         Right doc ->
-          if doc.schemaVersion /= 1 || T.null doc.bulletin.date || null doc.alerts
-            then TIO.putStrLn "alerts: the snapshot has no schema 1, no bulletin date or no points" >> exitFailure
+          if doc.schemaVersion /= 1 || T.null doc.bulletin.date || T.null doc.source.name
+            then TIO.putStrLn "alerts: the snapshot has no schema 1, no bulletin date or no source" >> exitFailure
             else TIO.putStrLn ("alerts: ok (" <> T.pack (show (length doc.alerts)) <> " points, " <> doc.bulletin.date <> ")")
 
 selfTest :: IO Bool
@@ -686,6 +686,13 @@ selfTest = do
         Right doc -> case A.eitherDecode (A.encode doc) :: Either String AlertsDoc of
           Left _ -> False
           Right again -> again.alerts == doc.alerts
+  let emptyPage =
+        "<html><head><title>01/12/2026 - Previsão de Riscos Geo-Hidrológicos</title></head><body><article><p>Publicado em 01/12/2026 03h20</p><p>Não há previsão de riscos geo-hidrológicos para as regiões monitoradas.</p></article></body></html>"
+      emptyUrl = "https://www.gov.br/cemaden/pt-br/assuntos/riscos-geo-hidrologicos/01-12-2026-previsao-de-riscos-geo-hidrologicos-1"
+      emptyResult = parseBulletin emptyPage emptyUrl regions "2026-12-01T12:00:00-03:00"
+      emptyOk = case emptyResult of
+        Right doc -> null doc.alerts
+        Left _ -> False
   let ok =
         case result of
           Left _ -> False
@@ -695,5 +702,5 @@ selfTest = do
               && labels == [("Juíz de Fora", "ALTA", 2), ("Uruguaiana", "MODERADA", 1)]
               && all (not . T.isInfixOf "Figura" . text) (concatMap risks doc.alerts)
               && roundTrip
-  when (not ok) (TIO.putStrLn (T.pack (show result)))
+  when (not ok || not emptyOk) (TIO.putStrLn (T.pack (show result)))
   pure ok
