@@ -47,6 +47,7 @@ import Data.Time
     zonedTimeToLocalTime,
   )
 import Network.HTTP.Client qualified as H
+import Network.HTTP.Client.TLS (newTlsManagerWith, tlsManagerSettings)
 import Network.HTTP.Types (statusCode)
 import Network.HTTP.Types.Header (hUserAgent)
 import System.Directory (doesFileExist)
@@ -521,7 +522,7 @@ parseBulletinDate pageUrl =
 -- Network ----------------------------------------------------------------------------------
 
 manager :: IO H.Manager
-manager = H.newManager (H.managerSetProxy H.noProxy H.defaultManagerSettings)
+manager = newTlsManagerWith (H.managerSetProxy H.noProxy tlsManagerSettings)
 
 fetch :: H.Manager -> URL -> IO (Either Text Text)
 fetch mgr url = do
