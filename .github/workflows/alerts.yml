@@ -7,11 +7,19 @@ name: alerts
 # here. The page keeps the last committed snapshot when CEMADEN cannot be read, so a failed run
 # never blanks the layer.
 #
-# Brazil has no daylight saving: 06:00 local is 09:00 UTC all year.
+# Brazil has no daylight saving: 06:00 local is 09:00 UTC all year. GitHub's scheduler is late in
+# this repo, by two hours on site-health and nine on members, so the first slot is a wish, not a
+# promise: try hourly from 06:00 to 17:00 local. The guard below skips the later runs once today's
+# snapshot is in, so a late run catches up without a duplicate PR.
 on:
   schedule:
-    - cron: "0 9 * * *"
+    - cron: "0 9-20 * * *"
   workflow_dispatch:
+    inputs:
+      force:
+        description: "Run even when today's snapshot is already there"
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -29,7 +37,20 @@ jobs:
         with:
           persist-credentials: false
 
+      - name: Already refreshed today?
+        id: today
+        run: |
+          today="$(TZ=America/Sao_Paulo date +%F)"
+          current="$(python3 -c 'import json; print(json.load(open("site/alerts/latest.json"))["generated_at"][:10])' 2>/dev/null || true)"
+          if [ "${{ inputs.force }}" != "true" ] && [ "$current" = "$today" ]; then
+            echo "skip=true" >> "$GITHUB_OUTPUT"
+            echo "alerts: already refreshed for $today"
+          else
+            echo "skip=false" >> "$GITHUB_OUTPUT"
+          fi
+
       - name: marola-pr-bot token
+        if: steps.today.outputs.skip != 'true'
         id: bot
         uses: marola-dev/marola-devkit/.github/actions/bot-token@v0.20.4
         with:
@@ -40,6 +61,7 @@ jobs:
           permission-pull-requests: write
 
       - uses: haskell-actions/setup@0512451d82f3ca8c147db62e30464e7c4ca63d30 # v2.9.1
+        if: steps.today.outputs.skip != 'true'
         with:
           ghc-version: 9.6.6
           cabal-version: 3.12.1.0
@@ -47,11 +69,13 @@ jobs:
       # direct-sqlite links the system SQLite (cabal.project); brotli and zlib bind the system
       # libraries through pkg-config. marola-tools itself reads only the CEMADEN page.
       - name: system libraries
+        if: steps.today.outputs.skip != 'true'
         run: |
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends pkg-config libsqlite3-dev libbrotli-dev zlib1g-dev
 
       - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        if: steps.today.outputs.skip != 'true'
         with:
           path: |
             ~/.cabal/store
@@ -61,12 +85,14 @@ jobs:
             cabal-${{ runner.os }}-ghc9.6.6-${{ hashFiles('cabal.project.freeze') }}-
 
       - name: Read the CEMADEN bulletin
+        if: steps.today.outputs.skip != 'true'
         run: |
           tmp="$RUNNER_TEMP/alerts.json"
           cabal run -v0 exe:marola-tools -- alerts --out "$tmp"
           python3 -m json.tool "$tmp" > site/alerts/latest.json
 
       - name: Open or update the PR
+        if: steps.today.outputs.skip != 'true'
         env:
           GH_TOKEN: ${{ steps.bot.outputs.token }}
         run: |
