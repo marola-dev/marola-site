@@ -18,8 +18,10 @@ systemd units in [piabrota/nix-os](https://github.com/piabrota/nix-os) (`marola-
 Encrypt, and no Cloudflare. They replaced `site.yml`, its self-hosted runner and the Cloudflare
 Worker. Nothing here runs them: a merge in nix-os deploys them, and a change here reaches the site
 when nix-os moves its pin (`scripts/pins.py one marola-site` there). `dispatch-pin.yml` sends that
-pin a `repository_dispatch` of type `marola-site-main` on every push to main, so a merge here starts
-the pin at once; the pin's own 20-minute look is what catches a dispatch that did not go through. It
+pin a `repository_dispatch` of type `marola-site-main` on every push to main that changes what the
+site builds and serves (`front/`, `back/`, `site/`, `nix/` and the two build scripts), so a UI merge
+starts the pin at once; the pin's own 20-minute look is what catches a dispatch that did not go
+through, and it applies the same list, so a docs or workflow merge is never pinned. It
 signs as nix-os's ops bot, so this repo carries that app's id and key as `OPS_BOT_APP_ID` and
 `OPS_BOT_KEY`, and skips itself while they are unset.
 
