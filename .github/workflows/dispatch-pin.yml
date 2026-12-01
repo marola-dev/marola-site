@@ -1,0 +1,43 @@
+name: dispatch the pin
+
+# marola-site's main is what piabrota/nix-os pins and deploys, and that repo's pin pulls on a
+# 20-minute schedule that lands hours late: today's alerts merge waited on the next look while the
+# site kept yesterday's bulletin. marola-site-pin.yml already accepts a repository_dispatch of type
+# marola-site-main, and nothing ever sent one. Send it on every push to main.
+#
+# The token is nix-os's own ops bot, installed there with contents: write, which is all the
+# endpoint needs; marola-site holds its id and key (OPS_BOT_APP_ID, OPS_BOT_KEY) and mints a token
+# for that one repo. Until they are set, the job says so and the pin's schedule is the only path.
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: dispatch-the-pin
+  cancel-in-progress: false
+
+jobs:
+  dispatch:
+    if: vars.OPS_BOT_APP_ID != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - id: bot
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        with:
+          app-id: ${{ vars.OPS_BOT_APP_ID }}
+          private-key: ${{ secrets.OPS_BOT_KEY }}
+          owner: piabrota
+          repositories: nix-os
+          permission-contents: write
+
+      - name: Dispatch the pin
+        env:
+          GH_TOKEN: ${{ steps.bot.outputs.token }}
+        run: |
+          set -euo pipefail
+          gh api -X POST repos/piabrota/nix-os/dispatches -f event_type=marola-site-main
