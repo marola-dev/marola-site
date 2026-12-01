@@ -24,6 +24,7 @@ type Effect
     | FetchBoard String String String
     | FetchTrails String
     | FetchWater String
+    | FetchWaterways
     | FetchAlerts
     | ReplaceUrl String String
     | SetDocument String String
@@ -33,6 +34,8 @@ type Effect
     | SyncMap String
       -- The GeoJSON of the trail routes.
     | SetTrails String
+      -- The GeoJSON of the named waterways, drawn in every view.
+    | SetWaterways String
       -- The flow layer's field as JSON, or `null` for none.
     | SetFlow String
     | MoveCamera Camera

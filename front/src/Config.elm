@@ -1,4 +1,4 @@
-module Config exposing (areaCode, areaMinZoom, areaZoom, attributions, bandColour, enabledLayers, gibsAttribution, gibsTiles, maplibreModule, maplibreWorker, maxZoom, piabrota, playlistEmbed, pmtilesModule, repo, sourceLink, styleUrl, waveRamp, windRamp)
+module Config exposing (areaCode, areaMinZoom, areaZoom, attributions, bandColour, enabledLayers, gibsAttribution, gibsTiles, maplibreModule, maplibreWorker, maxZoom, piabrota, playlistEmbed, pmtilesModule, repo, sourceLink, styleUrl, waterwayCasing, waterwayColour, waveRamp, windRamp)
 
 {-| The constants of the page: where the map comes from, which layers are live, and the colours
 MapLibre needs as values. Every colour here is a token of `style.css`.
@@ -92,6 +92,19 @@ names the buttons the rail ships; adding one here and to that list turns it on.
 enabledLayers : List String
 enabledLayers =
     [ "alerts", "water", "clouds" ]
+
+
+{-| The named waterways' line and the halo under it: the accent reads over NASA's imagery, the dark
+halo keeps it apart from the light sea (style.css `--accent` and `--bg`).
+-}
+waterwayColour : String
+waterwayColour =
+    "#3DD6F5"
+
+
+waterwayCasing : String
+waterwayCasing =
+    "#0B0D12"
 
 
 bandColour : Band -> String

@@ -83,7 +83,7 @@ function staticChecks() {
 
   const words = [['innerHTML', /innerHTML/], ['outerHTML', /outerHTML/], ['setHTML', /setHTML/], ['insertAdjacentHTML', /insertAdjacentHTML/],
     ['document.write', /document\.write/], ['eval(', /\beval\(/], ['new Function', /new Function/]];
-  for (const f of ['maplibre_ffi.mjs', 'flow_layer_ffi.mjs']) {
+  for (const f of ['maplibre_ffi.mjs', 'flow_layer_ffi.mjs', 'waterways_layer_ffi.mjs']) {
     const src = read('front/js/' + f);
     ok(src.split('\n').length - 1 < 250, f + ' is under 250 lines', src.split('\n').length - 1);
     for (const [w, re] of words) ok(!re.test(src), f + ' never uses ' + w);
@@ -235,7 +235,7 @@ class MapStub extends Emitter {
   rec(name, ...args) { this.calls.push({ name, args }); }
   addControl(c) { this.rec('addControl', c); }
   addSource(id, spec) { this.rec('addSource', id, spec); this.sources[id] = { spec, data: spec.data, setData: (d) => { this.rec('setData', id, d); this.sources[id].data = d; } }; }
-  addLayer(l, before) { this.rec('addLayer', l, before); this.layers.push(l); }
+  addLayer(l, before) { this.rec('addLayer', l, before); const i = before ? this.layers.findIndex((x) => x.id === before) : -1; if (i < 0) this.layers.push(l); else this.layers.splice(i, 0, l); }
   getSource(id) { return this.sources[id]; }
   getLayer(id) { return this.layers.find((l) => l.id === id); }
   removeLayer(id) { this.rec('removeLayer', id); this.layers = this.layers.filter((l) => l.id !== id); }
@@ -353,13 +353,11 @@ async function floripa() {
   ok(map.calls.some((c) => c.name === 'fitBounds'), 'the first board fits the map to the beaches');
   ok(document.documentElement.lang === 'pt-BR' && $('a[href=news.html]').textContent === 'notícias', 'default language is pt-BR');
   ok($('#watermark .lnt') && $('#watermark .lnt').getAttribute('role') === 'img' && $('#watermark .lnt').getAttribute('aria-label') === 'Leave No Trace, Proud Partner (marola é parceira oficial)' && $('#watermark svg').getAttribute('aria-hidden') === 'true', 'the map carries the watermark: the Leave No Trace logo with its name, the eye hidden from screen readers');
-  ok(beachMarkers().length === 2 && live().length === 4, 'one marker per beach and the two place pins, no water points yet', live().length);
+  ok(beachMarkers().length === 2 && live().length === 3, 'one marker per beach and the one place pin, no water points yet', live().length);
   ok(beachMarkers().every((m) => cls(m.el).includes('wave')), 'beach marker nodes carry class wave');
   const pins = () => live().filter((m) => cls(m.el).includes('pin') || cls(m.el).includes('dive') || cls(m.el).includes('women'));
   const pinLabels = () => pins().map((m) => $('.pin-label', m.el).textContent).sort().join('|');
-  ok(pins().length === 2 && pinLabels() === 'Casa Örüm|Ilha do Campeche', 'the place pins are on the plain map; the dive sites wait for the scuba layer', pinLabels());
-  const women = live().find((m) => cls(m.el).includes('women'));
-  ok(women && cls(women.el).includes('label-below') && $('.pin-label', women.el).textContent === 'Casa Örüm' && $('.venus-ring', women.el) && $('.venus-cross', women.el), 'Casa Örüm is a women marker with the Venus symbol and its label', women && $('.pin-label', women.el).textContent);
+  ok(pins().length === 1 && pinLabels() === 'Ilha do Campeche', 'the place pin is on the plain map; the dive sites wait for the scuba layer', pinLabels());
   const scuba = () => $('button[data-toggle=scuba]');
   await click(scuba());
   ok(scuba().getAttribute('aria-pressed') === 'true' && live().length === 4 && pins().length === 2 && live().filter((m) => cls(m.el).includes('dive')).length === 2, 'the scuba layer shows only the two dive sites', live().length);
@@ -368,7 +366,7 @@ async function floripa() {
   ok(pinLabels() === ['Arvoredo Island', 'Xavier Island'].sort().join('|'), 'the dive labels follow the page language', pinLabels());
   await click($('button[lang=pt-BR]'));
   await click(scuba());
-  ok(scuba().getAttribute('aria-pressed') === 'false' && live().length === 4, 'pressing scuba again is the plain map', live().length);
+  ok(scuba().getAttribute('aria-pressed') === 'false' && live().length === 3, 'pressing scuba again is the plain map', live().length);
   const best = markerOf(byScore[0].name);
   ok(best && $('circle.dot', best.el).getAttribute('class') === 'dot f-' + bandOf(byScore[0]), 'the best beach dot has its band class', byScore[0].best.score);
   ok(markerOf(byScore[1].name) && $('circle.dot', markerOf(byScore[1].name).el).getAttribute('class') === 'dot f-' + bandOf(byScore[1]), 'the unfit beach dot is f-c0');
@@ -409,22 +407,37 @@ async function floripa() {
   ok($('button[data-layer=water]').getAttribute('aria-pressed') === 'true', 'pressing water sets aria-pressed');
   ok(lastUrl().searchParams.get('layer') === 'water', 'the URL carries layer=water');
   ok(cls($('main')).includes('layer-water'), 'main gets class layer-water');
-  ok(before === 4 && live().length === 6 && live().filter((m) => cls(m.el).includes('wpoint')).length === 2, 'the water layer adds the sampling points', live().length);
+  ok(before === 3 && live().length === 5 && live().filter((m) => cls(m.el).includes('wpoint')).length === 2, 'the water layer adds the sampling points', live().length);
   await click(scuba());
   ok(live().length === 6 && live().filter((m) => cls(m.el).includes('wpoint')).length === 2, 'water and scuba are on together', live().length);
   ok($('#flowkeys').textContent.includes('pontos de mergulho'), 'the key keeps both the water file and the dive sites', $('#flowkeys').textContent);
   await click(scuba());
-  ok(live().length === 6 && live().filter((m) => cls(m.el).includes('wpoint')).length === 2, 'turning scuba off keeps the water layer', live().length);
+  ok(live().length === 5 && live().filter((m) => cls(m.el).includes('wpoint')).length === 2, 'turning scuba off keeps the water layer', live().length);
+
+  const wf = map.sources.waterways && map.sources.waterways.data;
+  const wfeats = (wf && wf.features) || [];
+  const wpts = wfeats.flatMap((f) => f.geometry.coordinates.flat());
+  ok(wf && wf.type === 'FeatureCollection' && wfeats.length === 2 && wfeats.every((f) => f.geometry.type === 'MultiLineString'), 'the São Francisco reaches the map as a river and its channels', wfeats.length);
+  ok(wpts.length > 2000 && wpts.every((c) => Math.abs(c[0]) > 34 && Math.abs(c[1]) < 21), 'every line is [lon, lat], and long', wpts.length);
+  const wlat = wpts.map((c) => c[1]), wlon = wpts.map((c) => c[0]);
+  ok(Math.min(...wlat) < -20.3 && Math.max(...wlat) > -8.6 && Math.min(...wlon) < -46.5 && Math.max(...wlon) > -36.5, 'it runs from the Serra da Canastra to the sea at Sergipe', [Math.min(...wlat), Math.max(...wlat), Math.min(...wlon), Math.max(...wlon)].join());
+  ok(String(wfeats[0].properties.tip).includes('Rio São Francisco') && String(wfeats[0].properties.tip).includes('rio'), 'its tooltip names the water and its kind', wfeats[0].properties.tip);
+  ok(['waterways-casing', 'waterways-line', 'waterways-hit'].every((id) => map.layers.some((l) => l.id === id && l.source === 'waterways')), 'the water has a casing, a line and a hit line, on its own source');
+  ok(!map.calls.some((c) => c.name === 'setLayoutProperty' && String(c.args[0]).startsWith('waterways')), 'no toggle and no sync reaches the water: it is in every view');
+  map.emit('mousemove', { features: [{ properties: wfeats[0].properties }], lngLat: { lng: -45, lat: -18 } });
+  const wpopup = ml.popups.filter((p) => p.open).pop();
+  ok(wpopup && wpopup.content.textContent.includes('Rio São Francisco'), 'hovering the river opens its name', wpopup && wpopup.content.textContent);
 
   const feats = trailCollection(map).features, file = trailFile('floripa');
   ok(feats.length === routesOf(file).filter((r) => r.lines.some((l) => l.length > 1)).length && feats.length > 0, 'floripa trails reach the map as features', feats.length);
+  ok(map.layers.findIndex((l) => l.id === 'waterways-line') < map.layers.findIndex((l) => l.id === 'trails-line'), 'the river draws under the trails', map.layers.map((l) => l.id).join());
   await openTrailPanel();
   ok($$('[data-trail]').length === routesOf(file).length && $('.trail-foot').textContent.includes(String(file.ibge_municipality)), 'floripa panel lists its routes and the IBGE code');
 
   const hosts = new Set(fetched.map((u) => u.host));
   ok([...hosts].every((h) => h === '127.0.0.1:8000' || h === 'gibs.earthdata.nasa.gov'), 'every request stays on the origin or NASA GIBS', [...hosts].join());
   const paths = fetched.map((u) => u.pathname);
-  ok(['/data/areas.json', '/i18n/en.json', '/i18n/pt-BR.json', '/i18n/ja.json', '/i18n/zh-Hant.json', '/data/floripa/latest.json', '/data/trails/floripa.json', '/alerts.json'].every((p) => paths.includes(p)), 'the page fetched the four catalogs, areas, latest, trails and the alerts snapshot');
+  ok(['/data/areas.json', '/i18n/en.json', '/i18n/pt-BR.json', '/i18n/ja.json', '/i18n/zh-Hant.json', '/data/floripa/latest.json', '/data/trails/floripa.json', '/data/waterways/sao-francisco.json', '/alerts.json'].every((p) => paths.includes(p)), 'the page fetched the four catalogs, areas, latest, trails, the river and the alerts snapshot');
   ok(!JSON.stringify({ ...map.opts, container: null }).includes('pk.'), 'no token in the map options');
 }
 
@@ -445,12 +458,12 @@ async function english() {
 
 async function layerWater() {
   ok($('button[data-layer=water]').getAttribute('aria-pressed') === 'true', '?layer=water starts pressed');
-  ok(cls($('main')).includes('layer-water') && live().length === 6, '?layer=water draws the sampling points from the start', live().length);
+  ok(cls($('main')).includes('layer-water') && live().length === 5, '?layer=water draws the sampling points from the start', live().length);
 }
 
 async function layerWind() {
   ok($$('button[data-layer]').every((b) => b.getAttribute('aria-pressed') === 'false'), '?layer=wind is ignored: nothing pressed');
-  ok(!cls($('main')).includes('layer-water') && live().length === 4, '?layer=wind leaves the plain map', live().length);
+  ok(!cls($('main')).includes('layer-water') && live().length === 3, '?layer=wind leaves the plain map', live().length);
 }
 
 async function layerClouds() {

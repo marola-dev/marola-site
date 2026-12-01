@@ -1,17 +1,18 @@
 // Why this file exists: MapLibre GL JS, the browser APIs and WebGL have no Elm
 // bindings, so every imperative call lives here behind a few string-in, string-out
 // functions. Elm sends plain JSON through ports.js; DOM for markers and popups is built from a JSON
-// tree with createElement/createTextNode only (never HTML strings), which keeps the
-// strict CSP intact. Work requested before the style has loaded is queued per kind
-// (latest wins) because MapLibre rejects source/layer calls on an unloaded style.
+// tree with createElement/createTextNode only (never HTML strings), which keeps the strict CSP
+// intact. Work requested before the style has loaded is queued per kind (latest wins): MapLibre
+// rejects source/layer calls on an unloaded style.
 import { createFlowLayer } from "./flow_layer_ffi.mjs";
+import { createWaterways } from "./waterways_layer_ffi.mjs";
 
 const PACIFIC = [[-170, -5], [-120, 5]];
 let lib = null, map = null, loaded = false, dead = false, emitFn = () => {};
 const pending = new Map();
 const parts = {}; // per part: last JSON text and live markers
 const trails = { data: null, visible: true, selected: -1 };
-let trailPopup = null, flow = null;
+let trailPopup = null, flow = null, waterways = null;
 
 const queue = (kind, fn) => (loaded ? fn() : pending.set(kind, fn));
 const fail = (m) => { if (!loaded) emitFn("error", String(m)); };
@@ -85,9 +86,7 @@ function popupFor(m, node) {
     popup = new lib.Popup(opts).setLngLat([m.lon, m.lat]).setDOMContent(tip).addTo(map);
   };
   const hide = () => { if (popup) popup.remove(); popup = null; };
-  for (const [ev, fn] of [["pointerenter", show], ["pointerleave", hide], ["focus", show], ["blur", hide]]) {
-    node.addEventListener(ev, fn);
-  }
+  for (const [ev, fn] of [["pointerenter", show], ["pointerleave", hide], ["focus", show], ["blur", hide]]) node.addEventListener(ev, fn);
   return hide;
 }
 
@@ -121,8 +120,7 @@ function dropLayer(id) {
 }
 
 function setRaster(r) {
-  const cur = parts.raster;
-  if (cur && r && cur.id === r.id) return map.setPaintProperty("gibs", "raster-opacity", r.opacity);
+  if (parts.raster && r && parts.raster.id === r.id) return map.setPaintProperty("gibs", "raster-opacity", r.opacity);
   dropLayer("gibs");
   parts.raster = r;
   if (!r) return;
@@ -136,8 +134,7 @@ function setRaster(r) {
 
 function setNino(coords) {
   if (!coords) return dropLayer("nino34");
-  const ring = coords.slice();
-  const a = ring[0], b = ring[ring.length - 1];
+  const ring = coords.slice(), a = ring[0], b = ring[ring.length - 1];
   if (a && (a[0] !== b[0] || a[1] !== b[1])) ring.push(a);
   const data = { type: "Feature", properties: {}, geometry: { type: "LineString", coordinates: ring } };
   if (map.getSource("nino34")) return map.getSource("nino34").setData(data);
@@ -214,6 +211,10 @@ export function setFlow(json) {
     flow.setField(field);
     map.addLayer(flow, map.getLayer("trails-line") ? "trails-line" : undefined);
   });
+}
+
+export function setWaterways(geojson) {
+  queue("waterways", () => (waterways = waterways || createWaterways(map, lib, build))(JSON.parse(geojson)));
 }
 
 export function camera(json) {

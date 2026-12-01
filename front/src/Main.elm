@@ -26,6 +26,7 @@ import Trails
 import Update
 import View.Page
 import WaterFile
+import Waterways
 import Wire exposing (Request(..))
 
 
@@ -130,6 +131,9 @@ run effect =
         FetchWater area ->
             fetch (WaterFile area)
 
+        FetchWaterways ->
+            fetch WaterwaysFile
+
         FetchAlerts ->
             fetch AlertsFile
 
@@ -150,6 +154,9 @@ run effect =
 
         SetTrails json ->
             send "setTrails" (text "json" json)
+
+        SetWaterways json ->
+            send "setWaterways" (text "json" json)
 
         SetFlow json ->
             send "setFlow" (text "json" json)
@@ -226,6 +233,9 @@ answered request result =
 
         WaterFile area ->
             WaterFileLoaded area (decode WaterFile.decoder)
+
+        WaterwaysFile ->
+            WaterwaysLoaded (decode Waterways.decoder)
 
         AlertsFile ->
             AlertsLoaded (decode Alerts.decoder)

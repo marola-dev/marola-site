@@ -4,7 +4,7 @@ module Area exposing (Area, Bounds, Pin, decoder, isDive, isPeak, isWomen, listD
 and `pin` are the area's own: what the camera frames, where it enters without bounds, the layer it
 opens on, and the named places it carries (the Complexo Lagunar frames its lagoons and pins the
 Instituto Canto das Águas; Paraná pins the Ilha do Mel; Minas Gerais pins Wberdiver, the source
-of the São Francisco and its four starting regions; Florianópolis pins three islands and Casa Örüm).
+of the São Francisco and its four starting regions; Florianópolis pins three islands).
 -}
 
 import Dec exposing (required)

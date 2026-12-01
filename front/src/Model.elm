@@ -1,4 +1,4 @@
-module Model exposing (AlertsState(..), DayEntry, MapState(..), Model, Panel(..), Status(..), TrailsFile(..), WaterFileState(..), beaches, initial, lagoonWater, trails)
+module Model exposing (AlertsState(..), DayEntry, MapState(..), Model, Panel(..), Status(..), TrailsFile(..), WaterFileState(..), WaterwaysState(..), beaches, initial, lagoonWater, trails, waterways)
 
 import Alerts
 import Area exposing (Area)
@@ -12,6 +12,7 @@ import Params exposing (Query)
 import Trails exposing (Trails)
 import Water exposing (Condition(..), Water, WaterPoint)
 import WaterFile
+import Waterways
 
 
 {-| What the map is doing. A failed map keeps the page usable through the list.
@@ -56,6 +57,14 @@ type AlertsState
     | AlertsFailed
 
 
+{-| The named waterways (`data/waterways/sao-francisco.json`): one national file, not the area's.
+-}
+type WaterwaysState
+    = WaterwaysPending
+    | WaterwaysReady Waterways.Waterways
+    | WaterwaysMissing
+
+
 {-| The one panel that may fill the map's left edge.
 -}
 type Panel
@@ -94,6 +103,7 @@ type alias Model =
     , waterFile : WaterFileState
     , alerts : AlertsState
     , selectedAlert : Maybe String
+    , waterways : WaterwaysState
     , loreOpen : Bool
     , blurbOpen : Bool
     , sosOpen : Bool
@@ -125,6 +135,18 @@ trails model =
             Nothing
 
 
+{-| The named waterways to draw, once their file arrived.
+-}
+waterways : Model -> Maybe Waterways.Waterways
+waterways model =
+    case model.waterways of
+        WaterwaysReady found ->
+            Just found
+
+        _ ->
+            Nothing
+
+
 initial : Locale -> String -> Query -> Bool -> Model
 initial loc path query reducedMotion =
     { loc = loc
@@ -150,6 +172,7 @@ initial loc path query reducedMotion =
     , waterFile = WaterFilePending
     , alerts = AlertsPending
     , selectedAlert = Nothing
+    , waterways = WaterwaysPending
     , loreOpen = False
     , blurbOpen = False
     , sosOpen = False

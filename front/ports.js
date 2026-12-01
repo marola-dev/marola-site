@@ -21,6 +21,7 @@ const run = {
   initMap: (c) => ffi.initMap(c.json, (event, arg) => send({ kind: "map", event, arg: String(arg) })),
   syncMap: (c) => ffi.syncMap(c.json),
   setTrails: (c) => ffi.setTrails(c.json),
+  setWaterways: (c) => ffi.setWaterways(c.json),
   setFlow: (c) => ffi.setFlow(c.json),
   camera: (c) => ffi.camera(c.json),
   locate: () => ffi.locate((lat, lon) => send({ kind: "located", lat, lon }), (why) => send({ kind: "locateFailed", why: String(why) })),

@@ -17,7 +17,7 @@ import I18n
 import Language exposing (Language)
 import Layer exposing (Layer)
 import MapView
-import Model exposing (AlertsState(..), DayEntry, MapState(..), Model, Panel(..), Status(..), TrailsFile(..))
+import Model exposing (AlertsState(..), DayEntry, MapState(..), Model, Panel(..), Status(..), TrailsFile(..), WaterwaysState(..))
 import Msg exposing (FetchError(..), Fold(..), Loaded(..), Msg(..))
 import Params exposing (Query)
 import Parse
@@ -25,6 +25,8 @@ import TrailGeo
 import Trails exposing (Route, Trails)
 import Tuple
 import WaterFile
+import WaterwayGeo
+import Waterways
 
 
 {-| What the page reads from the browser before it starts.
@@ -78,6 +80,18 @@ trailEffects : Model -> List Effect
 trailEffects model =
     if active model then
         [ SetTrails (TrailGeo.collection (Model.trails model) model.loc) ]
+
+    else
+        []
+
+
+{-| The named waterways: one national file, drawn in every view, so the layer follows the language
+and nothing else.
+-}
+waterwayEffects : Model -> List Effect
+waterwayEffects model =
+    if active model then
+        [ SetWaterways (WaterwayGeo.collection (Model.waterways model) model.loc) ]
 
     else
         []
@@ -486,6 +500,22 @@ waterLoaded model result =
     sync next []
 
 
+{-| The page draws the river whatever else is on, so its file changes the map only once.
+-}
+waterwaysLoaded : Model -> Result FetchError Waterways.Waterways -> ( Model, List Effect )
+waterwaysLoaded model result =
+    let
+        next =
+            case result of
+                Ok found ->
+                    { model | waterways = WaterwaysReady found }
+
+                Err _ ->
+                    { model | waterways = WaterwaysMissing }
+    in
+    ( next, waterwayEffects next )
+
+
 
 -- The visitor: the slider, the picked beach, the layers, the panels, the language and the map's
 -- own events.
@@ -861,7 +891,7 @@ languagePicked model language =
                     m =
                         setParam { model | loc = { loc | language = language } } "lang" (Language.tag language)
                 in
-                sync m (trailEffects m)
+                sync m (trailEffects m ++ waterwayEffects m)
         in
         ( next
         , [ StoreLanguage language, url next, SetDocument (Language.tag language) (I18n.t next.loc "title.map" []) ]
@@ -876,12 +906,15 @@ mapEvent model kind arg =
             let
                 ready =
                     { model | map = MapReady }
-            in
-            if model.layer == Layer.Alerts then
-                zoomForLayer ready
 
-            else
-                ( ready, [] )
+                ( next, effects ) =
+                    if model.layer == Layer.Alerts then
+                        zoomForLayer ready
+
+                    else
+                        ( ready, [] )
+            in
+            ( next, waterwayEffects next ++ effects )
 
         "error" ->
             -- An error before the map loads is the style or its sprites: the list carries the
@@ -947,7 +980,7 @@ init env =
         , embed = Params.get env.query "embed" == Just "1"
         , zoomedOut = layer == Layer.Elnino
       }
-    , List.map FetchCatalog Language.all ++ [ FetchAlerts ]
+    , List.map FetchCatalog Language.all ++ [ FetchAlerts, FetchWaterways ]
     )
 
 
@@ -977,6 +1010,9 @@ update message model =
 
         WaterFileLoaded area result ->
             guardArea model area (\() -> waterLoaded model result)
+
+        WaterwaysLoaded result ->
+            waterwaysLoaded model result
 
         AlertsLoaded result ->
             alertsLoaded model result

@@ -254,6 +254,9 @@ window.MAROLA_I18N = {
   "water.proper": "fit",
   "water.stale": "old sample ({when})",
   "water.unclassified": "unclassified",
+  "waterway.channel": "channel",
+  "waterway.other": "waterway",
+  "waterway.river": "river",
   "wind.breezy": "breezy",
   "wind.calm": "calm",
   "wind.strong": "strong"
@@ -512,6 +515,9 @@ window.MAROLA_I18N = {
   "water.proper": "遊泳可",
   "water.stale": "公表値が古い（{when}）",
   "water.unclassified": "未分類",
+  "waterway.channel": "水路",
+  "waterway.other": "水域",
+  "waterway.river": "川",
   "wind.breezy": "そよ風",
   "wind.calm": "無風",
   "wind.strong": "強風"
@@ -770,6 +776,9 @@ window.MAROLA_I18N = {
   "water.proper": "PRÓPRIA",
   "water.stale": "laudo antigo ({when})",
   "water.unclassified": "sem classificação",
+  "waterway.channel": "canal",
+  "waterway.other": "curso d'água",
+  "waterway.river": "rio",
   "wind.breezy": "brisa",
   "wind.calm": "vento calmo",
   "wind.strong": "vento forte"
@@ -1028,6 +1037,9 @@ window.MAROLA_I18N = {
   "water.proper": "⟦PRÓPRÎÁ ···⟧",
   "water.stale": "⟦láûdõ áñtîgõ ({when}) ·····⟧",
   "water.unclassified": "⟦sém çlássîfîçáçãõ ······⟧",
+  "waterway.channel": "⟦çáñál ··⟧",
+  "waterway.other": "⟦çûrsõ d'ágûá ····⟧",
+  "waterway.river": "⟦rîõ ·⟧",
   "wind.breezy": "⟦brîsá ··⟧",
   "wind.calm": "⟦véñtõ çálmõ ····⟧",
   "wind.strong": "⟦véñtõ fõrté ····⟧"
@@ -1286,6 +1298,9 @@ window.MAROLA_I18N = {
   "water.proper": "適合戲水",
   "water.stale": "公告過舊（{when}）",
   "water.unclassified": "未分級",
+  "waterway.channel": "水道",
+  "waterway.other": "水域",
+  "waterway.river": "河流",
   "wind.breezy": "微風",
   "wind.calm": "無風",
   "wind.strong": "強風"
