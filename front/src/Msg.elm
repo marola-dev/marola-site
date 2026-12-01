@@ -10,6 +10,7 @@ import Layer exposing (Layer)
 import Model exposing (DayEntry)
 import Trails exposing (Trails)
 import WaterFile exposing (WaterFile)
+import Waterways exposing (Waterways)
 
 
 {-| Why a request gave no data, as the footer words it (`Update.describe`).
@@ -40,6 +41,7 @@ type Msg
     | BoardLoaded String String String (Result FetchError Loaded)
     | TrailsFileLoaded String (Result FetchError Trails)
     | WaterFileLoaded String (Result FetchError WaterFile)
+    | WaterwaysLoaded (Result FetchError Waterways)
     | AlertsLoaded (Result FetchError Alerts.Alerts)
     | AreaPicked String
     | DayPicked String

@@ -254,5 +254,8 @@
   "alerts.source_link": "CEMADEN の公報を開く",
   "flow.alerts": "注意報",
   "flow.alerts_title": "CEMADEN の注意報",
-  "flow.key_alerts": "地域ごとの水文・地質リスク、CEMADEN 公報"
+  "flow.key_alerts": "地域ごとの水文・地質リスク、CEMADEN 公報",
+  "waterway.river": "川",
+  "waterway.channel": "水路",
+  "waterway.other": "水域"
 }

@@ -58,7 +58,9 @@ PMTiles file on the host),
 [ADR 0007](docs/adr/0007-elm-or-haskell-hard-rule.md) (Elm or Haskell;
 JavaScript only when it is 100 % necessary, held by the allowlist check) and
 [ADR 0008](docs/adr/0008-embeddable-map.md) (the embeddable map: an iframe of a chrome-less page,
-behind an allowlist the server owns; the plan of eight tasks is in the ADR).
+behind an allowlist the server owns; the plan of eight tasks is in the ADR) and
+[ADR 0009](docs/adr/0009-sao-francisco-in-every-view.md) (the Rio São Francisco drawn whole, in
+every view, from one national file with no toggle).
 
 ### Architecture
 
@@ -152,10 +154,13 @@ attribution and a slim strip for the language.
   beaches are the board's; IGAM, the state's water agency, publishes ambient water-quality data but
   no per-point bathing-water bulletin, so there is no water file.
 - Florianópolis frames the island and the three offshore islands, with the **Ilha do Xavier**, the
-  **Ilha do Arvoredo** and the **Ilha do Campeche** pinned inside, and **Casa Örüm**, a women-only
-  coliving in Campeche, with the Venus marker. Every pin's label and its hover description follow
-  the page language (`pt-BR`, `en`, `ja`, `zh-Hant`). Xavier and Arvoredo are dive sites: the
-  **scuba toggle** shows them with a mask marker; Campeche and Casa Örüm stay on the plain map.
+  **Ilha do Arvoredo** and the **Ilha do Campeche** pinned inside. Every pin's label and its hover
+  description follow the page language (`pt-BR`, `en`, `ja`, `zh-Hant`). Xavier and Arvoredo are
+  dive sites: the **scuba toggle** shows them with a mask marker; Campeche stays on the plain map.
+- The **Rio São Francisco** is drawn whole, from its source in the Serra da Canastra to its mouth
+  between Sergipe and Alagoas, in every area and under every layer: one 2,790 km line from
+  `front/public/data/waterways/sao-francisco.json` with its 15 side channels, hoverable by name.
+  It has no toggle, so the satellite, the water layer and the flow field never hide it (ADR 0009).
 - The server frames `/embed` only for the origins in `MAROLA_EMBED_FROM`, separated by spaces or
   newlines, set by the host's deploy ([hosting](docs/5-hosting.md#variables)). Every other page, and an empty list, keeps
   `frame-ancestors 'none'`: a partner asks to be added, and nobody else can frame marola. No origin

@@ -254,5 +254,8 @@
   "alerts.source_link": "the link to CEMADEN's own bulletin page",
   "flow.alerts": "layer rail button: the CEMADEN alert points",
   "flow.alerts_title": "the alerts button's title and accessible name",
-  "flow.key_alerts": "the alerts key: what the triangles are and where they come from; a date and the CEMADEN link follow"
+  "flow.key_alerts": "the alerts key: what the triangles are and where they come from; a date and the CEMADEN link follow",
+  "waterway.river": "the tooltip of a river line: OSM waterway=river",
+  "waterway.channel": "the tooltip of a side channel of a river: the relation's side_stream members",
+  "waterway.other": "the tooltip of a waterway whose OSM tag this page does not know yet"
 }

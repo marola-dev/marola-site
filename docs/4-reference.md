@@ -250,6 +250,51 @@ list beside its paths.
 map's attribution control and in the panel footer. Do not edit the files by hand: make them again
 with the query above.
 
+## Waterway files
+
+`front/public/data/waterways/sao-francisco.json` holds the Rio São Francisco whole. It is one
+national file, not the area's: `Waterways.decoder` in `front/src/Waterways.elm` reads it, the page
+fetches it once at start-up, and its line layer draws in every view with no toggle (ADR 0009).
+
+| Field | Notes |
+|---|---|
+| `schema` | The number 1 |
+| `name` | The water's name, as OSM carries it: `Rio São Francisco` |
+| `source`, `licence`, `osm_base` | OpenStreetMap contributors, ODbL-1.0, and the timestamp of the Overpass query |
+| `osm_relation` | The OSM relation the geometry comes from, `2737852` |
+| `wikidata` | The river's item, `Q142148` |
+| `note` | What the file is, how far it was simplified, and the stretches it joins in a straight line |
+| `ways` | A list of `{name, kind, osm_ways, lines}`. `kind` is `river` or `channel`; `osm_ways` are the OSM way ids; `lines` are lists of `[lat, lon]` |
+
+The `river` way is the relation's 227 `main_stream` members joined into one line, 2,817 km at full
+resolution and about 2,790 km after simplification, from the source in the Serra da Canastra
+(`-19.9658, -46.6275`) to the mouth at Brejo Grande, Sergipe (`-10.4996, -36.3946`). It is
+simplified to about 100 m for the map: at 10 m the file would be five times larger and the page
+draws it at national zoom, never as a route to follow on foot. The `channel` way is the relation's
+15 `side_stream` members, each its own line.
+
+**The three joins.** The relation has the river as four chains: at `-12.32, -43.29` (1.3 km), at
+`-9.42, -40.84` (4.0 km) and in the delta at `-10.42, -36.45` (4.4 km) there is water but no
+centreline, because OSM maps those stretches as a reservoir and as delta channels. The file crosses
+each gap with one straight segment, 9.7 km in total, and the `note` says so. Nothing else is added:
+the way ids are all 227, in river order from the source.
+
+**Provenance.** One query on the Overpass API, on 1 December 2026, over the relation:
+
+```
+[out:json][timeout:600];
+relation(2737852);
+out geom;
+```
+
+Its members' coordinates are joined by shared node, the four chains ordered from the source to the
+mouth, and each line simplified with Douglas–Peucker at 100 m. The query, the relation and the OSM
+timestamp are all in the file. No job refreshes it: it is a one-off copy, like the trail files, and
+a change to the river in OSM reaches the page when someone makes the file again.
+
+**Licence.** OpenStreetMap data under the ODbL 1.0, credited in the map's attribution control like
+the rest of the map.
+
 ## Alert files
 
 `site/alerts/latest.json` is the CEMADEN daily geo-hydrological bulletin as the map's alert

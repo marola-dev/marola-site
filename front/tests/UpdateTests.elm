@@ -101,7 +101,7 @@ suite =
                     , Expect.equal model.showBeaches False
                     , Expect.equal model.showTrails False
                     , Expect.equal model.loc.language Language.En
-                    , Expect.equal effects [ FetchCatalog Language.PtBr, FetchCatalog Language.En, FetchCatalog Language.Ja, FetchCatalog Language.ZhHant, FetchAlerts ]
+                    , Expect.equal effects [ FetchCatalog Language.PtBr, FetchCatalog Language.En, FetchCatalog Language.Ja, FetchCatalog Language.ZhHant, FetchAlerts, FetchWaterways ]
                     ]
         , test "init ignores a layer whose button is off" <|
             \_ ->
@@ -440,6 +440,21 @@ suite =
                         Update.update (MapEvent "error" "style") (page "")
                 in
                 all [ Expect.equal failed.map (MapFailed "map.failed"), Expect.equal failed.panel BeachList ]
+        , test "the map ready draws the river, which no toggle hides" <|
+            \_ ->
+                let
+                    ( after, effects ) =
+                        Update.update (MapEvent "ready" "") (page "")
+
+                    isWater e =
+                        case e of
+                            SetWaterways _ ->
+                                True
+
+                            _ ->
+                                False
+                in
+                all [ Expect.equal after.map MapReady, Expect.equal (List.any isWater effects) True ]
         , test "an error after the map is ready is ignored" <|
             \_ ->
                 let

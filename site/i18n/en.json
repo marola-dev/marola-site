@@ -254,5 +254,8 @@
   "alerts.source_link": "open the bulletin at CEMADEN",
   "flow.alerts": "alerts",
   "flow.alerts_title": "CEMADEN alerts",
-  "flow.key_alerts": "geo-hydrological risk by region, CEMADEN bulletin"
+  "flow.key_alerts": "geo-hydrological risk by region, CEMADEN bulletin",
+  "waterway.river": "river",
+  "waterway.channel": "channel",
+  "waterway.other": "waterway"
 }
