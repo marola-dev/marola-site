@@ -3,7 +3,12 @@ name: dispatch the pin
 # marola-site's main is what piabrota/nix-os pins and deploys, and that repo's pin pulls on a
 # 20-minute schedule that lands hours late: today's alerts merge waited on the next look while the
 # site kept yesterday's bulletin. marola-site-pin.yml already accepts a repository_dispatch of type
-# marola-site-main, and nothing ever sent one. Send it on every push to main.
+# marola-site-main, and nothing ever sent one. Send it on a push that changes the site.
+#
+# Only what the site builds and serves counts: `paths` is what nix/package.nix keeps in the
+# package's source and the two scripts that assemble dist/. A docs, workflow or check commit is not
+# a deploy, and pinning it would deploy an identical site. The pin applies the same list to its own
+# 20-minute look, so a merge of this kind is never pinned by either path.
 #
 # The token is nix-os's own ops bot, installed there with contents: write, which is all the
 # endpoint needs; marola-site holds its id and key (OPS_BOT_APP_ID, OPS_BOT_KEY) and mints a token
@@ -12,6 +17,13 @@ name: dispatch the pin
 on:
   push:
     branches: [main]
+    paths:
+      - "front/**"
+      - "back/**"
+      - "site/**"
+      - "nix/**"
+      - "scripts/site_build.sh"
+      - "scripts/front_build.sh"
   workflow_dispatch:
 
 permissions: {}
