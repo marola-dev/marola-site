@@ -512,7 +512,7 @@ waterwaysLoaded model name result =
         next =
             case result of
                 Ok one ->
-                    { model | waterways = WaterwaysReady (found ++ [ one ]) }
+                    { model | waterways = WaterwaysReady (place name one found) }
 
                 Err _ ->
                     if List.isEmpty found then
@@ -998,6 +998,22 @@ init env =
 waterwayFiles : List String
 waterwayFiles =
     [ "sao-francisco", "amazonas" ]
+
+
+{-| A file's slot in `waterwayFiles`, so the layer's order never follows the network.
+-}
+place : String -> Waterways.Waterways -> List Waterways.Waterways -> List Waterways.Waterways
+place name one found =
+    let
+        slot =
+            waterwayFiles
+                |> List.indexedMap Tuple.pair
+                |> List.filter (\( _, file ) -> file == name)
+                |> List.map Tuple.first
+                |> List.head
+                |> Maybe.withDefault (List.length waterwayFiles)
+    in
+    List.take slot found ++ [ one ] ++ List.drop slot found
 
 
 update : Msg -> Model -> ( Model, List Effect )

@@ -126,11 +126,18 @@ suite =
 
                     ( both, _ ) =
                         Update.update (WaterwaysLoaded "amazonas" (Ok (river "Rio Amazonas"))) failed
+
+                    ( amazonFirst, _ ) =
+                        Update.update (WaterwaysLoaded "amazonas" (Ok (river "Rio Amazonas"))) (page "")
+
+                    ( ordered, _ ) =
+                        Update.update (WaterwaysLoaded "sao-francisco" (Ok (river "Rio São Francisco"))) amazonFirst
                 in
                 all
                     [ Expect.equal (List.map .name (Model.waterways one)) [ "Rio São Francisco" ]
                     , Expect.equal (List.map .name (Model.waterways failed)) [ "Rio São Francisco" ]
                     , Expect.equal (List.map .name (Model.waterways both)) [ "Rio São Francisco", "Rio Amazonas" ]
+                    , Expect.equal (List.map .name (Model.waterways ordered)) [ "Rio São Francisco", "Rio Amazonas" ]
                     ]
         , test "init ignores a layer whose button is off" <|
             \_ ->
