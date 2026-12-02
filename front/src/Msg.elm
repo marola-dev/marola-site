@@ -41,7 +41,7 @@ type Msg
     | BoardLoaded String String String (Result FetchError Loaded)
     | TrailsFileLoaded String (Result FetchError Trails)
     | WaterFileLoaded String (Result FetchError WaterFile)
-    | WaterwaysLoaded (Result FetchError Waterways)
+    | WaterwaysLoaded String (Result FetchError Waterways)
     | AlertsLoaded (Result FetchError Alerts.Alerts)
     | AreaPicked String
     | DayPicked String

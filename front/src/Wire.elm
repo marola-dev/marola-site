@@ -22,7 +22,7 @@ type Request
     | BoardFile String String String
     | TrailsFile String
     | WaterFile String
-    | WaterwaysFile
+    | WaterwaysFile String
     | AlertsFile
 
 
@@ -49,8 +49,8 @@ requestUrl request =
         WaterFile area ->
             "./data/water/" ++ area ++ ".json"
 
-        WaterwaysFile ->
-            "./data/waterways/sao-francisco.json"
+        WaterwaysFile name ->
+            "./data/waterways/" ++ name ++ ".json"
 
         AlertsFile ->
             "./alerts.json"

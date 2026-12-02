@@ -57,11 +57,11 @@ type AlertsState
     | AlertsFailed
 
 
-{-| The named waterways (`data/waterways/sao-francisco.json`): one national file, not the area's.
+{-| The named waterways (`data/waterways/<name>.json`): one national file per river, not the area's.
 -}
 type WaterwaysState
     = WaterwaysPending
-    | WaterwaysReady Waterways.Waterways
+    | WaterwaysReady (List Waterways.Waterways)
     | WaterwaysMissing
 
 
@@ -135,16 +135,16 @@ trails model =
             Nothing
 
 
-{-| The named waterways to draw, once their file arrived.
+{-| The named waterways to draw, once their files arrived.
 -}
-waterways : Model -> Maybe Waterways.Waterways
+waterways : Model -> List Waterways.Waterways
 waterways model =
     case model.waterways of
         WaterwaysReady found ->
-            Just found
+            found
 
         _ ->
-            Nothing
+            []
 
 
 initial : Locale -> String -> Query -> Bool -> Model

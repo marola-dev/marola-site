@@ -417,11 +417,12 @@ async function floripa() {
   const wf = map.sources.waterways && map.sources.waterways.data;
   const wfeats = (wf && wf.features) || [];
   const wpts = wfeats.flatMap((f) => f.geometry.coordinates.flat());
-  ok(wf && wf.type === 'FeatureCollection' && wfeats.length === 2 && wfeats.every((f) => f.geometry.type === 'MultiLineString'), 'the São Francisco reaches the map as a river and its channels', wfeats.length);
+  ok(wf && wf.type === 'FeatureCollection' && wfeats.length === 4 && wfeats.every((f) => f.geometry.type === 'MultiLineString'), 'the two rivers reach the map, a river and its channels each', wfeats.length);
   ok(wpts.length > 2000 && wpts.every((c) => Math.abs(c[0]) > 34 && Math.abs(c[1]) < 21), 'every line is [lon, lat], and long', wpts.length);
   const wlat = wpts.map((c) => c[1]), wlon = wpts.map((c) => c[0]);
   ok(Math.min(...wlat) < -20.3 && Math.max(...wlat) > -8.6 && Math.min(...wlon) < -46.5 && Math.max(...wlon) > -36.5, 'it runs from the Serra da Canastra to the sea at Sergipe', [Math.min(...wlat), Math.max(...wlat), Math.min(...wlon), Math.max(...wlon)].join());
   ok(String(wfeats[0].properties.tip).includes('Rio São Francisco') && String(wfeats[0].properties.tip).includes('rio'), 'its tooltip names the water and its kind', wfeats[0].properties.tip);
+  ok(String(wfeats[2].properties.tip).includes('Rio Amazonas') && String(wfeats[2].properties.tip).includes('rio'), 'the Amazon keeps its place after the São Francisco', wfeats[2].properties.tip);
   ok(['waterways-casing', 'waterways-line', 'waterways-hit'].every((id) => map.layers.some((l) => l.id === id && l.source === 'waterways')), 'the water has a casing, a line and a hit line, on its own source');
   ok(!map.calls.some((c) => c.name === 'setLayoutProperty' && String(c.args[0]).startsWith('waterways')), 'no toggle and no sync reaches the water: it is in every view');
   map.emit('mousemove', { features: [{ properties: wfeats[0].properties }], lngLat: { lng: -45, lat: -18 } });
@@ -437,7 +438,7 @@ async function floripa() {
   const hosts = new Set(fetched.map((u) => u.host));
   ok([...hosts].every((h) => h === '127.0.0.1:8000' || h === 'gibs.earthdata.nasa.gov'), 'every request stays on the origin or NASA GIBS', [...hosts].join());
   const paths = fetched.map((u) => u.pathname);
-  ok(['/data/areas.json', '/i18n/en.json', '/i18n/pt-BR.json', '/i18n/ja.json', '/i18n/zh-Hant.json', '/data/floripa/latest.json', '/data/trails/floripa.json', '/data/waterways/sao-francisco.json', '/alerts.json'].every((p) => paths.includes(p)), 'the page fetched the four catalogs, areas, latest, trails, the river and the alerts snapshot');
+  ok(['/data/areas.json', '/i18n/en.json', '/i18n/pt-BR.json', '/i18n/ja.json', '/i18n/zh-Hant.json', '/data/floripa/latest.json', '/data/trails/floripa.json', '/data/waterways/sao-francisco.json', '/data/waterways/amazonas.json', '/alerts.json'].every((p) => paths.includes(p)), 'the page fetched the four catalogs, areas, latest, trails, the rivers and the alerts snapshot');
   ok(!JSON.stringify({ ...map.opts, container: null }).includes('pk.'), 'no token in the map options');
 }
 

@@ -24,7 +24,7 @@ type Effect
     | FetchBoard String String String
     | FetchTrails String
     | FetchWater String
-    | FetchWaterways
+    | FetchWaterways String
     | FetchAlerts
     | ReplaceUrl String String
     | SetDocument String String

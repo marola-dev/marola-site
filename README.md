@@ -60,7 +60,9 @@ JavaScript only when it is 100 % necessary, held by the allowlist check) and
 [ADR 0008](docs/adr/0008-embeddable-map.md) (the embeddable map: an iframe of a chrome-less page,
 behind an allowlist the server owns; the plan of eight tasks is in the ADR) and
 [ADR 0009](docs/adr/0009-sao-francisco-in-every-view.md) (the Rio São Francisco drawn whole, in
-every view, from one national file with no toggle).
+every view, from one national file with no toggle) and
+[ADR 0010](docs/adr/0010-rio-amazonas-in-every-view.md) (the Rio Amazonas, the same way, one file
+per river).
 
 ### Architecture
 
@@ -161,6 +163,11 @@ attribution and a slim strip for the language.
   between Sergipe and Alagoas, in every area and under every layer: one 2,790 km line from
   `front/public/data/waterways/sao-francisco.json` with its 15 side channels, hoverable by name.
   It has no toggle, so the satellite, the water layer and the flow field never hide it (ADR 0009).
+- The **Rio Amazonas** follows the same rule (ADR 0010): `front/public/data/waterways/amazonas.json`
+  is the relation `2295651`, from the Marañón and Ucayali confluence near Nauta to the north channel
+  of Marajó, 3,744 km simplified to about 100 m, with its 31 side channels and the 5 off-path
+  stretches of the main channel drawn as `channel`. No shipped area reaches the north, so it stays
+  off-frame until a view does.
 - The server frames `/embed` only for the origins in `MAROLA_EMBED_FROM`, separated by spaces or
   newlines, set by the host's deploy ([hosting](docs/5-hosting.md#variables)). Every other page, and an empty list, keeps
   `frame-ancestors 'none'`: a partner asks to be added, and nobody else can frame marola. No origin
