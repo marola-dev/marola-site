@@ -2,6 +2,17 @@
  "schema": 1,
  "runs": [
   {
+   "run_id": "46829793427",
+   "run_url": "https://github.com/marola-dev/marola-app/actions/runs/46829793427",
+   "when": "2026-12-02T07:13:30Z",
+   "lat": -27.6733,
+   "lon": -48.47,
+   "model": "llama3.2:1b",
+   "ok": false,
+   "top_pick": null,
+   "review": null
+  },
+  {
    "run_id": "46530177577",
    "run_url": "https://github.com/marola-dev/marola-app/actions/runs/46530177577",
    "when": "2026-11-30T22:49:32Z",
@@ -695,23 +706,6 @@
    "ok": false,
    "top_pick": null,
    "review": null
-  },
-  {
-   "run_id": "38295821401",
-   "run_url": "https://github.com/marola-dev/marola-app/actions/runs/38295821401",
-   "when": "2026-10-12T19:12:14Z",
-   "lat": -27.6733,
-   "lon": -48.47,
-   "model": "llama3.2:1b",
-   "ok": true,
-   "top_pick": {
-    "name": "Praia da Joaquina",
-    "score": 75
-   },
-   "review": {
-    "score": 40,
-    "verdict": "approve"
-   }
   }
  ]
 }
