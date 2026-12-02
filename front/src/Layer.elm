@@ -15,13 +15,18 @@ type Layer
     | Sst
     | Anomaly
     | Elnino
+    | WavesOwn
+    | WavesGfs
+    | WavesDiff
+    | WavesScores
 
 
-{-| The layers of the rail, in order.
+{-| The layers of the rail, in order. The four wave entries are MIP-0093's: the two forecast
+fields, their difference, and the scorecard button that paints nothing.
 -}
 all : List Layer
 all =
-    [ Alerts, Water, Clouds ]
+    [ Alerts, Water, Clouds, WavesOwn, WavesGfs, WavesDiff, WavesScores ]
 
 
 key : Layer -> String
@@ -53,6 +58,18 @@ key layer =
 
         Elnino ->
             "elnino"
+
+        WavesOwn ->
+            "waves-ww3"
+
+        WavesGfs ->
+            "waves-gfs"
+
+        WavesDiff ->
+            "waves-diff"
+
+        WavesScores ->
+            "waves-scores"
 
 
 ofKey : String -> Maybe Layer

@@ -92,6 +92,28 @@ app's CI and `docker-smoke.yml`), `stats/` (the umbrella). Each writer pushes wi
 tip) and then sends `repository_dispatch: site-data-updated`, which nothing listens to any more. A directory missing from the branch just means no panel for it;
 a missing branch means none of the three.
 
+## The wave artifact (MIP-0093)
+
+`waves/latest.json` points at one run. Each model writes
+`waves/<run_init>/<model>/<arm>/index.json` and one `step-<lead>.json` per step, with `hs_cm`,
+`tp_s`, `dir_deg` (the direction the waves come **from**), `u10_cms` and `v10_cms` on a structured
+`{lon0, lat0, dx, dy, nx, ny}` grid (the centre of the south-west cell, row-major south to north,
+west to east) or an unstructured `lon`/`lat` list. `waves/<run_init>/scores.json` holds the
+per-lead agreement numbers, written by the producer because the page does not fetch every step to
+score it.
+
+The producer is the next Stage A task: a daily `waves.yml` job on `[self-hosted, piabrota3]`,
+under the owner gate, runs ww3-gpu's southern Brazil example with the same GFS cycle's 10 m wind
+and fetches NOAA GFS-Wave `gsouth.0p25`. Both are WW3 and the forcing is the same, so the
+difference is the grid and its resolution, not one model being right. It publishes `waves/` to the
+`site-data` branch; the host places that branch at `site/waves` and `scripts/site_build.sh` copies
+it to `dist/waves`. Until it lands, `just dist-build --fixtures` reads `site/fixtures/waves/`.
+
+The page draws the two fields with `front/src/WaveLayer.elm` and `front/js/wave_grid_ffi.mjs`,
+computes their difference in Elm (`WaveDiff.elm`) and reads the producer's scorecard
+(`WaveScores.elm`). None of it names a winner, and the popups say a forecast is not a swimming
+advisory.
+
 ## Health checks
 
 `site-health.yml` runs `python3 scripts/site_live_check.py` against the live site every six hours

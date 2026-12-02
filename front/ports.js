@@ -23,6 +23,7 @@ const run = {
   setTrails: (c) => ffi.setTrails(c.json),
   setWaterways: (c) => ffi.setWaterways(c.json),
   setFlow: (c) => ffi.setFlow(c.json),
+  setWave: (c) => ffi.setWave(c.json),
   camera: (c) => ffi.camera(c.json),
   locate: () => ffi.locate((lat, lon) => send({ kind: "located", lat, lon }), (why) => send({ kind: "locateFailed", why: String(why) })),
   alert: (c) => ffi.alertText(c.text),

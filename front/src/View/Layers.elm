@@ -16,6 +16,7 @@ import Msg exposing (Msg(..))
 import Raster
 import Ui exposing (attr, cls, idAttr)
 import View.Alerts
+import View.WaveKey
 import Words
 
 
@@ -80,6 +81,18 @@ iconOf layer =
 
         Layer.Elnino ->
             "globe"
+
+        Layer.WavesOwn ->
+            "waves"
+
+        Layer.WavesGfs ->
+            "waves"
+
+        Layer.WavesDiff ->
+            "pulse"
+
+        Layer.WavesScores ->
+            "list"
 
         Layer.Off ->
             "list"
@@ -301,6 +314,18 @@ key model =
 
                 Layer.Elnino ->
                     [ ramp "anomaly", ends (Words.t model "flow.colder") (Words.t model "flow.warmer"), note model "flow.key_elnino" ]
+
+                Layer.WavesOwn ->
+                    View.WaveKey.key model
+
+                Layer.WavesGfs ->
+                    View.WaveKey.key model
+
+                Layer.WavesDiff ->
+                    View.WaveKey.key model
+
+                Layer.WavesScores ->
+                    View.WaveKey.key model
 
         parts =
             shown

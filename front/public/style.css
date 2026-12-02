@@ -287,6 +287,39 @@ button[aria-pressed="true"] > .ic, button[aria-expanded="true"] > .ic { color: i
 .flowkey .dots .akey.low { background: var(--alert-low); }
 .flowkey .when { color: var(--glass-ink); font: 400 var(--fs-11)/1.4 var(--mono); letter-spacing: var(--tr-mono); }
 .flowkey a { color: var(--accent); }
+/* the wave key's lead selector: one row, the label and the forecast hour */
+.flowkey .wave-lead { display: flex; align-items: center; justify-content: space-between; gap: 6px; color: var(--glass-ink); }
+.flowkey .wave-lead select { min-height: 24px; padding: 2px 6px; border: 1px solid var(--glass-line); border-radius: var(--r-inner);
+  background: var(--surface); color: var(--ink); font: 400 var(--fs-11)/1.2 var(--mono); letter-spacing: var(--tr-mono); }
+
+/* the fourth rail entry's scorecard: a table over the map, never a colour on it */
+.wave-scores { position: absolute; z-index: 1000; top: 50%; left: 50%; transform: translate(-50%, -50%);
+  width: min(56rem, calc(100vw - 32px)); max-height: calc(100% - 96px); overflow: auto; overscroll-behavior: contain;
+  padding: 14px 18px 16px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-panel);
+  box-shadow: var(--shadow-float); font-size: var(--fs-13); letter-spacing: var(--tr-13); color: var(--ink); }
+.wave-scores header { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; margin-bottom: 8px; }
+.wave-scores h2 { margin: 0; font: 400 var(--fs-22)/1.15 var(--display); letter-spacing: var(--tr-fjalla); }
+.wave-scores header button { border: 0; background: none; color: var(--muted); font-size: var(--fs-22); line-height: 1; cursor: pointer; }
+.wave-scores-run { margin: 0 0 10px; color: var(--muted); font: 400 var(--fs-11)/1.5 var(--mono); letter-spacing: var(--tr-mono); }
+.wave-scores table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+.wave-scores th, .wave-scores td { padding: 6px 8px; border-top: 1px solid var(--line); text-align: right; white-space: nowrap; }
+.wave-scores th:first-child, .wave-scores td:first-child { text-align: left; }
+.wave-scores th { color: var(--muted); font: 400 var(--fs-11)/1.4 var(--mono); letter-spacing: var(--tr-mono); }
+.wave-scores-note, .wave-scores-empty { margin: 10px 0 0; color: var(--muted); font-size: var(--fs-12); line-height: 1.5; }
+/* a wave popup: the reading, the caveat and the source, all as text and one safe link */
+.maplibregl-popup.wave-tip { pointer-events: auto; }
+.wave-tip { max-width: min(20rem, 70vw); color: var(--ink); }
+.wave-tip p { margin: 0 0 4px; }
+.wave-tip .wave-tip-head { font: 400 var(--fs-15)/1.2 var(--display); letter-spacing: var(--tr-fjalla); }
+.wave-tip .wave-tip-read { font: 400 var(--fs-13)/1.35 var(--mono); letter-spacing: var(--tr-mono); }
+.wave-tip .wave-tip-note, .wave-tip .wave-tip-source { color: var(--muted); font-size: var(--fs-11); line-height: 1.4; }
+@media (max-width: 640px) {
+  .wave-scores { padding: 12px; }
+  .wave-scores th, .wave-scores td { padding: 5px 4px; }
+  /* the phone keeps the agreement's shape: lead, bias, RMSE, the agree share and the direction */
+  .wave-scores .mae, .wave-scores .p95 { display: none; }
+  .wave-scores th { white-space: normal; }
+}
 /* the watermark: Leave No Trace's logo as supplied and piabrota's eye in one colour. Multiply drops the
  * logo's white ground on the map; it sits on the group, since the z-index isolates the children. Under
  * MapLibre's controls (z-index 2), the key and every panel, and it takes no tap. The key sits above it. */

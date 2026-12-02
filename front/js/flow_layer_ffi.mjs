@@ -55,7 +55,7 @@ function hexRgb(hex) {
 }
 
 // Evenly spaced stops to 256 RGBA texels; no ramp means flat grey.
-function rampPixels(stops) {
+export function rampPixels(stops) {
   const rgb = (stops && stops.length ? stops : ["#8c8c8c"]).map(hexRgb);
   if (rgb.length < 2) rgb.push(rgb[0]);
   const out = new Uint8Array(256 * 4);
@@ -67,7 +67,7 @@ function rampPixels(stops) {
   return out;
 }
 
-function program(gl, vs, fs) {
+export function program(gl, vs, fs) {
   const shader = (type, src) => {
     const s = gl.createShader(type);
     gl.shaderSource(s, src);
@@ -83,7 +83,7 @@ function program(gl, vs, fs) {
   return p;
 }
 
-function texture(gl, w, h, pixels) {
+export function texture(gl, w, h, pixels) {
   const t = gl.createTexture();
   gl.bindTexture(gl.TEXTURE_2D, t);
   gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);

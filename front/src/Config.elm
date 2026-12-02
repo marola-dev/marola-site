@@ -1,4 +1,4 @@
-module Config exposing (areaCode, areaMinZoom, areaZoom, attributions, bandColour, enabledLayers, gibsAttribution, gibsTiles, maplibreModule, maplibreWorker, maxZoom, piabrota, playlistEmbed, pmtilesModule, repo, sourceLink, styleUrl, waterwayCasing, waterwayColour, waveRamp, windRamp)
+module Config exposing (areaCode, areaMinZoom, areaZoom, attributions, bandColour, enabledLayers, gibsAttribution, gibsTiles, maplibreModule, maplibreWorker, maxZoom, piabrota, playlistEmbed, pmtilesModule, repo, sourceLink, styleUrl, waterwayCasing, waterwayColour, waveDiffRamp, waveMaxM, waveRamp, windRamp)
 
 {-| The constants of the page: where the map comes from, which layers are live, and the colours
 MapLibre needs as values. Every colour here is a token of `style.css`.
@@ -91,7 +91,7 @@ names the buttons the rail ships; adding one here and to that list turns it on.
 -}
 enabledLayers : List String
 enabledLayers =
-    [ "alerts", "water", "clouds" ]
+    [ "alerts", "water", "clouds", "waves-ww3", "waves-gfs", "waves-diff", "waves-scores" ]
 
 
 {-| The named waterways' line and the halo under it: the accent reads over NASA's imagery, the dark
@@ -136,6 +136,20 @@ windRamp =
 waveRamp : List String
 waveRamp =
     [ "#2f5a9e", "#4a63b8", "#6b55b3", "#9150a8", "#b4508c", "#c86e6e" ]
+
+
+{-| The third layer's diverging ramp, centred at zero: blue is marola below NOAA, red above.
+-}
+waveDiffRamp : List String
+waveDiffRamp =
+    [ "#1f4fa8", "#7fa7e8", "#f4f4f4", "#e88f8f", "#b02a3c" ]
+
+
+{-| The top of the height ramp: 3 m, as the old wave key's.
+-}
+waveMaxM : Float
+waveMaxM =
+    3
 
 
 {-| The picker's two-letter code; `areas.json` is shared with the app, so the codes live here.

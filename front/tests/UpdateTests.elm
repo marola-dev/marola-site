@@ -18,6 +18,7 @@ import Support exposing (alertsSample, areaNamed, browser, fixture, loaded, run,
 import Test exposing (Test, describe, test)
 import Update
 import Waterways
+import WaveField
 
 
 page : String -> Model.Model
@@ -113,7 +114,7 @@ suite =
                     , Expect.equal model.showBeaches False
                     , Expect.equal model.showTrails False
                     , Expect.equal model.loc.language Language.En
-                    , Expect.equal effects [ FetchCatalog Language.PtBr, FetchCatalog Language.En, FetchCatalog Language.Ja, FetchCatalog Language.ZhHant, FetchAlerts, FetchWaterways "sao-francisco", FetchWaterways "amazonas" ]
+                    , Expect.equal effects [ FetchCatalog Language.PtBr, FetchCatalog Language.En, FetchCatalog Language.Ja, FetchCatalog Language.ZhHant, FetchAlerts, FetchWaveLatest, FetchWaterways "sao-francisco", FetchWaterways "amazonas" ]
                     ]
         , test "a river that fails to load leaves the ones already drawn" <|
             \_ ->
@@ -390,11 +391,12 @@ suite =
                     , \_ -> Expect.equal ( off.scuba, Params.get off.query "scuba" ) ( False, Just "0" )
                     ]
                     ()
-        , test "the rail ships the alerts layer first, then water and clouds" <|
+        , test "the rail ships alerts, water and clouds, then the four wave entries" <|
             \_ ->
                 all
-                    [ Expect.equal Layer.all [ Layer.Alerts, Layer.Water, Layer.Clouds ]
+                    [ Expect.equal Layer.all [ Layer.Alerts, Layer.Water, Layer.Clouds, Layer.WavesOwn, Layer.WavesGfs, Layer.WavesDiff, Layer.WavesScores ]
                     , Expect.equal (Layer.enabled Layer.Alerts) True
+                    , Expect.equal (Layer.enabled Layer.WavesDiff) True
                     , Expect.equal (Layer.ofKey "wind") Nothing
                     ]
         , test "opening the alerts layer fetches the bulletin when it is not loaded" <|
@@ -711,4 +713,22 @@ suite =
                         True
                     , unchanged model (AreaPicked "nowhere")
                     ]
+        , test "the scorecard asks for scores.json when the run names it" <|
+            \_ ->
+                let
+                    latest : WaveField.Latest
+                    latest =
+                        { runInit = "2026-12-02T00Z"
+                        , generated = "2026-12-02T05:10:00Z"
+                        , models = []
+                        , scores = Just "2026-12-02T00Z/scores.json"
+                        }
+
+                    ( opened, _ ) =
+                        Update.update (LayerPressed Layer.WavesScores) (page "")
+
+                    ( _, effects ) =
+                        Update.update (WaveLatestLoaded (Ok latest)) opened
+                in
+                Expect.equal (has effects (FetchWaveFile "2026-12-02T00Z/scores.json")) True
         ]

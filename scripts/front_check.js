@@ -106,6 +106,8 @@ class Node_ {
   get firstChild() { return this.childNodes[0] || null; }
   get nextSibling() { const p = this.parentNode; return p ? p.childNodes[p.childNodes.indexOf(this) + 1] || null : null; }
   get textContent() { return this.nodeType === 1 || this.nodeType === 11 ? this.childNodes.map((c) => c.textContent).join('') : this.data; }
+  // A browser replaces a node's children when textContent is assigned (the wave popup builds text this way).
+  set textContent(value) { this.childNodes = []; if (value !== '') this.appendChild(new Text_(String(value))); }
   // Strict like a browser: a reference that is not a child throws, so a reconciler bug cannot pass quietly.
   insertBefore(n, ref) {
     if (n.nodeType === 11) { for (const c of [...n.childNodes]) this.insertBefore(c, ref); return n; }
@@ -190,11 +192,16 @@ const $ = (sel, root = app) => query(root, sel)[0] || null;
 const $$ = (sel, root = app) => query(root, sel);
 const shown = (el) => !!el && !el.hasAttribute('hidden');
 
+const documentListeners = {};
 const document = {
   body, documentElement: { lang: 'pt-BR' }, title: '', activeElement: null,
   createElement: (t) => new HTMLElement_(HTML_NS, t), createElementNS: (ns, t) => new HTMLElement_(ns, t),
   createTextNode: (d) => new Text_(d), createComment: (d) => new Text_(d, 8), createDocumentFragment: () => new Fragment_(),
   querySelector: (s) => query(body, s)[0] || null, getElementById: (id) => query(body, '#' + id)[0] || null,
+  // Browser.Events (the Escape key of the scorecard) subscribes on document.
+  addEventListener: (t, f) => { (documentListeners[t] ||= []).push(f); },
+  removeEventListener: (t, f) => { documentListeners[t] = (documentListeners[t] || []).filter((x) => x !== f); },
+  dispatchEvent: (ev) => { for (const f of [...(documentListeners[ev.type] || [])]) f(ev); return true; },
 };
 // Real Event objects, so Elm's decoders see what a browser sends; fire() routes them through the stub's bubbling.
 function fire(el, type, props = {}) {
@@ -398,9 +405,9 @@ async function floripa() {
   ok(!shown($('#card')), 'a click on the empty map closes the card');
 
   const layers = $$('button[data-layer]');
-  ok(layers.length === 3, 'three layer buttons: alerts, water, clouds', layers.length);
+  ok(layers.length === 7, 'seven layer buttons: alerts, water, clouds and the four wave entries', layers.length);
   const enabled = layers.filter((b) => !b.hasAttribute('disabled'));
-  ok(enabled.length === 3 && enabled.map((b) => b.getAttribute('data-layer')).join() === 'alerts,water,clouds', 'alerts, bathing water and clouds are enabled; scuba is its own toggle');
+  ok(enabled.length === 7 && enabled.map((b) => b.getAttribute('data-layer')).join() === 'alerts,water,clouds,waves-ww3,waves-gfs,waves-diff,waves-scores', 'the seven layers are enabled; scuba is its own toggle');
   ok(layers.every((b) => b.getAttribute('aria-pressed') === 'false'), 'no layer starts pressed');
   const before = live().length;
   await click(enabled[1]);
@@ -438,7 +445,7 @@ async function floripa() {
   const hosts = new Set(fetched.map((u) => u.host));
   ok([...hosts].every((h) => h === '127.0.0.1:8000' || h === 'gibs.earthdata.nasa.gov'), 'every request stays on the origin or NASA GIBS', [...hosts].join());
   const paths = fetched.map((u) => u.pathname);
-  ok(['/data/areas.json', '/i18n/en.json', '/i18n/pt-BR.json', '/i18n/ja.json', '/i18n/zh-Hant.json', '/data/floripa/latest.json', '/data/trails/floripa.json', '/data/waterways/sao-francisco.json', '/data/waterways/amazonas.json', '/alerts.json'].every((p) => paths.includes(p)), 'the page fetched the four catalogs, areas, latest, trails, the rivers and the alerts snapshot');
+  ok(['/data/areas.json', '/i18n/en.json', '/i18n/pt-BR.json', '/i18n/ja.json', '/i18n/zh-Hant.json', '/data/floripa/latest.json', '/data/trails/floripa.json', '/data/waterways/sao-francisco.json', '/data/waterways/amazonas.json', '/alerts.json', '/waves/latest.json'].every((p) => paths.includes(p)), 'the page fetched the four catalogs, areas, latest, trails, the rivers and the alerts snapshot');
   ok(!JSON.stringify({ ...map.opts, container: null }).includes('pk.'), 'no token in the map options');
 }
 
@@ -574,7 +581,7 @@ async function nearDenied() {
 async function embed() {
   ok(!$('.top') && !$('.bar') && !$('.footer'), 'an embed has no nav, tool row or footer');
   ok($('.embed') && $('.embedbar') && $('.embedbar button[lang=pt-BR]'), 'the embed strip carries the language switch');
-  ok($('#map') && $('#watermark') && $('#sos') && $$('button[data-layer]').length === 3, 'the map, the watermark, the layer rail and the emergency button stay');
+  ok($('#map') && $('#watermark') && $('#sos') && $$('button[data-layer]').length === 7, 'the map, the watermark, the layer rail and the emergency button stay');
   ok($$('a[href=news.html]').length === 0, 'no site navigation leaks into the embed');
 }
 
@@ -669,6 +676,68 @@ async function minasGerais() {
   ok(mgOption && mgOption.textContent === 'MG', 'the picker shows MG', JSON.stringify($$('#area option').map((o) => [o.getAttribute('value'), o.textContent])));
 }
 
+
+const waveLayer = () => ml.maps[0] && ml.maps[0].layers.find((l) => l.id === 'wave-field');
+
+async function waveOwn() {
+  const map = ml.maps[0];
+  await until(() => waveLayer(), 'the ww3-gpu field');
+  ok($('button[data-layer=waves-ww3]').getAttribute('aria-pressed') === 'true', '?layer=waves-ww3 starts pressed');
+  ok(!!waveLayer(), 'the ww3-gpu field reaches the map as a custom layer');
+  ok(map.sources['wave-ticks'] && map.sources['wave-ticks'].data.features.length > 0, 'the crest ticks are a line source', map.sources['wave-ticks'] && map.sources['wave-ticks'].data.features.length);
+  const key = $('#flowkeys').textContent;
+  ok(key.includes('ww3-gpu') && key.includes('rodada') && key.includes('mesmo vento GFS'), 'the key names the run and the shared GFS wind', key);
+  ok($('#wave-lead') && $$('#wave-lead option').length === 3, "the lead selector lists the run's three steps", $$('#wave-lead option').length);
+  map.emit('click', { lngLat: { lng: -45, lat: -25 } });
+  await sleep(40);
+  const tip = ml.popups.filter((p) => p.open).pop();
+  ok(tip && tip.content.textContent.includes('ww3-gpu') && /m/.test(tip.content.textContent), 'a click on the field opens its cell reading', tip && tip.content.textContent.slice(0, 80));
+  ok(tip && tip.content.textContent.includes('aviso de banho'), 'the popup says a forecast is not a swimming advisory', tip && tip.content.textContent);
+  map.emit('click', { lngLat: { lng: -10, lat: 10 } });
+  await sleep(20);
+  ok(lastUrl().searchParams.get('layer') === 'waves-ww3', 'the URL keeps the layer');
+}
+
+async function waveGfs() {
+  const map = ml.maps[0];
+  await until(() => waveLayer(), 'the GFS-Wave field');
+  ok($('button[data-layer=waves-gfs]').getAttribute('aria-pressed') === 'true', '?layer=waves-gfs starts pressed');
+  ok(map.sources['wave-ticks'] && map.sources['wave-ticks'].data.features.length > 0, 'GFS-Wave draws its own crest ticks');
+  ok($('#flowkeys').textContent.includes('GFS-Wave'), 'the key names GFS-Wave', $('#flowkeys').textContent);
+}
+
+async function waveDiff() {
+  const map = ml.maps[0];
+  await until(() => waveLayer(), 'the difference field');
+  ok($('button[data-layer=waves-diff]').getAttribute('aria-pressed') === 'true', '?layer=waves-diff starts pressed');
+  ok(!map.sources['wave-ticks'], 'the difference draws no crest ticks');
+  const key = $('#flowkeys').textContent;
+  ok(key.includes('concordância') && key.includes('RMSE') && key.includes('dentro de 0,2 m'), 'the difference key carries the agreement numbers, never a winner', key);
+}
+
+async function waveScores() {
+  const map = ml.maps[0];
+  await until(() => shown($('#wave-scores')), 'the scorecard');
+  ok($('button[data-layer=waves-scores]').getAttribute('aria-pressed') === 'true', '?layer=waves-scores starts pressed');
+  ok(!waveLayer(), 'the scorecard entry paints no field');
+  ok($$('#wave-scores tbody tr').length === 3, 'the scorecard has one row per lead', $$('#wave-scores tbody tr').length);
+  ok($('#wave-scores').textContent.includes('concordância') && $('#wave-scores').textContent.includes('não é uma pontuação'), 'the scorecard says agreement, not a score', $('#wave-scores').textContent.slice(0, 120));
+  await click($('button[data-layer=water]'));
+  ok(!shown($('#wave-scores')) && $('button[data-layer=water]').getAttribute('aria-pressed') === 'true', 'another layer closes the scorecard');
+  await click($('button[data-layer=waves-scores]'));
+  ok(shown($('#wave-scores')), 'the scorecard opens again');
+  document.dispatchEvent(Object.assign(new Event('keydown', { bubbles: true }), { key: 'Escape' }));
+  await sleep(40);
+  ok(!shown($('#wave-scores')), 'Escape closes the scorecard');
+  ok(lastUrl().searchParams.get('layer') === 'off', 'closing the scorecard drops layer= from the URL', lastUrl().search);
+}
+
+async function waveMissing() {
+  await sleep(120);
+  ok($('#flowkeys').textContent.includes('sem rodada publicada'), 'a missing waves/latest.json leaves the key saying no run', $('#flowkeys').textContent);
+  ok(!waveLayer(), 'a missing artifact draws no field');
+}
+
 async function playlist() {
   const embed = 'https://open.spotify.com/embed/playlist/2hsuqvhCouatM8DtmKKl7U?theme=0';
   const btn = () => document.querySelector('[data-toggle=playlist]');
@@ -730,6 +799,11 @@ const SCENARIOS = {
   parana: { search: '?area=parana', run: parana },
   'minas-gerais': { search: '?area=minas-gerais', run: minasGerais },
   playlist: { search: '?area=floripa', run: playlist },
+  'wave-own': { search: '?area=floripa&layer=waves-ww3', run: waveOwn },
+  'wave-gfs': { search: '?area=floripa&layer=waves-gfs', run: waveGfs },
+  'wave-diff': { search: '?area=floripa&layer=waves-diff', run: waveDiff },
+  'wave-scores': { search: '?area=floripa&layer=waves-scores', run: waveScores },
+  'wave-missing': { search: '?area=floripa&layer=waves-ww3', run: waveMissing, overrides: () => ({ 'waves/latest.json': 404 }) },
 };
 
 async function child(name) {

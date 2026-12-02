@@ -26,6 +26,8 @@ type Effect
     | FetchWater String
     | FetchWaterways String
     | FetchAlerts
+    | FetchWaveLatest
+    | FetchWaveFile String
     | ReplaceUrl String String
     | SetDocument String String
     | StoreLanguage Language
@@ -38,6 +40,8 @@ type Effect
     | SetWaterways String
       -- The flow layer's field as JSON, or `null` for none.
     | SetFlow String
+      -- A wave forecast field, its difference, or `null` for none.
+    | SetWave String
     | MoveCamera Camera
     | Locate
     | Alert String

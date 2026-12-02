@@ -1,0 +1,180 @@
+module View.WaveKey exposing (key)
+
+{-| The key of a wave layer (MIP-0093 §5.3): which run and grid are on screen, the lead selector,
+and, for the difference, the agreement numbers of that lead. The numbers never name a winner.
+-}
+
+import Config
+import Fmt
+import Html exposing (Html)
+import Html.Events
+import I18n
+import Json.Decode as D
+import Layer
+import Model exposing (Model, WaveRun, WaveState(..))
+import Msg exposing (Msg(..))
+import Ui exposing (attr)
+import WaveDiff
+import WaveField exposing (Index, Step)
+import Words
+
+
+leadLabel : Int -> String
+leadLabel lead =
+    "+" ++ String.padLeft 2 '0' (String.fromInt lead) ++ " h"
+
+
+runLabel : String -> String
+runLabel runInit =
+    case String.split "T" runInit of
+        [ day, cycle ] ->
+            day ++ " " ++ cycle
+
+        _ ->
+            runInit
+
+
+modelIndex : String -> WaveRun -> Maybe Index
+modelIndex model run =
+    if model == "ww3-gpu" then
+        run.ownIndex
+
+    else
+        run.gfsIndex
+
+
+modelStep : String -> WaveRun -> Maybe Step
+modelStep model run =
+    if model == "ww3-gpu" then
+        run.ownStep
+
+    else
+        run.gfsStep
+
+
+line : String -> Html Msg
+line text =
+    Html.span [] [ Html.text text ]
+
+
+leadSelector : Model -> WaveRun -> Html Msg
+leadSelector model run =
+    let
+        steps =
+            case ( run.ownIndex, run.gfsIndex ) of
+                ( Just index, _ ) ->
+                    index.steps
+
+                ( Nothing, Just index ) ->
+                    index.steps
+
+                _ ->
+                    []
+
+        option ref =
+            Html.option
+                ([ attr "value" (String.fromInt ref.leadH) ]
+                    ++ (if ref.leadH == run.lead then
+                            [ attr "selected" "selected" ]
+
+                        else
+                            []
+                       )
+                )
+                [ Html.text (leadLabel ref.leadH) ]
+    in
+    Html.span [ attr "class" "wave-lead" ]
+        [ Html.text (Words.t model "wave.key.lead")
+        , Html.select
+            [ attr "id" "wave-lead"
+            , attr "aria-label" (Words.t model "wave.key.lead")
+            , Html.Events.on "change"
+                (D.at [ "target", "value" ] D.string
+                    |> D.map (String.toInt >> Maybe.withDefault run.lead >> WaveLeadPicked)
+                )
+            ]
+            (List.map option steps)
+        ]
+
+
+fieldLine : Model -> WaveRun -> String -> Html Msg
+fieldLine model run name =
+    case ( modelIndex name run, modelStep name run ) of
+        ( Just index, Just step ) ->
+            line
+                (Words.ta model
+                    "wave.key.run"
+                    [ I18n.arg "model"
+                        (Words.ta model
+                            (if name == "ww3-gpu" then
+                                "wave.name.ww3"
+
+                             else
+                                "wave.name.gfs"
+                            )
+                            []
+                        )
+                    , I18n.arg "grid" (Words.ta model "wave.key.arm" [ I18n.arg "arm" index.arm, I18n.arg "grid" index.gridLabel ])
+                    , I18n.arg "run" (runLabel index.runInit)
+                    , I18n.arg "lead" (leadLabel step.leadH)
+                    ]
+                )
+
+        _ ->
+            line (Words.t model "wave.key.loading")
+
+
+summaryLine : Model -> String -> String -> Html Msg
+summaryLine model loc value =
+    line (Words.t model loc ++ " " ++ value)
+
+
+diffKey : Model -> WaveRun -> List (Html Msg)
+diffKey model run =
+    case ( run.ownStep, run.gfsStep ) of
+        ( Just a, Just b ) ->
+            case WaveDiff.compare a b of
+                Just summary ->
+                    let
+                        metres value =
+                            Fmt.num model.loc (value / 100) 2 ++ " m"
+                    in
+                    [ line (Words.t model "wave.key.agreement")
+                    , summaryLine model "wave.scores.bias" (Fmt.signed model.loc (summary.biasCm / 100) 2 ++ " m")
+                    , summaryLine model "wave.scores.rmse" (metres summary.rmseCm)
+                    , summaryLine model "wave.scores.p95" (metres summary.p95Cm)
+                    , summaryLine model "wave.scores.within" (Fmt.num model.loc summary.within20 0 ++ " %")
+                    , summaryLine model "wave.scores.direction" (Fmt.num model.loc summary.meanAbsDirDeg 0 ++ "°")
+                    ]
+
+                Nothing ->
+                    [ line (Words.t model "wave.key.no_both") ]
+
+        _ ->
+            [ line (Words.t model "wave.key.loading") ]
+
+
+ready : Model -> WaveRun -> List (Html Msg)
+ready model run =
+    case model.layer of
+        Layer.WavesDiff ->
+            diffKey model run
+
+        Layer.WavesScores ->
+            [ line (Words.t model "wave.key.agreement") ]
+
+        Layer.WavesGfs ->
+            [ fieldLine model run "gfs-wave", leadSelector model run, line (Words.t model "wave.key.same_wind") ]
+
+        _ ->
+            [ fieldLine model run "ww3-gpu", leadSelector model run, line (Words.t model "wave.key.same_wind") ]
+
+
+key : Model -> List (Html Msg)
+key model =
+    case model.waves of
+        WavesReady run ->
+            ready model run
+
+        _ ->
+            [ line (Words.t model "wave.key.no_run") ]

@@ -17,7 +17,7 @@ import I18n
 import Language exposing (Language)
 import Layer exposing (Layer)
 import MapView
-import Model exposing (AlertsState(..), DayEntry, MapState(..), Model, Panel(..), Status(..), TrailsFile(..), WaterwaysState(..))
+import Model exposing (AlertsState(..), DayEntry, MapState(..), Model, Panel(..), Status(..), TrailsFile(..), WaterwaysState(..), WaveRun, WaveState(..))
 import Msg exposing (FetchError(..), Fold(..), Loaded(..), Msg(..))
 import Params exposing (Query)
 import Parse
@@ -27,6 +27,9 @@ import Tuple
 import WaterFile
 import WaterwayGeo
 import Waterways
+import WaveField
+import WaveLayer
+import WaveScores
 
 
 {-| What the page reads from the browser before it starts.
@@ -100,10 +103,124 @@ waterwayEffects model =
 flowEffects : Model -> List Effect
 flowEffects model =
     if active model then
-        [ SetFlow (FlowData.json model) ]
+        [ SetFlow (FlowData.json model)
+        , SetWave (WaveLayer.json model.loc model.layer model.waves)
+        ]
 
     else
         []
+
+
+{-| A wave layer needs its artifact before it can draw: the latest pointer, then each arm's index,
+then the step on screen. A failure leaves the other arm alone (MIP-0093 §7).
+-}
+isWave : Layer -> Bool
+isWave layer =
+    List.member layer [ Layer.WavesOwn, Layer.WavesGfs, Layer.WavesDiff, Layer.WavesScores ]
+
+
+needsOwn : Layer -> Bool
+needsOwn layer =
+    layer == Layer.WavesOwn || layer == Layer.WavesDiff
+
+
+needsGfs : Layer -> Bool
+needsGfs layer =
+    layer == Layer.WavesGfs || layer == Layer.WavesDiff
+
+
+modelRefFor : String -> WaveField.Latest -> Maybe WaveField.ModelRef
+modelRefFor name latest =
+    List.filter (\entry -> entry.model == name) latest.models |> List.head
+
+
+directoryOf : String -> String
+directoryOf path =
+    String.join "/" (List.take (max 0 (List.length (String.split "/" path) - 1)) (String.split "/" path))
+
+
+waveFetch : Model -> List Effect
+waveFetch model =
+    if not (isWave model.layer) then
+        []
+
+    else
+        case model.waves of
+            WavesReady run ->
+                let
+                    index name =
+                        if name == "ww3-gpu" then
+                            run.ownIndex
+
+                        else
+                            run.gfsIndex
+
+                    step name =
+                        if name == "ww3-gpu" then
+                            run.ownStep
+
+                        else
+                            run.gfsStep
+
+                    fetchIndex name =
+                        modelRefFor name run.latest
+                            |> Maybe.map (\entry -> [ FetchWaveFile entry.index ])
+                            |> Maybe.withDefault []
+
+                    fetchStep name =
+                        case ( modelRefFor name run.latest, index name ) of
+                            ( Just entry, Just loaded ) ->
+                                case WaveField.stepForLead run.lead loaded of
+                                    Just ref ->
+                                        [ FetchWaveFile (directoryOf entry.index ++ "/" ++ ref.file) ]
+
+                                    Nothing ->
+                                        []
+
+                            _ ->
+                                []
+
+                    own =
+                        if needsOwn model.layer then
+                            if index "ww3-gpu" == Nothing then
+                                fetchIndex "ww3-gpu"
+
+                            else if step "ww3-gpu" == Nothing then
+                                fetchStep "ww3-gpu"
+
+                            else
+                                []
+
+                        else
+                            []
+
+                    gfs =
+                        if needsGfs model.layer then
+                            if index "gfs-wave" == Nothing then
+                                fetchIndex "gfs-wave"
+
+                            else if step "gfs-wave" == Nothing then
+                                fetchStep "gfs-wave"
+
+                            else
+                                []
+
+                        else
+                            []
+
+                    scores =
+                        if model.layer == Layer.WavesScores && run.scores == Nothing && not run.scoresMissing then
+                            run.latest.scores
+                                |> Maybe.map (\path -> [ FetchWaveFile path ])
+                                |> Maybe.withDefault []
+
+                        else
+                            []
+                in
+                own ++ gfs ++ scores
+
+            _ ->
+                [ FetchWaveLatest ]
 
 
 currentArea : Model -> Maybe String
@@ -592,6 +709,106 @@ closeCards model =
         sync next [ url next ]
 
 
+waveLatestLoaded : Model -> Result FetchError WaveField.Latest -> ( Model, List Effect )
+waveLatestLoaded model result =
+    case result of
+        Err _ ->
+            ( { model | waves = WavesNoRun }, [] )
+
+        Ok latest ->
+            let
+                next =
+                    { model
+                        | waves =
+                            WavesReady
+                                { latest = latest
+                                , ownIndex = Nothing
+                                , ownStep = Nothing
+                                , gfsIndex = Nothing
+                                , gfsStep = Nothing
+                                , lead = 24
+                                , scores = Nothing
+                                , scoresMissing = False
+                                }
+                    }
+            in
+            ( next, waveFetch next )
+
+
+withRun : Model -> (WaveRun -> WaveRun) -> Model
+withRun model change =
+    case model.waves of
+        WavesReady run ->
+            { model | waves = WavesReady (change run) }
+
+        _ ->
+            model
+
+
+waveIndexLoaded : Model -> String -> Result FetchError WaveField.Index -> ( Model, List Effect )
+waveIndexLoaded model arm result =
+    let
+        next =
+            withRun model
+                (\run ->
+                    if arm == "own" then
+                        { run | ownIndex = Result.toMaybe result }
+
+                    else
+                        { run | gfsIndex = Result.toMaybe result }
+                )
+    in
+    ( next, waveFetch next )
+
+
+waveStepLoaded : Model -> String -> Result FetchError WaveField.Step -> ( Model, List Effect )
+waveStepLoaded model arm result =
+    let
+        next =
+            withRun model
+                (\run ->
+                    if arm == "own" then
+                        { run | ownStep = Result.toMaybe result }
+
+                    else
+                        { run | gfsStep = Result.toMaybe result }
+                )
+    in
+    sync next (waveFetch next ++ flowEffects next)
+
+
+waveScoresLoaded : Model -> Result FetchError WaveScores.Scores -> ( Model, List Effect )
+waveScoresLoaded model result =
+    case result of
+        Ok scores ->
+            ( withRun model (\run -> { run | scores = Just scores, scoresMissing = False }), [] )
+
+        Err _ ->
+            ( withRun model (\run -> { run | scoresMissing = True }), [] )
+
+
+waveLeadPicked : Model -> Int -> ( Model, List Effect )
+waveLeadPicked model lead =
+    let
+        next =
+            withRun model (\run -> { run | lead = max 0 lead, ownStep = Nothing, gfsStep = Nothing })
+    in
+    sync next (waveFetch next ++ flowEffects next)
+
+
+waveScoresClosed : Model -> ( Model, List Effect )
+waveScoresClosed model =
+    if model.layer == Layer.WavesScores then
+        let
+            next =
+                setParam { model | layer = Layer.Off } "layer" (Layer.key Layer.Off)
+        in
+        sync next (flowEffects next ++ [ url next ])
+
+    else
+        ( model, [] )
+
+
 alertsLoaded : Model -> Result FetchError Alerts.Alerts -> ( Model, List Effect )
 alertsLoaded model result =
     case result of
@@ -774,7 +991,7 @@ layerPressed model layer =
             ( next, camera ) =
                 zoomForLayer (setParam { base | layer = picked } "layer" (Layer.key picked))
         in
-        sync next (fetch ++ camera ++ flowEffects next ++ [ url next ])
+        sync next (fetch ++ waveFetch next ++ camera ++ flowEffects next ++ [ url next ])
 
 
 toggled : Model -> String -> Bool -> ( Model, List Effect )
@@ -922,7 +1139,7 @@ mapEvent model kind arg =
                     else
                         ( ready, [] )
             in
-            ( next, waterwayEffects next ++ effects )
+            ( next, waterwayEffects next ++ flowEffects next ++ effects )
 
         "error" ->
             -- An error before the map loads is the style or its sprites: the list carries the
@@ -989,7 +1206,7 @@ init env =
         , zoomedOut = layer == Layer.Elnino
       }
     , List.map FetchCatalog Language.all
-        ++ (FetchAlerts :: List.map FetchWaterways waterwayFiles)
+        ++ (FetchAlerts :: FetchWaveLatest :: List.map FetchWaterways waterwayFiles)
     )
 
 
@@ -1048,6 +1265,24 @@ update message model =
 
         AlertsLoaded result ->
             alertsLoaded model result
+
+        WaveLatestLoaded result ->
+            waveLatestLoaded model result
+
+        WaveIndexLoaded arm result ->
+            waveIndexLoaded model arm result
+
+        WaveStepLoaded arm result ->
+            waveStepLoaded model arm result
+
+        WaveScoresLoaded result ->
+            waveScoresLoaded model result
+
+        WaveLeadPicked lead ->
+            waveLeadPicked model lead
+
+        WaveScoresClosed ->
+            waveScoresClosed model
 
         AreaPicked id ->
             areaPicked model id

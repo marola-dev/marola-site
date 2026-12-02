@@ -1,0 +1,1 @@
+{"schema":1,"run_init":"2026-12-02T00Z","generated":"2026-12-02T05:10:00Z","models":[{"model":"ww3-gpu","arm":"structured","grid_label":"1/4°","index":"2026-12-02T00Z/ww3-gpu/structured/index.json"},{"model":"gfs-wave","arm":"gsouth.0p25","grid_label":"gsouth 0.25°","index":"2026-12-02T00Z/gfs-wave/gsouth-0p25/index.json"}],"scores":"2026-12-02T00Z/scores.json"}

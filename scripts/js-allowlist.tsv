@@ -7,6 +7,7 @@ front/ports.js	the JavaScript side of Elm's two ports: starts the page and carri
 front/js/maplibre_ffi.mjs	MapLibre GL JS is a JavaScript library with no Elm binding: its map, markers, popups, sources, layers and camera calls live here, string in, string out
 front/js/waterways_layer_ffi.mjs	the named waterways are MapLibre sources and line layers with a hover popup: the browser API Elm cannot reach, and the file stayed apart to keep maplibre_ffi.mjs within its line budget
 front/js/flow_layer_ffi.mjs	the wind and wave particles are a MapLibre custom layer: a WebGL program MapLibre calls every frame, which Elm cannot be
+front/js/wave_grid_ffi.mjs	the two forecast fields are a MapLibre custom layer (a grid texture, crest lines and a cell popup): a WebGL program and browser API Elm cannot be
 front/vite.config.js	Vite, which bundles the compiled Elm with ports.js, reads its configuration only as JavaScript
 front/public/vendor/	vendored third-party code, unchanged: MapLibre GL JS and PMTiles, with their licences
 scripts/front_check.js	runs the built page (compiled Elm is JavaScript) in a stub DOM and a MapLibre stub; testing a JavaScript bundle needs a JavaScript engine

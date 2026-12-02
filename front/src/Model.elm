@@ -1,4 +1,4 @@
-module Model exposing (AlertsState(..), DayEntry, MapState(..), Model, Panel(..), Status(..), TrailsFile(..), WaterFileState(..), WaterwaysState(..), beaches, initial, lagoonWater, trails, waterways)
+module Model exposing (AlertsState(..), DayEntry, MapState(..), Model, Panel(..), Status(..), TrailsFile(..), WaterFileState(..), WaterwaysState(..), WaveRun, WaveState(..), beaches, initial, lagoonWater, trails, waterways)
 
 import Alerts
 import Area exposing (Area)
@@ -13,6 +13,8 @@ import Trails exposing (Trails)
 import Water exposing (Condition(..), Water, WaterPoint)
 import WaterFile
 import Waterways
+import WaveField
+import WaveScores
 
 
 {-| What the map is doing. A failed map keeps the page usable through the list.
@@ -65,6 +67,27 @@ type WaterwaysState
     | WaterwaysMissing
 
 
+{-| The wave artifact: one run of the two forecasts, the step on screen and the producer's
+scorecard. A missing artifact leaves the rail's wave buttons usable but empty, never the page.
+-}
+type WaveState
+    = WavesPending
+    | WavesNoRun
+    | WavesReady WaveRun
+
+
+type alias WaveRun =
+    { latest : WaveField.Latest
+    , ownIndex : Maybe WaveField.Index
+    , ownStep : Maybe WaveField.Step
+    , gfsIndex : Maybe WaveField.Index
+    , gfsStep : Maybe WaveField.Step
+    , lead : Int
+    , scores : Maybe WaveScores.Scores
+    , scoresMissing : Bool
+    }
+
+
 {-| The one panel that may fill the map's left edge.
 -}
 type Panel
@@ -104,6 +127,7 @@ type alias Model =
     , alerts : AlertsState
     , selectedAlert : Maybe String
     , waterways : WaterwaysState
+    , waves : WaveState
     , loreOpen : Bool
     , blurbOpen : Bool
     , sosOpen : Bool
@@ -173,6 +197,7 @@ initial loc path query reducedMotion =
     , alerts = AlertsPending
     , selectedAlert = Nothing
     , waterways = WaterwaysPending
+    , waves = WavesPending
     , loreOpen = False
     , blurbOpen = False
     , sosOpen = False

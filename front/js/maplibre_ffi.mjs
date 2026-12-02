@@ -5,6 +5,7 @@
 // intact. Work requested before the style has loaded is queued per kind (latest wins): MapLibre
 // rejects source/layer calls on an unloaded style.
 import { createFlowLayer } from "./flow_layer_ffi.mjs";
+import { applyWave } from "./wave_grid_ffi.mjs";
 import { createWaterways } from "./waterways_layer_ffi.mjs";
 
 const PACIFIC = [[-170, -5], [-120, 5]];
@@ -201,7 +202,6 @@ export function setTrails(geojson) {
   trails.data = JSON.parse(geojson);
   queue("trails", applyTrails);
 }
-
 export function setFlow(json) {
   const field = JSON.parse(json);
   queue("flow", () => {
@@ -212,11 +212,12 @@ export function setFlow(json) {
     map.addLayer(flow, map.getLayer("trails-line") ? "trails-line" : undefined);
   });
 }
-
+export function setWave(json) {
+  queue("wave", () => applyWave(map, lib, json));
+}
 export function setWaterways(geojson) {
   queue("waterways", () => (waterways = waterways || createWaterways(map, lib, build))(JSON.parse(geojson)));
 }
-
 export function camera(json) {
   const c = JSON.parse(json);
   queue(c.kind === "minzoom" ? "minzoom" : "camera", () => {
@@ -227,7 +228,6 @@ export function camera(json) {
     else map.fitBounds([[c.west, c.south], [c.east, c.north]], { padding: c.padding, maxZoom: c.max_zoom, animate: !c.instant });
   });
 }
-
 export function locate(onOk, onErr) {
   if (!navigator.geolocation) return onErr("geolocation unavailable");
   navigator.geolocation.getCurrentPosition(

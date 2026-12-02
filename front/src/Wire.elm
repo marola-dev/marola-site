@@ -24,6 +24,9 @@ type Request
     | WaterFile String
     | WaterwaysFile String
     | AlertsFile
+    | WaveLatest
+      -- A path under `waves/`, as `waves/latest.json` names it.
+    | WaveFile String
 
 
 {-| Every URL starts with "./", so the page works from any path it is served under.
@@ -54,6 +57,12 @@ requestUrl request =
 
         AlertsFile ->
             "./alerts.json"
+
+        WaveLatest ->
+            "./waves/latest.json"
+
+        WaveFile path ->
+            "./waves/" ++ path
 
 
 {-| `status` is 0 for a body, -1 for a network failure, else the HTTP status.

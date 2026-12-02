@@ -49,8 +49,14 @@ cp -r site/static/img/members "$dist/img/members"
 cp site/board.schema.json "$dist/"
 if [ "$fixtures" -eq 1 ]; then
   cp site/fixtures/alerts.json "$dist/alerts.json"
+  cp -r site/fixtures/waves "$dist/waves"
 else
   cp site/alerts/latest.json "$dist/alerts.json"
+  # The daily wave producer publishes to site-data; the host places a checkout at site/waves
+  # (docs/3-development.md). Without it the rail's wave layers say "no run".
+  if [ -d site/waves ]; then
+    cp -r site/waves "$dist/waves"
+  fi
 fi
 cp site/figures/*.html site/figures/archify.css "$dist/"
 "$server" csp > "$dist/csp.txt"

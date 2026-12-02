@@ -18,6 +18,7 @@ import View.Nav
 import View.Sos
 import View.Trails
 import View.Watermark
+import View.WaveScores
 import Words
 
 
@@ -88,7 +89,7 @@ stage model =
             [ [ Html.div [ idAttr "map", attr "role" "application", attr "aria-label" (Words.t model "map.label") ] [], View.Watermark.view model ]
             , rail model
             , View.Sos.view model
-            , [ mapNote model, View.List.view model, View.Trails.panel model, cardSlot model ]
+            , [ mapNote model, View.List.view model, View.Trails.panel model, cardSlot model, View.WaveScores.scorecard model ]
             ]
         )
 

@@ -27,6 +27,8 @@ import Update
 import View.Page
 import WaterFile
 import Waterways
+import WaveField
+import WaveScores
 import Wire exposing (Request(..))
 
 
@@ -52,7 +54,19 @@ the drag itself stays in the update, testable (ADR 0007).
 subscriptions : Model -> Sub Msg
 subscriptions model =
     Sub.batch
-        ([ fromJs incoming ]
+        ([ fromJs incoming
+         , Browser.Events.onKeyDown
+            (D.field "key" D.string
+                |> D.andThen
+                    (\key ->
+                        if key == "Escape" then
+                            D.succeed WaveScoresClosed
+
+                        else
+                            D.fail "not Escape"
+                    )
+            )
+         ]
             ++ (case model.playerDrag of
                     Just _ ->
                         [ Browser.Events.onMouseMove (D.map2 PlayerDragged (D.field "pageX" D.int) (D.field "pageY" D.int))
@@ -137,6 +151,12 @@ run effect =
         FetchAlerts ->
             fetch AlertsFile
 
+        FetchWaveLatest ->
+            fetch WaveLatest
+
+        FetchWaveFile path ->
+            fetch (WaveFile path)
+
         ReplaceUrl path query ->
             send "replaceUrl" (text "path" path ++ text "query" query)
 
@@ -160,6 +180,9 @@ run effect =
 
         SetFlow json ->
             send "setFlow" (text "json" json)
+
+        SetWave json ->
+            send "setWave" (text "json" json)
 
         MoveCamera view ->
             send "camera" (text "json" (MapJson.cameraJson view))
@@ -201,6 +224,15 @@ incomingOf kind =
             D.fail kind
 
 
+armOf : String -> String
+armOf path =
+    if String.contains "/gfs-wave/" path then
+        "gfs"
+
+    else
+        "own"
+
+
 answered : Request -> Result Never ( Int, String ) -> Msg
 answered request result =
     let
@@ -239,3 +271,16 @@ answered request result =
 
         AlertsFile ->
             AlertsLoaded (decode Alerts.decoder)
+
+        WaveLatest ->
+            WaveLatestLoaded (decode WaveField.latestDecoder)
+
+        WaveFile path ->
+            if String.endsWith "/scores.json" path then
+                WaveScoresLoaded (decode WaveScores.decoder)
+
+            else if String.endsWith "/index.json" path then
+                WaveIndexLoaded (armOf path) (decode WaveField.decoder)
+
+            else
+                WaveStepLoaded (armOf path) (decode WaveField.stepDecoder)
