@@ -48,18 +48,17 @@ feature id way loc =
                 )
 
 
-{-| A way with no drawable line is left out.
+{-| Every national river the page has, as one FeatureCollection; a way with no drawable line is left
+out.
 -}
-collection : Maybe Waterways -> Locale -> String
-collection waterways loc =
+collection : List Waterways -> Locale -> String
+collection files loc =
     let
         features =
-            case waterways of
-                Nothing ->
-                    []
-
-                Just found ->
-                    found.ways |> List.indexedMap (\id way -> feature id way loc) |> List.filterMap identity
+            files
+                |> List.concatMap .ways
+                |> List.indexedMap (\id way -> feature id way loc)
+                |> List.filterMap identity
     in
     E.object [ ( "type", E.string "FeatureCollection" ), ( "features", E.list identity features ) ]
         |> E.encode 0

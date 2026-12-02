@@ -437,7 +437,7 @@ async function floripa() {
   const hosts = new Set(fetched.map((u) => u.host));
   ok([...hosts].every((h) => h === '127.0.0.1:8000' || h === 'gibs.earthdata.nasa.gov'), 'every request stays on the origin or NASA GIBS', [...hosts].join());
   const paths = fetched.map((u) => u.pathname);
-  ok(['/data/areas.json', '/i18n/en.json', '/i18n/pt-BR.json', '/i18n/ja.json', '/i18n/zh-Hant.json', '/data/floripa/latest.json', '/data/trails/floripa.json', '/data/waterways/sao-francisco.json', '/alerts.json'].every((p) => paths.includes(p)), 'the page fetched the four catalogs, areas, latest, trails, the river and the alerts snapshot');
+  ok(['/data/areas.json', '/i18n/en.json', '/i18n/pt-BR.json', '/i18n/ja.json', '/i18n/zh-Hant.json', '/data/floripa/latest.json', '/data/trails/floripa.json', '/data/waterways/sao-francisco.json', '/data/waterways/amazonas.json', '/alerts.json'].every((p) => paths.includes(p)), 'the page fetched the four catalogs, areas, latest, trails, the rivers and the alerts snapshot');
   ok(!JSON.stringify({ ...map.opts, container: null }).includes('pk.'), 'no token in the map options');
 }
 

@@ -252,9 +252,16 @@ with the query above.
 
 ## Waterway files
 
-`front/public/data/waterways/sao-francisco.json` holds the Rio São Francisco whole. It is one
-national file, not the area's: `Waterways.decoder` in `front/src/Waterways.elm` reads it, the page
-fetches it once at start-up, and its line layer draws in every view with no toggle (ADR 0009).
+`front/public/data/waterways/` holds each national river whole, one file each: `sao-francisco.json`
+and `amazonas.json`. They are national files, not the area's: `Waterways.decoder` in
+`front/src/Waterways.elm` reads them, `Update.waterwayFiles` names them, the page fetches each once
+at start-up, and the one line layer draws them in every view with no toggle (ADR 0009, ADR 0010).
+A file that fails to load leaves the others drawn.
+
+| File | Relation | Wikidata | Line | Channels |
+|---|---|---|---|---|
+| `sao-francisco.json` | `2737852` | `Q142148` | 2,817 km, one line, 2,182 points | 15 side streams |
+| `amazonas.json` | `2295651` | `Q3783` | 3,744 km, one line, 816 points | 31 side streams and 5 off-path main-stream ways, 36 lines |
 
 | Field | Notes |
 |---|---|
@@ -279,18 +286,28 @@ centreline, because OSM maps those stretches as a reservoir and as delta channel
 each gap with one straight segment, 9.7 km in total, and the `note` says so. Nothing else is added:
 the way ids are all 227, in river order from the source.
 
-**Provenance.** One query on the Overpass API, on 1 December 2026, over the relation:
+**The Amazon.** The `river` way is the 43 `main_stream` members of relation `2295651` on the
+shortest path through its graph, from the relation's `source` node at the Marañón and Ucayali
+confluence near Nauta, Peru (`-4.4422, -73.4501`) to the mouth at the north channel of Marajó
+(`-0.0225, -49.2759`): 3,744 km at full resolution and 3,743 km after simplification, 816 points.
+The graph is one connected piece, so there is no join to cross. The other 5 `main_stream` members
+and the 31 `side_stream` members are 36 `channel` lines. Above Nauta the river is other OSM
+relations and is not in this file; the `note` says so.
+
+**Provenance.** One query per river on the Overpass API, on 1 December 2026 for the São Francisco
+and 2 December 2026 for the Amazon, over each relation:
 
 ```
 [out:json][timeout:600];
 relation(2737852);
+relation(2295651);
 out geom;
 ```
 
-Its members' coordinates are joined by shared node, the four chains ordered from the source to the
-mouth, and each line simplified with Douglas–Peucker at 100 m. The query, the relation and the OSM
-timestamp are all in the file. No job refreshes it: it is a one-off copy, like the trail files, and
-a change to the river in OSM reaches the page when someone makes the file again.
+Each relation's members are joined by shared node, the chains ordered from the source to the mouth,
+and each line simplified with Douglas–Peucker at 100 m. The query, the relation and the OSM
+timestamp are all in the file. No job refreshes them: they are one-off copies, like the trail files,
+and a change to a river in OSM reaches the page when someone makes the file again.
 
 **Licence.** OpenStreetMap data under the ODbL 1.0, credited in the map's attribution control like
 the rest of the map.

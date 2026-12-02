@@ -1,7 +1,7 @@
 module Waterways exposing (Kind(..), Waterway, Waterways, decoder, drawableLines, kindKey)
 
-{-| A named waterway, from `data/waterways/<file>.json`: the Rio São Francisco whole, drawn in
-every view (ADR 0009).
+{-| A named waterway, from `data/waterways/<file>.json`: the national rivers, one file each, drawn in
+every view (ADR 0009, ADR 0010).
 -}
 
 import Dec exposing (andMap, required)

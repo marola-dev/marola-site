@@ -131,8 +131,8 @@ run effect =
         FetchWater area ->
             fetch (WaterFile area)
 
-        FetchWaterways ->
-            fetch WaterwaysFile
+        FetchWaterways name ->
+            fetch (WaterwaysFile name)
 
         FetchAlerts ->
             fetch AlertsFile
@@ -234,8 +234,8 @@ answered request result =
         WaterFile area ->
             WaterFileLoaded area (decode WaterFile.decoder)
 
-        WaterwaysFile ->
-            WaterwaysLoaded (decode Waterways.decoder)
+        WaterwaysFile name ->
+            WaterwaysLoaded name (decode Waterways.decoder)
 
         AlertsFile ->
             AlertsLoaded (decode Alerts.decoder)

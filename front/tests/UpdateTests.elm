@@ -17,11 +17,23 @@ import Params
 import Support exposing (alertsSample, areaNamed, browser, fixture, loaded, run, trailsSample)
 import Test exposing (Test, describe, test)
 import Update
+import Waterways
 
 
 page : String -> Model.Model
 page search =
     Tuple.first (loaded search)
+
+
+river : String -> Waterways.Waterways
+river name =
+    { name = name
+    , source = "OpenStreetMap contributors"
+    , licence = Just "ODbL-1.0"
+    , osmBase = Nothing
+    , note = Nothing
+    , ways = []
+    }
 
 
 has : List Effect -> Effect -> Bool
@@ -101,7 +113,24 @@ suite =
                     , Expect.equal model.showBeaches False
                     , Expect.equal model.showTrails False
                     , Expect.equal model.loc.language Language.En
-                    , Expect.equal effects [ FetchCatalog Language.PtBr, FetchCatalog Language.En, FetchCatalog Language.Ja, FetchCatalog Language.ZhHant, FetchAlerts, FetchWaterways ]
+                    , Expect.equal effects [ FetchCatalog Language.PtBr, FetchCatalog Language.En, FetchCatalog Language.Ja, FetchCatalog Language.ZhHant, FetchAlerts, FetchWaterways "sao-francisco", FetchWaterways "amazonas" ]
+                    ]
+        , test "a river that fails to load leaves the ones already drawn" <|
+            \_ ->
+                let
+                    ( one, _ ) =
+                        Update.update (WaterwaysLoaded "sao-francisco" (Ok (river "Rio São Francisco"))) (page "")
+
+                    ( failed, _ ) =
+                        Update.update (WaterwaysLoaded "amazonas" (Err NetworkError)) one
+
+                    ( both, _ ) =
+                        Update.update (WaterwaysLoaded "amazonas" (Ok (river "Rio Amazonas"))) failed
+                in
+                all
+                    [ Expect.equal (List.map .name (Model.waterways one)) [ "Rio São Francisco" ]
+                    , Expect.equal (List.map .name (Model.waterways failed)) [ "Rio São Francisco" ]
+                    , Expect.equal (List.map .name (Model.waterways both)) [ "Rio São Francisco", "Rio Amazonas" ]
                     ]
         , test "init ignores a layer whose button is off" <|
             \_ ->

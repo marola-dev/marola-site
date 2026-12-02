@@ -500,18 +500,26 @@ waterLoaded model result =
     sync next []
 
 
-{-| The page draws the river whatever else is on, so its file changes the map only once.
+{-| The page draws each river whatever else is on, so every file changes the map once, and one
+file failing leaves the others drawn.
 -}
-waterwaysLoaded : Model -> Result FetchError Waterways.Waterways -> ( Model, List Effect )
-waterwaysLoaded model result =
+waterwaysLoaded : Model -> String -> Result FetchError Waterways.Waterways -> ( Model, List Effect )
+waterwaysLoaded model name result =
     let
+        found =
+            Model.waterways model
+
         next =
             case result of
-                Ok found ->
-                    { model | waterways = WaterwaysReady found }
+                Ok one ->
+                    { model | waterways = WaterwaysReady (found ++ [ one ]) }
 
                 Err _ ->
-                    { model | waterways = WaterwaysMissing }
+                    if List.isEmpty found then
+                        { model | waterways = WaterwaysMissing }
+
+                    else
+                        model
     in
     ( next, waterwayEffects next )
 
@@ -980,8 +988,16 @@ init env =
         , embed = Params.get env.query "embed" == Just "1"
         , zoomedOut = layer == Layer.Elnino
       }
-    , List.map FetchCatalog Language.all ++ [ FetchAlerts, FetchWaterways ]
+    , List.map FetchCatalog Language.all
+        ++ (FetchAlerts :: List.map FetchWaterways waterwayFiles)
     )
+
+
+{-| The national rivers the page always draws, one file each (ADR 0009, ADR 0010).
+-}
+waterwayFiles : List String
+waterwayFiles =
+    [ "sao-francisco", "amazonas" ]
 
 
 update : Msg -> Model -> ( Model, List Effect )
@@ -1011,8 +1027,8 @@ update message model =
         WaterFileLoaded area result ->
             guardArea model area (\() -> waterLoaded model result)
 
-        WaterwaysLoaded result ->
-            waterwaysLoaded model result
+        WaterwaysLoaded name result ->
+            waterwaysLoaded model name result
 
         AlertsLoaded result ->
             alertsLoaded model result
