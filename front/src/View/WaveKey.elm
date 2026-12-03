@@ -131,24 +131,34 @@ summaryLine model loc value =
 
 diffKey : Model -> WaveRun -> List (Html Msg)
 diffKey model run =
-    case ( run.ownStep, run.gfsStep ) of
-        ( Just a, Just b ) ->
-            case WaveDiff.compare a b of
-                Just summary ->
-                    let
-                        metres value =
-                            Fmt.num model.loc (value / 100) 2 ++ " m"
-                    in
-                    [ line (Words.t model "wave.key.agreement")
-                    , summaryLine model "wave.scores.bias" (Fmt.signed model.loc (summary.biasCm / 100) 2 ++ " m")
-                    , summaryLine model "wave.scores.rmse" (metres summary.rmseCm)
-                    , summaryLine model "wave.scores.p95" (metres summary.p95Cm)
-                    , summaryLine model "wave.scores.within" (Fmt.num model.loc summary.within20 0 ++ " %")
-                    , summaryLine model "wave.scores.direction" (Fmt.num model.loc summary.meanAbsDirDeg 0 ++ "°")
-                    ]
+    case ( run.ownIndex, run.gfsIndex ) of
+        ( Just aIndex, Just bIndex ) ->
+            case ( run.ownStep, run.gfsStep ) of
+                ( Just a, Just b ) ->
+                    if not (WaveField.sameForcing aIndex bIndex) then
+                        [ line (Words.t model "wave.key.different_forcing") ]
 
-                Nothing ->
-                    [ line (Words.t model "wave.key.no_both") ]
+                    else
+                        case WaveDiff.compare a b of
+                            Just summary ->
+                                let
+                                    metres value =
+                                        Fmt.num model.loc (value / 100) 2 ++ " m"
+                                in
+                                [ line (Words.ta model "wave.key.same_forcing" [ I18n.arg "cycle" aIndex.forcing.cycle ])
+                                , line (Words.t model "wave.key.agreement")
+                                , summaryLine model "wave.scores.bias" (Fmt.signed model.loc (summary.biasCm / 100) 2 ++ " m")
+                                , summaryLine model "wave.scores.rmse" (metres summary.rmseCm)
+                                , summaryLine model "wave.scores.p95" (metres summary.p95Cm)
+                                , summaryLine model "wave.scores.within" (Fmt.num model.loc summary.within20 0 ++ " %")
+                                , summaryLine model "wave.scores.direction" (Fmt.num model.loc summary.meanAbsDirDeg 0 ++ "°")
+                                ]
+
+                            Nothing ->
+                                [ line (Words.t model "wave.key.no_both") ]
+
+                _ ->
+                    [ line (Words.t model "wave.key.loading") ]
 
         _ ->
             [ line (Words.t model "wave.key.loading") ]

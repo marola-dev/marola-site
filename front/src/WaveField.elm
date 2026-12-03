@@ -1,5 +1,6 @@
 module WaveField exposing
-    ( Grid(..)
+    ( Forcing
+    , Grid(..)
     , Index
     , Latest
     , ModelRef
@@ -13,6 +14,7 @@ module WaveField exposing
     , pointAt
     , pointCount
     , reading
+    , sameForcing
     , stepDecoder
     , stepForLead
     )
@@ -69,6 +71,17 @@ type alias Step =
     }
 
 
+{-| The wind both runs were given. ww3-gpu is forced with the same GFS cycle and dataset as
+GFS-Wave, so the comparison is the grid and its resolution, not the forcing.
+-}
+type alias Forcing =
+    { source : String
+    , cycle : String
+    , dataset : String
+    , windLevel : String
+    }
+
+
 type alias Index =
     { model : String
     , arm : String
@@ -77,6 +90,7 @@ type alias Index =
     , grid : Grid
     , gridLabel : String
     , steps : List StepRef
+    , forcing : Forcing
     , source : String
     , licence : String
     , note : Maybe String
@@ -146,6 +160,15 @@ stepRefDecoder =
         |> required "file" D.string
 
 
+forcingDecoder : Decoder Forcing
+forcingDecoder =
+    D.succeed Forcing
+        |> required "source" D.string
+        |> required "cycle" D.string
+        |> required "dataset" D.string
+        |> required "wind_level" D.string
+
+
 decoder : Decoder Index
 decoder =
     D.succeed Index
@@ -156,9 +179,17 @@ decoder =
         |> required "grid" gridDecoder
         |> required "grid_label" D.string
         |> required "steps" (D.list stepRefDecoder)
+        |> required "forcing" forcingDecoder
         |> required "source" D.string
         |> required "licence" D.string
         |> Dec.andMap (Dec.optional "note" D.string)
+
+
+{-| True only when the two indexes name the same GFS cycle, dataset and wind level.
+-}
+sameForcing : Index -> Index -> Bool
+sameForcing a b =
+    a.forcing == b.forcing
 
 
 modelRefDecoder : Decoder ModelRef

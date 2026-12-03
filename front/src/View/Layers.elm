@@ -98,6 +98,18 @@ iconOf layer =
             "list"
 
 
+{-| The ww3-gpu layer is marola's own run, so its button wears the marola badge; the others keep
+the line icons. The badge is favicon.png, the same round mark as the nav.
+-}
+mark : Layer -> Html Msg
+mark layer =
+    if layer == Layer.WavesOwn then
+        Html.i [ cls "logo-badge", attr "aria-hidden" "true" ] []
+
+    else
+        Words.icon (iconOf layer)
+
+
 {-| A layer that is not built shows as "(soon)" and cannot be pressed.
 -}
 layerButton : Model -> Layer -> ( String, Html Msg )
@@ -126,7 +138,7 @@ layerButton model layer =
     ( k
     , Html.button
         ([ attr "type" "button", attr "data-layer" k, attr "title" label, Words.pressed (model.layer == layer) ] ++ tail)
-        [ Words.icon (iconOf layer), Html.span [] [ Html.text label ] ]
+        [ mark layer, Html.span [] [ Html.text label ] ]
     )
 
 

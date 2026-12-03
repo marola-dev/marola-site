@@ -296,5 +296,7 @@
   "wave.scores.cells": "{n} células",
   "wave.scores.note": "uma diferença não é uma pontuação: sem dados de boia, não diz qual previsão está mais perto do mar (mip-0091).",
   "wave.scores.missing": "sem placar publicado para esta rodada",
-  "wave.scores.close": "fechar o placar"
+  "wave.scores.close": "fechar o placar",
+  "wave.key.same_forcing": "mesma entrada GFS, {cycle}",
+  "wave.key.different_forcing": "entrada GFS diferente; a diferença não é comparável"
 }

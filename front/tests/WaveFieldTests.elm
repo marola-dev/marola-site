@@ -18,6 +18,7 @@ structuredIndex =
  "grid_label":"1/4°",
  "steps":[{"valid_time":"2026-12-02T03:00:00Z","lead_h":3,"file":"step-003.json"},
           {"valid_time":"2026-12-02T24:00:00Z","lead_h":24,"file":"step-024.json"}],
+ "forcing":{"source":"NOAA GFS","cycle":"2026-12-02T00Z","dataset":"gfs.t00z.pgrb2.0p25","wind_level":"10 m"},
  "source":"h0ffmann/ww3-gpu@fe472ab","licence":"MIT + LGPL-3.0","note":null}
 """
 
@@ -119,6 +120,21 @@ suite =
 
                         Err e ->
                             Expect.fail (D.errorToString e)
+            , test "two indexes compare only when their forcing is the same" <|
+                \_ ->
+                    let
+                        other =
+                            structuredIndex
+                                |> String.replace "\"cycle\":\"2026-12-02T00Z\"" "\"cycle\":\"2026-12-01T00Z\""
+                    in
+                    case ( decode WaveField.decoder structuredIndex, decode WaveField.decoder other ) of
+                        ( Ok a, Ok b ) ->
+                            Expect.equal
+                                ( WaveField.sameForcing a a, WaveField.sameForcing a b )
+                                ( True, False )
+
+                        _ ->
+                            Expect.fail "the fixture indexes did not decode"
             ]
         , describe "box"
             [ test "the texture spans half a cell past the first and last centres" <|

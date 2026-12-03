@@ -259,6 +259,9 @@ button[aria-pressed="true"] > .ic, button[aria-expanded="true"] > .ic { color: i
   border: 1px solid var(--glass-line); border-radius: 50%; background: var(--glass); color: var(--glass-ink);
   box-shadow: var(--shadow-float); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
 .flow .layers button .ic { width: 18px; height: 18px; color: inherit; }
+/* marola's own run wears the badge, not a generic wave glyph */
+.flow .layers button .logo-badge { display: block; width: 18px; height: 18px; border-radius: 50%;
+  background: url(/favicon.png) center / contain no-repeat; }
 /* icons only; the word stays for screen readers and as the title */
 .flow .layers button > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 @media (hover: hover) { .flow .layers button:hover { border-color: var(--accent); color: var(--accent); transform: none; } }
@@ -308,6 +311,8 @@ button[aria-pressed="true"] > .ic, button[aria-expanded="true"] > .ic { color: i
 .wave-scores-note, .wave-scores-empty { margin: 10px 0 0; color: var(--muted); font-size: var(--fs-12); line-height: 1.5; }
 /* a wave popup: the reading, the caveat and the source, all as text and one safe link */
 .maplibregl-popup.wave-tip { pointer-events: auto; }
+/* the forecast travel: a canvas over the map, under the controls and the rail */
+.wave-particles { position: absolute; inset: 0; z-index: 1; pointer-events: none; }
 .wave-tip { max-width: min(20rem, 70vw); color: var(--ink); }
 .wave-tip p { margin: 0 0 4px; }
 .wave-tip .wave-tip-head { font: 400 var(--fs-15)/1.2 var(--display); letter-spacing: var(--tr-fjalla); }

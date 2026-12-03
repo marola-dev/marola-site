@@ -85,7 +85,7 @@ dots step =
                     E.object
                         [ ( "lon", E.float lon )
                         , ( "lat", E.float lat )
-                        , ( "c", E.string (WaveColour.colour Config.waveRamp (reading.hsCm / 100 / Config.waveMaxM)) )
+                        , ( "c", E.string (WaveColour.colour Config.waveForecastRamp (reading.hsCm / 100 / Config.waveMaxM)) )
                         ]
 
                 _ ->
@@ -113,8 +113,8 @@ fieldJson locale index step =
             , ( "tp_s", E.list (\i -> nullable (Maybe.map .tpS (WaveField.reading step i))) (List.range 0 (count - 1)) )
             , ( "dir_deg", E.list (\i -> nullable (Maybe.map .dirDeg (WaveField.reading step i))) (List.range 0 (count - 1)) )
             , ( "max_m", E.float Config.waveMaxM )
-            , ( "ramp", E.list E.string Config.waveRamp )
-            , ( "ticks", E.list (E.list E.float) (WaveTicks.segments { every = tickEvery step.grid, minHsCm = 20 } step) )
+            , ( "ramp", E.list E.string Config.waveForecastRamp )
+            , ( "ticks", E.list (E.list E.float) (WaveTicks.segments { every = tickEvery step.grid, minHsCm = 30 } step) )
             , ( "labels", labels locale )
             , ( "popup", popup locale index.model index.arm )
             ]
@@ -212,8 +212,12 @@ json locale layer state =
 
                 Layer.WavesDiff ->
                     case ( own run, gfs run ) of
-                        ( Just ( _, a ), Just ( _, b ) ) ->
-                            WaveDiff.fieldJson locale "ww3-gpu" "GFS-Wave" a b
+                        ( Just ( aIndex, a ), Just ( bIndex, b ) ) ->
+                            if WaveField.sameForcing aIndex bIndex then
+                                WaveDiff.fieldJson locale "ww3-gpu" "GFS-Wave" a b
+
+                            else
+                                "null"
 
                         _ ->
                             "null"

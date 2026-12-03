@@ -296,5 +296,7 @@
   "wave.scores.cells": "{n} セル",
   "wave.scores.note": "差は点数ではありません。ブイの実測がないため、どちらの予報が海に近いかは示しません（MIP-0091）。",
   "wave.scores.missing": "この実行のスコアカードは公開されていません",
-  "wave.scores.close": "スコアカードを閉じる"
+  "wave.scores.close": "スコアカードを閉じる",
+  "wave.key.same_forcing": "同じ GFS 入力、{cycle}",
+  "wave.key.different_forcing": "GFS 入力が異なるため、差は比較できません"
 }

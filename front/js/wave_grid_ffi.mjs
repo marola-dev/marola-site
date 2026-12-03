@@ -1,45 +1,74 @@
-// Why this file exists: a wave forecast is a grid texture, crest ticks and a per-cell popup, which
-// MapLibre has no layer for. Elm decodes and normalises the artifact; this custom layer uploads it
-// once and draws it every frame. The difference field uses the same path (MIP-0093 §5.3).
-import { program, rampPixels, texture } from "./flow_layer_ffi.mjs";
-
-const V = "#version 300 es\n";
-const FIELD_VS = V + "in vec2 a_pos; uniform mat4 u_matrix; uniform vec4 u_box; out vec2 v_uv;" +
-  "void main() { v_uv = vec2(a_pos.x, 1.0 - a_pos.y); gl_Position = u_matrix * vec4(mix(u_box.xy, u_box.zw, a_pos), 0.0, 1.0); }";
-const FIELD_FS = V + "precision mediump float; uniform sampler2D u_field; uniform sampler2D u_ramp;" +
-  "uniform float u_opacity; in vec2 v_uv; out vec4 o;" +
-  "void main() { vec4 f = texture(u_field, v_uv); vec3 c = texture(u_ramp, vec2(f.r, 0.5)).rgb;" +
-  " float a = f.a * u_opacity; o = vec4(c * a, a); }";
+// Why this file exists: a wave forecast is a grid image, crest ticks and a per-cell popup, which
+// MapLibre has no layer for. The canvas source keeps the field visible without a custom WebGL
+// program; wave_particles_ffi.mjs animates the travel on a canvas over it (MIP-0093 §5.3).
+import { rampPixels } from "./flow_layer_ffi.mjs";
+import { createWaveParticles } from "./wave_particles_ffi.mjs";
 
 const COMPASS = ["N", "NNE", "NE", "ENE", "E", "ESE", "SE", "SSE", "S", "SSW", "SW", "WSW", "W", "WNW", "NW", "NNW"];
 const TICK_LAYER = "wave-ticks";
 const DOT_LAYER = "wave-dots";
+const FIELD_LAYER = "wave-field";
 
 const compass = (deg) => COMPASS[Math.round((((deg % 360) + 360) % 360) / 22.5) % 16];
 const number = (v, digits, labels) => Number(v).toFixed(digits).replace(".", labels.decimal || ".");
 const metres = (cm, labels) => number(cm / 100, 1, labels) + " " + labels.height;
 const signed = (cm, digits, labels) => (cm >= 0 ? "+" : "") + number(cm / 100, digits, labels) + " " + labels.height;
 
-function fieldPixel(field, n) {
-  const value = field.kind === "wave-diff" ? field.d_cm[n] : field.hs_cm[n];
-  if (value === null || value === undefined) return null;
-  return field.kind === "wave-diff"
-    ? 0.5 + 0.5 * Math.max(-1, Math.min(1, value / field.max_cm))
-    : Math.max(0, Math.min(1, value / 100 / field.max_m));
+function valueAt(field, n) {
+  if (field.kind === "wave-diff") {
+    const d = field.d_cm[n];
+    if (d === null || d === undefined) return null;
+    return 0.5 + 0.5 * Math.max(-1, Math.min(1, d / field.max_cm));
+  }
+  const hs = field.hs_cm[n];
+  if (hs === null || hs === undefined) return null;
+  return Math.max(0, Math.min(1, hs / 100 / field.max_m));
 }
 
-function upload(gl, field, textures) {
-  const w = field.w, h = field.h, px = new Uint8Array(w * h * 4);
+function paintField(field, canvas) {
+  const w = field.w, h = field.h;
+  canvas.width = w;
+  canvas.height = h;
+  const ctx = canvas.getContext("2d"), img = ctx.createImageData(w, h), ramp = rampPixels(field.ramp);
   for (let n = 0; n < w * h; n++) {
-    const t = fieldPixel(field, n);
+    const t = valueAt(field, n);
     if (t === null) continue;
-    px[n * 4] = Math.round(t * 255);
-    px[n * 4 + 3] = 255;
+    const r = Math.round(t * 255) * 4;
+    const alpha = field.kind === "wave-diff" ? Math.min(255, Math.round(Math.abs(t - 0.5) * 2 * 255 * 1.6)) : 255;
+    // The artifact is south to north; a canvas is top to bottom.
+    const i = n % w, j = Math.floor(n / w), p = ((h - 1 - j) * w + i) * 4;
+    img.data[p] = ramp[r];
+    img.data[p + 1] = ramp[r + 1];
+    img.data[p + 2] = ramp[r + 2];
+    img.data[p + 3] = alpha;
   }
-  for (const t of [textures.field, textures.ramp]) if (t) gl.deleteTexture(t);
-  textures.field = texture(gl, w, h, px);
-  textures.ramp = texture(gl, 256, 1, rampPixels(field.ramp));
-  return textures;
+  ctx.putImageData(img, 0, 0);
+}
+
+// ImageSource coordinates: top-left, top-right, bottom-right, bottom-left, in lon/lat.
+function coordinates(field) {
+  const g = field.grid;
+  if (!g || g.type !== "structured") return null;
+  const west = g.lon0 - g.dx / 2, east = g.lon0 + (g.nx - 0.5) * g.dx;
+  const south = g.lat0 - g.dy / 2, north = g.lat0 + (g.ny - 0.5) * g.dy;
+  return [[west, north], [east, north], [east, south], [west, south]];
+}
+
+function drawField(map, field, canvas) {
+  const coords = coordinates(field);
+  if (!coords) return false;
+  paintField(field, canvas);
+  if (!map.getSource(FIELD_LAYER)) {
+    map.addSource(FIELD_LAYER, { type: "canvas", canvas, coordinates: coords, animate: false });
+    map.addLayer({
+      id: FIELD_LAYER, type: "raster", source: FIELD_LAYER,
+      paint: { "raster-opacity": field.kind === "wave-diff" ? 0.85 : 0.55, "raster-fade-duration": 0, "raster-resampling": "linear" },
+    });
+  }
+  if (field.kind === "wave-diff") map.setPaintProperty(FIELD_LAYER, "raster-opacity", 0.85);
+  else map.setPaintProperty(FIELD_LAYER, "raster-opacity", 0.55);
+  map.getSource(FIELD_LAYER).play();
+  return true;
 }
 
 function addSource(map, id, data, layer) {
@@ -70,7 +99,7 @@ function updateVectors(map, field) {
     addSource(map, TICK_LAYER, data, {
       id: TICK_LAYER, type: "line", source: TICK_LAYER,
       layout: { "line-cap": "round" },
-      paint: { "line-color": "#0B0D12", "line-width": 1.2, "line-opacity": 0.55 },
+      paint: { "line-color": "#0B0D12", "line-width": 1, "line-opacity": 0.35 },
     });
   }
   if (field.dots && field.dots.length) {
@@ -152,43 +181,21 @@ export function applyWave(map, lib, json) {
   if (!field) {
     if (current) {
       map.off("click", current.onClick);
-      current.setField(null);
-      if (map.getLayer("wave-field")) map.removeLayer("wave-field");
+      current.remove();
+      current = null;
     }
-    current = null;
     return;
   }
-  if (!current || !map.getLayer("wave-field")) {
+  if (!current) {
     current = createWaveLayer(map, lib);
-    map.addLayer(current, map.getLayer("trails-line") ? "trails-line" : undefined);
     map.on("click", current.onClick);
   }
   current.setField(field);
 }
 
 export function createWaveLayer(map, lib) {
-  let gl = null, field = null, dirty = false, popup = null;
-  let fieldProg = null, quad = null;
-  const textures = { field: null, ramp: null };
-
-  function draw(m) {
-    gl.useProgram(fieldProg);
-    gl.bindBuffer(gl.ARRAY_BUFFER, quad);
-    const a = gl.getAttribLocation(fieldProg, "a_pos");
-    gl.enableVertexAttribArray(a);
-    gl.vertexAttribPointer(a, 2, gl.FLOAT, false, 0, 0);
-    gl.uniformMatrix4fv(gl.getUniformLocation(fieldProg, "u_matrix"), false, m);
-    gl.uniform4f(gl.getUniformLocation(fieldProg, "u_box"), field.x0, field.y0, field.x1, field.y1);
-    gl.activeTexture(gl.TEXTURE0);
-    gl.bindTexture(gl.TEXTURE_2D, textures.field);
-    gl.activeTexture(gl.TEXTURE1);
-    gl.bindTexture(gl.TEXTURE_2D, textures.ramp);
-    gl.uniform1i(gl.getUniformLocation(fieldProg, "u_field"), 0);
-    gl.uniform1i(gl.getUniformLocation(fieldProg, "u_ramp"), 1);
-    gl.uniform1f(gl.getUniformLocation(fieldProg, "u_opacity"), 0.72);
-    gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
-    gl.disableVertexAttribArray(a);
-  }
+  let field = null, particles = null, popup = null;
+  const canvas = document.createElement("canvas");
 
   function onClick(e) {
     if (!field || !field.grid) return;
@@ -202,38 +209,28 @@ export function createWaveLayer(map, lib) {
   }
 
   return {
-    id: "wave-field", type: "custom", renderingMode: "2d", onClick,
-    onAdd(_map, context) {
-      gl = context;
-      fieldProg = program(gl, FIELD_VS, FIELD_FS);
-      quad = gl.createBuffer();
-      gl.bindBuffer(gl.ARRAY_BUFFER, quad);
-      gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([0, 0, 1, 0, 0, 1, 1, 1]), gl.STATIC_DRAW);
-    },
-    onRemove() {
+    onClick,
+    remove() {
+      if (particles) particles.remove();
+      particles = null;
+      drop(map, FIELD_LAYER);
       updateVectors(map, null);
       if (popup) popup.remove();
       popup = null;
-      if (!gl) return;
-      gl.deleteProgram(fieldProg);
-      gl.deleteBuffer(quad);
-      for (const t of [textures.field, textures.ramp]) if (t) gl.deleteTexture(t);
-      field = gl = null;
+      field = null;
     },
     setField(next) {
       field = next;
-      dirty = true;
-      if (map) {
-        updateVectors(map, field);
-        map.triggerRepaint();
+      const drawn = drawField(map, field, canvas);
+      if (drawn && field.kind !== "wave-diff") {
+        if (!particles) particles = createWaveParticles(map, field);
+        else particles.setField(field);
+      } else if (particles) {
+        particles.remove();
+        particles = null;
       }
-    },
-    render(_gl, options) {
-      if (!field || !gl) return;
-      if (dirty) { upload(gl, field, textures); dirty = false; }
-      gl.enable(gl.BLEND);
-      gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
-      draw(options.defaultProjectionData.mainMatrix);
+      updateVectors(map, field);
+      map.triggerRepaint();
     },
   };
 }

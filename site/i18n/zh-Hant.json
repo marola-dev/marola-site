@@ -296,5 +296,7 @@
   "wave.scores.cells": "{n} 個網格",
   "wave.scores.note": "差異不是分數：沒有浮標實測，無法說明哪個預報更接近海面（MIP-0091）。",
   "wave.scores.missing": "此執行尚未發布評分表",
-  "wave.scores.close": "關閉評分表"
+  "wave.scores.close": "關閉評分表",
+  "wave.key.same_forcing": "相同的 GFS 輸入，{cycle}",
+  "wave.key.different_forcing": "GFS 輸入不同，差異無法比較"
 }

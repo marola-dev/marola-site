@@ -296,5 +296,7 @@
   "wave.scores.cells": "{n} cells",
   "wave.scores.note": "a difference is not a score: with no buoy truth, it does not say which forecast is closer to the sea (mip-0091).",
   "wave.scores.missing": "no scorecard published for this run",
-  "wave.scores.close": "close the scorecard"
+  "wave.scores.close": "close the scorecard",
+  "wave.key.same_forcing": "same GFS input, {cycle}",
+  "wave.key.different_forcing": "different GFS input; the difference is not comparable"
 }

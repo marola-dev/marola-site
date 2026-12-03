@@ -5,7 +5,7 @@ perpendicular to the wave's travel, so a visitor reads the direction the height 
 (MIP-0093 §5.3).
 
 A tick's bearing is `dir + 90°` because `dir` is where the waves come **from**; the segment is
-`0.6` of the cell diagonal long and drawn every `every` cells.
+`0.35` of the cell diagonal long and drawn every `every` cells.
 
 -}
 
@@ -32,10 +32,10 @@ segmentLength : Grid -> Float
 segmentLength grid =
     case grid of
         Structured g ->
-            0.6 * sqrt ((Mercator.x (g.lon0 + g.dx) - Mercator.x g.lon0) ^ 2 + (Mercator.y (g.lat0 + g.dy) - Mercator.y g.lat0) ^ 2)
+            0.35 * sqrt ((Mercator.x (g.lon0 + g.dx) - Mercator.x g.lon0) ^ 2 + (Mercator.y (g.lat0 + g.dy) - Mercator.y g.lat0) ^ 2)
 
         Unstructured _ ->
-            0.6 * sqrt 2 * 0.02
+            0.35 * sqrt 2 * 0.02
 
 
 {-| The segment as `[lon0, lat0, lon1, lat1]`, which is what MapLibre's line layer reads.

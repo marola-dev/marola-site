@@ -1,4 +1,4 @@
-module Config exposing (areaCode, areaMinZoom, areaZoom, attributions, bandColour, enabledLayers, gibsAttribution, gibsTiles, maplibreModule, maplibreWorker, maxZoom, piabrota, playlistEmbed, pmtilesModule, repo, sourceLink, styleUrl, waterwayCasing, waterwayColour, waveDiffRamp, waveMaxM, waveRamp, windRamp)
+module Config exposing (areaCode, areaMinZoom, areaZoom, attributions, bandColour, enabledLayers, gibsAttribution, gibsTiles, maplibreModule, maplibreWorker, maxZoom, piabrota, playlistEmbed, pmtilesModule, repo, sourceLink, styleUrl, waterwayCasing, waterwayColour, waveDiffRamp, waveForecastRamp, waveMaxM, waveRamp, windRamp)
 
 {-| The constants of the page: where the map comes from, which layers are live, and the colours
 MapLibre needs as values. Every colour here is a token of `style.css`.
@@ -136,6 +136,14 @@ windRamp =
 waveRamp : List String
 waveRamp =
     [ "#2f5a9e", "#4a63b8", "#6b55b3", "#9150a8", "#b4508c", "#c86e6e" ]
+
+
+{-| The forecast field's own ramp: deep sea, teal and a pale crest, so the height reads as water
+rather than as the old purple wind-and-wave wash.
+-}
+waveForecastRamp : List String
+waveForecastRamp =
+    [ "#0b2d5c", "#125d8a", "#2f93a8", "#6fc7c0", "#a9dccd", "#f2e9c9" ]
 
 
 {-| The third layer's diverging ramp, centred at zero: blue is marola below NOAA, red above.

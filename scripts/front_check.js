@@ -83,7 +83,7 @@ function staticChecks() {
 
   const words = [['innerHTML', /innerHTML/], ['outerHTML', /outerHTML/], ['setHTML', /setHTML/], ['insertAdjacentHTML', /insertAdjacentHTML/],
     ['document.write', /document\.write/], ['eval(', /\beval\(/], ['new Function', /new Function/]];
-  for (const f of ['maplibre_ffi.mjs', 'flow_layer_ffi.mjs', 'waterways_layer_ffi.mjs']) {
+  for (const f of ['maplibre_ffi.mjs', 'flow_layer_ffi.mjs', 'waterways_layer_ffi.mjs', 'wave_grid_ffi.mjs', 'wave_particles_ffi.mjs']) {
     const src = read('front/js/' + f);
     ok(src.split('\n').length - 1 < 250, f + ' is under 250 lines', src.split('\n').length - 1);
     for (const [w, re] of words) ok(!re.test(src), f + ' never uses ' + w);
@@ -122,6 +122,7 @@ class Node_ {
     if (i < 0) throw new Error('removeChild: not a child');
     this.childNodes.splice(i, 1); n.parentNode = null; return n;
   }
+  remove() { if (this.parentNode) this.parentNode.removeChild(this); }
   replaceChild(n, old) { this.insertBefore(n, old); this.removeChild(old); return old; }
   addEventListener(t, f) { (this.listeners[t] ||= []).push(f); }
   removeEventListener(t, f) { this.listeners[t] = (this.listeners[t] || []).filter((x) => x !== f); }
@@ -142,7 +143,7 @@ class Text_ extends Node_ {
 }
 class Fragment_ extends Node_ { constructor() { super(11); } }
 class HTMLElement_ extends Node_ {
-  constructor(ns, tag) { super(1); this.namespaceURI = ns; this.localName = tag; this.attrs = new Map(); }
+  constructor(ns, tag) { super(1); this.namespaceURI = ns; this.localName = tag; this.attrs = new Map(); this.style = {}; }
   get tagName() { return this.localName.toUpperCase(); }
   // Elm reads the start node's attributes once, to diff its first view against them.
   get attributes() { return [...this.attrs].map(([name, value]) => ({ name, value })); }
@@ -154,6 +155,15 @@ class HTMLElement_ extends Node_ {
   get disabled() { return this.attrs.has('disabled'); }
   set disabled(on) { if (on) this.attrs.set('disabled', ''); else this.attrs.delete('disabled'); }
   focus() { document.activeElement = this; }
+  // The wave field is a canvas image and the travel an overlay canvas.
+  getContext() {
+    return {
+      setTransform() {}, clearRect() {}, beginPath() {}, moveTo() {}, lineTo() {}, stroke() {},
+      arc() {}, fill() {}, putImageData() {}, drawImage() {},
+      createImageData: (w, h) => ({ data: new Uint8ClampedArray(w * h * 4), width: w, height: h }),
+    };
+  }
+  toDataURL() { return 'data:image/png;base64,'; }
 }
 const HTML_NS = 'http://www.w3.org/1999/xhtml';
 const body = new HTMLElement_(HTML_NS, 'body');
@@ -228,7 +238,7 @@ class Emitter {
 class MapStub extends Emitter {
   constructor(opts) {
     super();
-    Object.assign(this, { opts, calls: [], sources: {}, layers: [], loaded: false, hits: [] });
+    Object.assign(this, { opts, calls: [], sources: {}, layers: [], loaded: false, hits: [], container: new HTMLElement_(HTML_NS, 'div') });
     ml.maps.push(this);
     // The FFI wires its handlers right after the constructor, so events go out on the next tick, as MapLibre's do.
     // A tile the sparse file does not hold is an error MapLibre reports and the page must ignore, before load too.
@@ -241,14 +251,17 @@ class MapStub extends Emitter {
   }
   rec(name, ...args) { this.calls.push({ name, args }); }
   addControl(c) { this.rec('addControl', c); }
-  addSource(id, spec) { this.rec('addSource', id, spec); this.sources[id] = { spec, data: spec.data, setData: (d) => { this.rec('setData', id, d); this.sources[id].data = d; } }; }
+  addSource(id, spec) { this.rec('addSource', id, spec); this.sources[id] = { spec, data: spec.data, setData: (d) => { this.rec('setData', id, d); this.sources[id].data = d; }, updateImage: (d) => { this.rec('updateImage', id, d); this.sources[id].spec = { ...this.sources[id].spec, ...d }; }, play: () => {}, pause: () => {} }; }
   addLayer(l, before) { this.rec('addLayer', l, before); const i = before ? this.layers.findIndex((x) => x.id === before) : -1; if (i < 0) this.layers.push(l); else this.layers.splice(i, 0, l); }
   getSource(id) { return this.sources[id]; }
   getLayer(id) { return this.layers.find((l) => l.id === id); }
   removeLayer(id) { this.rec('removeLayer', id); this.layers = this.layers.filter((l) => l.id !== id); }
   removeSource(id) { this.rec('removeSource', id); delete this.sources[id]; }
   getStyle() { return { layers: [{ id: 'labels', type: 'symbol' }] }; }
-  getCanvas() { return { style: {} }; }
+  getCanvas() { return { style: {}, clientWidth: 1280, clientHeight: 800 }; }
+  getContainer() { return this.container; }
+  getZoom() { return 10; }
+  project(ll) { return { x: 640 + (ll[0] + 48.5) * 100, y: 400 - (ll[1] + 27.6) * 100 }; }
   queryRenderedFeatures(point, opts) { this.rec('queryRenderedFeatures', point, opts); return this.hits; }
   setLayoutProperty(...a) { this.rec('setLayoutProperty', ...a); }
   setPaintProperty(...a) { this.rec('setPaintProperty', ...a); }
@@ -293,11 +306,12 @@ function installGlobals(search, overrides) {
   def('window', { requestAnimationFrame: (f) => setTimeout(f, 0), alert: (t) => { ml.alerts = (ml.alerts || []).concat(t); },
     addEventListener: () => {}, removeEventListener: () => {} });
   def('requestAnimationFrame', (f) => setTimeout(f, 0));
+  def('cancelAnimationFrame', (id) => clearTimeout(id));
   def('navigator', { languages: ['pt-BR'] });
   def('location', { href: BASE + search, pathname: '/', search });
   def('history', { replaceState: (_s, _t, url) => urls.push(url) });
   def('localStorage', { getItem: (k) => (store.has(k) ? store.get(k) : null), setItem: (k, v) => store.set(k, String(v)) });
-  def('matchMedia', () => ({ matches: false }));
+  def('matchMedia', () => ({ matches: true }));
   // elm/http's transport: open, send, then one "load" with the status, the headers and the text.
   const serve = (target) => {
     raw.push(target);
@@ -683,7 +697,7 @@ async function waveOwn() {
   const map = ml.maps[0];
   await until(() => waveLayer(), 'the ww3-gpu field');
   ok($('button[data-layer=waves-ww3]').getAttribute('aria-pressed') === 'true', '?layer=waves-ww3 starts pressed');
-  ok(!!waveLayer(), 'the ww3-gpu field reaches the map as a custom layer');
+  ok(!!waveLayer(), 'the ww3-gpu field reaches the map through the flow layer');
   ok(map.sources['wave-ticks'] && map.sources['wave-ticks'].data.features.length > 0, 'the crest ticks are a line source', map.sources['wave-ticks'] && map.sources['wave-ticks'].data.features.length);
   const key = $('#flowkeys').textContent;
   ok(key.includes('ww3-gpu') && key.includes('rodada') && key.includes('mesmo vento GFS'), 'the key names the run and the shared GFS wind', key);
@@ -712,7 +726,13 @@ async function waveDiff() {
   ok($('button[data-layer=waves-diff]').getAttribute('aria-pressed') === 'true', '?layer=waves-diff starts pressed');
   ok(!map.sources['wave-ticks'], 'the difference draws no crest ticks');
   const key = $('#flowkeys').textContent;
-  ok(key.includes('concordância') && key.includes('RMSE') && key.includes('dentro de 0,2 m'), 'the difference key carries the agreement numbers, never a winner', key);
+  ok(key.includes('mesma entrada GFS') && key.includes('concordância') && key.includes('RMSE') && key.includes('dentro de 0,2 m'), 'the difference key proves the shared GFS input and carries the agreement numbers', key);
+}
+
+async function waveDiffForcing() {
+  await sleep(700);
+  ok(!waveLayer() && !ml.maps[0].sources['wave-ticks'], 'two different GFS inputs draw no difference and no ticks');
+  ok($('#flowkeys').textContent.includes('entrada GFS diferente'), 'the key says the GFS input differs, so no comparison', $('#flowkeys').textContent);
 }
 
 async function waveScores() {
@@ -802,6 +822,11 @@ const SCENARIOS = {
   'wave-own': { search: '?area=floripa&layer=waves-ww3', run: waveOwn },
   'wave-gfs': { search: '?area=floripa&layer=waves-gfs', run: waveGfs },
   'wave-diff': { search: '?area=floripa&layer=waves-diff', run: waveDiff },
+  'wave-diff-forcing': { search: '?area=floripa&layer=waves-diff', run: waveDiffForcing, overrides: () => {
+    const p = 'waves/2026-12-02T00Z/gfs-wave/gsouth-0p25/index.json';
+    const index = distJson(p);
+    return { [p]: { ...index, forcing: { ...index.forcing, cycle: '2026-12-01T00Z' } } };
+  } },
   'wave-scores': { search: '?area=floripa&layer=waves-scores', run: waveScores },
   'wave-missing': { search: '?area=floripa&layer=waves-ww3', run: waveMissing, overrides: () => ({ 'waves/latest.json': 404 }) },
 };

@@ -100,7 +100,8 @@ a missing branch means none of the three.
 `{lon0, lat0, dx, dy, nx, ny}` grid (the centre of the south-west cell, row-major south to north,
 west to east) or an unstructured `lon`/`lat` list. `waves/<run_init>/scores.json` holds the
 per-lead agreement numbers, written by the producer because the page does not fetch every step to
-score it.
+score it. Both indexes carry a `forcing` block (`source`, `cycle`, `dataset`, `wind_level`): the
+page draws each field on its own, but refuses the difference unless the two match.
 
 The producer is the next Stage A task: a daily `waves.yml` job on `[self-hosted, piabrota3]`,
 under the owner gate, runs ww3-gpu's southern Brazil example with the same GFS cycle's 10 m wind
@@ -109,9 +110,10 @@ difference is the grid and its resolution, not one model being right. It publish
 `site-data` branch; the host places that branch at `site/waves` and `scripts/site_build.sh` copies
 it to `dist/waves`. Until it lands, `just dist-build --fixtures` reads `site/fixtures/waves/`.
 
-The page draws the two fields with `front/src/WaveLayer.elm` and `front/js/wave_grid_ffi.mjs`,
-computes their difference in Elm (`WaveDiff.elm`) and reads the producer's scorecard
-(`WaveScores.elm`). None of it names a winner, and the popups say a forecast is not a swimming
+The page draws the two fields with `front/src/WaveLayer.elm` and `front/js/wave_grid_ffi.mjs` (a
+canvas source, so the map labels stay on top), animates the travel on a canvas overlay
+(`wave_particles_ffi.mjs`), computes their difference in Elm (`WaveDiff.elm`) and reads the
+producer's scorecard (`WaveScores.elm`). None of it names a winner, and the popups say a forecast is not a swimming
 advisory.
 
 ## Health checks
