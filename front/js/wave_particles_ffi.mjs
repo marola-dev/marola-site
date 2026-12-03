@@ -2,7 +2,7 @@
 // Elm cannot own. This canvas sits over the map, samples the same grid and draws short white
 // trails along the wave's travel; reduced motion keeps one still frame (MIP-0093 §5.3).
 const TRAIL = 14;
-const COUNT = 900;
+const COUNT = 3000;
 
 export function createWaveParticles(map, field) {
   const canvas = document.createElement("canvas");
@@ -36,12 +36,17 @@ export function createWaveParticles(map, field) {
   }
 
   function spawn() {
-    const g = field.grid;
+    const g = field.grid, b = map.getBounds();
     if (!g || g.type !== "structured") return null;
-    for (let tries = 0; tries < 12; tries++) {
-      const lon = g.lon0 - g.dx / 2 + Math.random() * g.nx * g.dx;
-      const lat = g.lat0 - g.dy / 2 + Math.random() * g.ny * g.dy;
-      if (sample(lon, lat)) return { lon, lat, age: 0, life: 120 + Math.random() * 120, trail: [[lon, lat]] };
+    const west = Math.max(g.lon0 - g.dx / 2, b.getWest());
+    const east = Math.min(g.lon0 + (g.nx - 0.5) * g.dx, b.getEast());
+    const south = Math.max(g.lat0 - g.dy / 2, b.getSouth());
+    const north = Math.min(g.lat0 + (g.ny - 0.5) * g.dy, b.getNorth());
+    if (!(east > west && north > south)) return null;
+    for (let tries = 0; tries < 16; tries++) {
+      const lon = west + Math.random() * (east - west);
+      const lat = south + Math.random() * (north - south);
+      if (sample(lon, lat)) return { lon, lat, age: 0, life: 110 + Math.random() * 110, trail: [[lon, lat]] };
     }
     return null;
   }
@@ -51,18 +56,18 @@ export function createWaveParticles(map, field) {
   }
 
   function step(dt) {
-    const zoom = map.getZoom(), degree = 360 / (512 * Math.pow(2, zoom));
+    const zoom = map.getZoom(), degree = 360 / (512 * Math.pow(2, zoom)), b = map.getBounds();
     for (let k = 0; k < particles.length; k++) {
       const p = particles[k], s = sample(p.lon, p.lat);
       p.age += dt;
-      if (!s || p.age > p.life) {
+      if (!s || p.age > p.life || p.lon < b.getWest() || p.lon > b.getEast() || p.lat < b.getSouth() || p.lat > b.getNorth()) {
         const fresh = spawn();
         if (fresh) particles[k] = fresh;
         continue;
       }
       const rad = ((s.dir + 180) * Math.PI) / 180;
-      p.lon += Math.sin(rad) * degree * 1.1 * dt;
-      p.lat += Math.cos(rad) * degree * 1.1 * dt;
+      p.lon += Math.sin(rad) * degree * 3 * dt;
+      p.lat += Math.cos(rad) * degree * 3 * dt;
       p.trail.push([p.lon, p.lat]);
       if (p.trail.length > TRAIL) p.trail.shift();
     }
@@ -72,22 +77,14 @@ export function createWaveParticles(map, field) {
     ctx.clearRect(0, 0, canvas.width, canvas.height);
     ctx.lineWidth = 1.1;
     ctx.lineCap = "round";
+    ctx.strokeStyle = "rgba(245, 253, 255, 0.6)";
     for (const p of particles) {
       if (p.trail.length < 2) continue;
       const points = p.trail.map(([lon, lat]) => map.project([lon, lat]));
-      for (let i = 1; i < points.length; i++) {
-        const fade = (i / points.length) * 0.6;
-        ctx.strokeStyle = `rgba(235, 249, 255, ${fade})`;
-        ctx.beginPath();
-        ctx.moveTo(points[i - 1].x, points[i - 1].y);
-        ctx.lineTo(points[i].x, points[i].y);
-        ctx.stroke();
-      }
-      const head = points[points.length - 1];
-      ctx.fillStyle = "rgba(245, 253, 255, 0.85)";
       ctx.beginPath();
-      ctx.arc(head.x, head.y, 0.8, 0, Math.PI * 2);
-      ctx.fill();
+      ctx.moveTo(points[0].x, points[0].y);
+      for (let i = 1; i < points.length; i++) ctx.lineTo(points[i].x, points[i].y);
+      ctx.stroke();
     }
   }
 

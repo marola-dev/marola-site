@@ -99,7 +99,7 @@ function updateVectors(map, field) {
     addSource(map, TICK_LAYER, data, {
       id: TICK_LAYER, type: "line", source: TICK_LAYER,
       layout: { "line-cap": "round" },
-      paint: { "line-color": "#0B0D12", "line-width": 1, "line-opacity": 0.35 },
+      paint: { "line-color": "#0B0D12", "line-width": 0.8, "line-opacity": 0.1 },
     });
   }
   if (field.dots && field.dots.length) {

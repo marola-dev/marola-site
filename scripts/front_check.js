@@ -261,6 +261,7 @@ class MapStub extends Emitter {
   getCanvas() { return { style: {}, clientWidth: 1280, clientHeight: 800 }; }
   getContainer() { return this.container; }
   getZoom() { return 10; }
+  getBounds() { return { getWest: () => -50, getEast: () => -40, getSouth: () => -31, getNorth: () => -20 }; }
   project(ll) { return { x: 640 + (ll[0] + 48.5) * 100, y: 400 - (ll[1] + 27.6) * 100 }; }
   queryRenderedFeatures(point, opts) { this.rec('queryRenderedFeatures', point, opts); return this.hits; }
   setLayoutProperty(...a) { this.rec('setLayoutProperty', ...a); }
