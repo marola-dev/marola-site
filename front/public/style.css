@@ -292,6 +292,8 @@ button[aria-pressed="true"] > .ic, button[aria-expanded="true"] > .ic { color: i
 .flowkey a { color: var(--accent); }
 /* the wave key's lead selector: one row, the label and the forecast hour */
 .flowkey .wave-lead { display: flex; align-items: center; justify-content: space-between; gap: 6px; color: var(--glass-ink); }
+.flowkey .wave-dir { display: flex; align-items: center; gap: 6px; color: var(--glass-ink); }
+.flowkey .wave-dir .ic { width: 14px; height: 14px; color: var(--accent); }
 .flowkey .wave-lead select { min-height: 24px; padding: 2px 6px; border: 1px solid var(--glass-line); border-radius: var(--r-inner);
   background: var(--surface); color: var(--ink); font: 400 var(--fs-11)/1.2 var(--mono); letter-spacing: var(--tr-mono); }
 

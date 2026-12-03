@@ -46,7 +46,8 @@ export function createWaveParticles(map, field) {
     for (let tries = 0; tries < 16; tries++) {
       const lon = west + Math.random() * (east - west);
       const lat = south + Math.random() * (north - south);
-      if (sample(lon, lat)) return { lon, lat, age: 0, life: 110 + Math.random() * 110, trail: [[lon, lat]] };
+      const hit = sample(lon, lat);
+      if (hit) return { lon, lat, hs: hit.hs, age: 0, life: 110 + Math.random() * 110, trail: [[lon, lat]] };
     }
     return null;
   }
@@ -62,14 +63,15 @@ export function createWaveParticles(map, field) {
     for (let k = 0; k < particles.length; k++) {
       const p = particles[k], s = sample(p.lon, p.lat);
       p.age += dt;
+      if (s) p.hs = s.hs;
       if (!s || p.age > p.life || p.lon < b.getWest() || p.lon > b.getEast() || p.lat < b.getSouth() || p.lat > b.getNorth()) {
         const fresh = spawn();
         if (fresh) particles[k] = fresh;
         continue;
       }
       const rad = ((s.dir + 180) * Math.PI) / 180;
-      p.lon += Math.sin(rad) * degree * 3 * dt;
-      p.lat += Math.cos(rad) * degree * 3 * dt;
+      p.lon += Math.sin(rad) * degree * (1.4 + Math.min(2, s.hs / 150)) * dt;
+      p.lat += Math.cos(rad) * degree * (1.4 + Math.min(2, s.hs / 150)) * dt;
       p.trail.push([p.lon, p.lat]);
       if (p.trail.length > TRAIL) p.trail.shift();
     }
@@ -77,17 +79,31 @@ export function createWaveParticles(map, field) {
 
   function draw() {
     ctx.clearRect(0, 0, canvas.width, canvas.height);
-    ctx.lineWidth = 1.1;
     ctx.lineCap = "round";
-    ctx.strokeStyle = "rgba(245, 253, 255, 0.6)";
+    ctx.lineJoin = "round";
+    ctx.strokeStyle = "rgb(245, 253, 255)";
+    ctx.fillStyle = "rgb(245, 253, 255)";
     for (const p of particles) {
       if (p.trail.length < 2) continue;
+      const weight = Math.max(0.2, Math.min(1, (p.hs || 0) / 250));
       const points = p.trail.map(([lon, lat]) => map.project([lon, lat]));
+      const head = points[points.length - 1], prev = points[points.length - 2];
+      ctx.globalAlpha = 0.4 + 0.3 * weight;
+      ctx.lineWidth = 0.8 + 0.8 * weight;
       ctx.beginPath();
       ctx.moveTo(points[0].x, points[0].y);
       for (let i = 1; i < points.length; i++) ctx.lineTo(points[i].x, points[i].y);
       ctx.stroke();
+      const dx = head.x - prev.x, dy = head.y - prev.y, length = Math.hypot(dx, dy) || 1;
+      const ux = dx / length, uy = dy / length, size = 2.5 + 3.5 * weight;
+      ctx.beginPath();
+      ctx.moveTo(head.x, head.y);
+      ctx.lineTo(head.x - ux * size - uy * size * 0.55, head.y - uy * size + ux * size * 0.55);
+      ctx.lineTo(head.x - ux * size + uy * size * 0.55, head.y - uy * size - ux * size * 0.55);
+      ctx.closePath();
+      ctx.fill();
     }
+    ctx.globalAlpha = 1;
   }
 
   function loop(now) {

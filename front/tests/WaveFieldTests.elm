@@ -120,6 +120,24 @@ suite =
 
                         Err e ->
                             Expect.fail (D.errorToString e)
+            , test "the mean direction and its compass come from the field" <|
+                \_ ->
+                    case decode WaveField.stepDecoder structuredStep of
+                        Ok step ->
+                            case WaveField.meanDirection step of
+                                Just dir ->
+                                    Expect.all
+                                        [ \_ -> Expect.within (Expect.Absolute 0.5) 141.7 dir
+                                        , \_ -> Expect.equal (WaveField.compassKey dir) "se"
+                                        , \_ -> Expect.equal (WaveField.compassKey (dir + 180)) "nw"
+                                        ]
+                                        ()
+
+                                Nothing ->
+                                    Expect.fail "no mean direction"
+
+                        Err e ->
+                            Expect.fail (D.errorToString e)
             , test "two indexes compare only when their forcing is the same" <|
                 \_ ->
                     let

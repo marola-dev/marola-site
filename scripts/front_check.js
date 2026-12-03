@@ -158,7 +158,7 @@ class HTMLElement_ extends Node_ {
   // The wave field is a canvas image and the travel an overlay canvas.
   getContext() {
     return {
-      setTransform() {}, clearRect() {}, beginPath() {}, moveTo() {}, lineTo() {}, stroke() {},
+      setTransform() {}, clearRect() {}, beginPath() {}, closePath() {}, moveTo() {}, lineTo() {}, stroke() {},
       arc() {}, fill() {}, putImageData() {}, drawImage() {},
       createImageData: (w, h) => ({ data: new Uint8ClampedArray(w * h * 4), width: w, height: h }),
     };
@@ -701,7 +701,7 @@ async function waveOwn() {
   ok(!!waveLayer(), 'the ww3-gpu field reaches the map through the flow layer');
   ok(map.sources['wave-ticks'] && map.sources['wave-ticks'].data.features.length > 0, 'the crest ticks are a line source', map.sources['wave-ticks'] && map.sources['wave-ticks'].data.features.length);
   const key = $('#flowkeys').textContent;
-  ok(key.includes('ww3-gpu') && key.includes('rodada') && key.includes('mesmo vento GFS'), 'the key names the run and the shared GFS wind', key);
+  ok(key.includes('ww3-gpu') && key.includes('rodada') && key.includes('mesmo vento GFS') && key.includes('vem de SE') && key.includes('vai para NO'), 'the key names the run, the shared GFS wind and the direction', key);
   ok($('#wave-lead') && $$('#wave-lead option').length === 3, "the lead selector lists the run's three steps", $$('#wave-lead option').length);
   map.emit('click', { lngLat: { lng: -45, lat: -25 } });
   await sleep(40);

@@ -298,5 +298,6 @@
   "wave.scores.missing": "no scorecard published for this run",
   "wave.scores.close": "close the scorecard",
   "wave.key.same_forcing": "same GFS input, {cycle}",
-  "wave.key.different_forcing": "different GFS input; the difference is not comparable"
+  "wave.key.different_forcing": "different GFS input; the difference is not comparable",
+  "wave.key.direction": "from {from}, heading {to}"
 }

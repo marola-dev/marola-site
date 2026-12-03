@@ -298,5 +298,6 @@
   "wave.scores.missing": "sem placar publicado para esta rodada",
   "wave.scores.close": "fechar o placar",
   "wave.key.same_forcing": "mesma entrada GFS, {cycle}",
-  "wave.key.different_forcing": "entrada GFS diferente; a diferença não é comparável"
+  "wave.key.different_forcing": "entrada GFS diferente; a diferença não é comparável",
+  "wave.key.direction": "vem de {from}, vai para {to}"
 }

@@ -298,5 +298,6 @@
   "wave.scores.missing": "the scorecard panel when waves/<run>/scores.json is absent",
   "wave.scores.close": "the scorecard's close button",
   "wave.key.same_forcing": "the difference key's proof line: both runs were forced by the same GFS cycle; cycle is the forcing cycle",
-  "wave.key.different_forcing": "the difference key when the two indexes name different GFS input: the page refuses the difference"
+  "wave.key.different_forcing": "the difference key when the two indexes name different GFS input: the page refuses the difference",
+  "wave.key.direction": "the wave key's direction line: the mean direction the waves come from and the direction they travel toward; from and to are compass points"
 }

@@ -8,9 +8,11 @@ module WaveField exposing
     , Step
     , StepRef
     , box
+    , compassKey
     , decoder
     , encodeGrid
     , latestDecoder
+    , meanDirection
     , pointAt
     , pointCount
     , reading
@@ -190,6 +192,54 @@ decoder =
 sameForcing : Index -> Index -> Bool
 sameForcing a b =
     a.forcing == b.forcing
+
+
+{-| The circular mean of the directions the waves come from, over the cells whose height is at
+least 0.5 m. Direction on flat water is noise.
+-}
+meanDirection : Step -> Maybe Float
+meanDirection step =
+    let
+        strong =
+            List.filterMap (\index -> reading step index)
+                (List.range 0 (pointCount step.grid - 1))
+                |> List.filter (\r -> r.hsCm >= 50)
+    in
+    if List.isEmpty strong then
+        Nothing
+
+    else
+        let
+            radians =
+                List.map (\r -> r.dirDeg * pi / 180) strong
+
+            sinSum =
+                List.sum (List.map sin radians)
+
+            cosSum =
+                List.sum (List.map cos radians)
+
+            degrees =
+                atan2 sinSum cosSum * 180 / pi
+        in
+        Just
+            (if degrees < 0 then
+                degrees + 360
+
+             else
+                degrees
+            )
+
+
+{-| The eight-point compass key of `dir.` in the catalog.
+-}
+compassKey : Float -> String
+compassKey degrees =
+    let
+        keys =
+            [ "n", "ne", "e", "se", "s", "sw", "w", "nw" ]
+    in
+    List.head (List.drop (modBy 8 (round (degrees / 45))) keys) |> Maybe.withDefault "n"
 
 
 modelRefDecoder : Decoder ModelRef

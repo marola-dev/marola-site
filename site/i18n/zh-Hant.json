@@ -298,5 +298,6 @@
   "wave.scores.missing": "此執行尚未發布評分表",
   "wave.scores.close": "關閉評分表",
   "wave.key.same_forcing": "相同的 GFS 輸入，{cycle}",
-  "wave.key.different_forcing": "GFS 輸入不同，差異無法比較"
+  "wave.key.different_forcing": "GFS 輸入不同，差異無法比較",
+  "wave.key.direction": "來自 {from}，前往 {to}"
 }

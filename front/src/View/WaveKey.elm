@@ -124,6 +124,34 @@ fieldLine model run name =
             line (Words.t model "wave.key.loading")
 
 
+directionLine : Model -> Maybe Step -> List (Html Msg)
+directionLine model maybeStep =
+    case Maybe.andThen WaveField.meanDirection maybeStep of
+        Just from ->
+            let
+                to =
+                    if from + 180 >= 360 then
+                        from - 180
+
+                    else
+                        from + 180
+            in
+            [ Html.span [ attr "class" "wave-dir" ]
+                [ Words.icon "arrow"
+                , Html.text
+                    (Words.ta model
+                        "wave.key.direction"
+                        [ I18n.arg "from" (I18n.word model.loc "dir." (WaveField.compassKey from))
+                        , I18n.arg "to" (I18n.word model.loc "dir." (WaveField.compassKey to))
+                        ]
+                    )
+                ]
+            ]
+
+        Nothing ->
+            []
+
+
 summaryLine : Model -> String -> String -> Html Msg
 summaryLine model loc value =
     line (Words.t model loc ++ " " ++ value)
@@ -174,10 +202,14 @@ ready model run =
             [ line (Words.t model "wave.key.agreement") ]
 
         Layer.WavesGfs ->
-            [ fieldLine model run "gfs-wave", leadSelector model run, line (Words.t model "wave.key.same_wind") ]
+            [ fieldLine model run "gfs-wave", leadSelector model run ]
+                ++ directionLine model (modelStep "gfs-wave" run)
+                ++ [ line (Words.t model "wave.key.same_wind") ]
 
         _ ->
-            [ fieldLine model run "ww3-gpu", leadSelector model run, line (Words.t model "wave.key.same_wind") ]
+            [ fieldLine model run "ww3-gpu", leadSelector model run ]
+                ++ directionLine model (modelStep "ww3-gpu" run)
+                ++ [ line (Words.t model "wave.key.same_wind") ]
 
 
 key : Model -> List (Html Msg)
