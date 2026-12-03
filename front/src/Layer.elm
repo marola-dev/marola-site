@@ -26,7 +26,7 @@ fields, their difference, and the scorecard button that paints nothing.
 -}
 all : List Layer
 all =
-    [ Alerts, Water, Clouds, WavesOwn, WavesGfs, WavesDiff, WavesScores ]
+    [ Alerts, Water, Clouds, Wind, WavesOwn, WavesGfs, WavesDiff, WavesScores ]
 
 
 key : Layer -> String

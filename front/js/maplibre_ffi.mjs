@@ -14,7 +14,6 @@ const pending = new Map();
 const parts = {}; // per part: last JSON text and live markers
 const trails = { data: null, visible: true, selected: -1 };
 let trailPopup = null, flow = null, waterways = null;
-
 const queue = (kind, fn) => (loaded ? fn() : pending.set(kind, fn));
 const fail = (m) => { if (!loaded) emitFn("error", String(m)); };
 
@@ -209,7 +208,8 @@ export function setFlow(json) {
     if (flow && map.getLayer("flow")) { flow.setField(field); map.triggerRepaint(); return; }
     flow = createFlowLayer("flow");
     flow.setField(field);
-    map.addLayer(flow, map.getLayer("trails-line") ? "trails-line" : undefined);
+    const before = map.getLayer("trails-line") || (map.getStyle().layers.find((l) => l.type === "symbol") || {}).id;
+    map.addLayer(flow, before);
   });
 }
 export function setWave(json) {

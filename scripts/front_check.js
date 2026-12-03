@@ -238,7 +238,7 @@ class Emitter {
 class MapStub extends Emitter {
   constructor(opts) {
     super();
-    Object.assign(this, { opts, calls: [], sources: {}, layers: [], loaded: false, hits: [], container: new HTMLElement_(HTML_NS, 'div') });
+    Object.assign(this, { opts, calls: [], sources: {}, layers: [], images: [], loaded: false, hits: [], container: new HTMLElement_(HTML_NS, 'div') });
     ml.maps.push(this);
     // The FFI wires its handlers right after the constructor, so events go out on the next tick, as MapLibre's do.
     // A tile the sparse file does not hold is an error MapLibre reports and the page must ignore, before load too.
@@ -259,6 +259,8 @@ class MapStub extends Emitter {
   removeSource(id) { this.rec('removeSource', id); delete this.sources[id]; }
   getStyle() { return { layers: [{ id: 'labels', type: 'symbol' }] }; }
   getCanvas() { return { style: {}, clientWidth: 1280, clientHeight: 800 }; }
+  hasImage(id) { return this.images.includes(id); }
+  addImage(id, image) { this.rec('addImage', id, image); this.images.push(id); }
   getContainer() { return this.container; }
   getZoom() { return 10; }
   getBounds() { return { getWest: () => -50, getEast: () => -40, getSouth: () => -31, getNorth: () => -20 }; }
@@ -304,7 +306,7 @@ const fetched = [], raw = [], urls = [], store = new Map();
 function installGlobals(search, overrides) {
   const def = (k, value) => Object.defineProperty(globalThis, k, { value, configurable: true, writable: true });
   def('document', document); def('HTMLElement', HTMLElement_);
-  def('window', { requestAnimationFrame: (f) => setTimeout(f, 0), alert: (t) => { ml.alerts = (ml.alerts || []).concat(t); },
+  def('window', { requestAnimationFrame: (f) => setTimeout(f, 0), innerWidth: 1280, innerHeight: 800, alert: (t) => { ml.alerts = (ml.alerts || []).concat(t); },
     addEventListener: () => {}, removeEventListener: () => {} });
   def('requestAnimationFrame', (f) => setTimeout(f, 0));
   def('cancelAnimationFrame', (id) => clearTimeout(id));
@@ -420,9 +422,9 @@ async function floripa() {
   ok(!shown($('#card')), 'a click on the empty map closes the card');
 
   const layers = $$('button[data-layer]');
-  ok(layers.length === 7, 'seven layer buttons: alerts, water, clouds and the four wave entries', layers.length);
+  ok(layers.length === 8, 'eight layer buttons: alerts, water, clouds, wind and the four wave entries', layers.length);
   const enabled = layers.filter((b) => !b.hasAttribute('disabled'));
-  ok(enabled.length === 7 && enabled.map((b) => b.getAttribute('data-layer')).join() === 'alerts,water,clouds,waves-ww3,waves-gfs,waves-diff,waves-scores', 'the seven layers are enabled; scuba is its own toggle');
+  ok(enabled.length === 8 && enabled.map((b) => b.getAttribute('data-layer')).join() === 'alerts,water,clouds,wind,waves-ww3,waves-gfs,waves-diff,waves-scores', 'the eight layers are enabled; scuba is its own toggle');
   ok(layers.every((b) => b.getAttribute('aria-pressed') === 'false'), 'no layer starts pressed');
   const before = live().length;
   await click(enabled[1]);
@@ -485,8 +487,12 @@ async function layerWater() {
 }
 
 async function layerWind() {
-  ok($$('button[data-layer]').every((b) => b.getAttribute('aria-pressed') === 'false'), '?layer=wind is ignored: nothing pressed');
-  ok(!cls($('main')).includes('layer-water') && live().length === 3, '?layer=wind leaves the plain map', live().length);
+  const map = ml.maps[0];
+  ok($('button[data-layer=wind]').getAttribute('aria-pressed') === 'true', '?layer=wind starts pressed');
+  await until(() => map.getLayer('flow'), 'the wind flow layer');
+  ok(!!map.getLayer('flow'), 'the wind field reaches the map as a custom layer');
+  ok($('#flowkeys').textContent.includes('km/h'), 'the wind key names km/h', $('#flowkeys').textContent);
+  ok(lastUrl().searchParams.get('layer') === 'wind', 'the URL keeps the wind layer');
 }
 
 async function layerClouds() {
@@ -596,7 +602,7 @@ async function nearDenied() {
 async function embed() {
   ok(!$('.top') && !$('.bar') && !$('.footer'), 'an embed has no nav, tool row or footer');
   ok($('.embed') && $('.embedbar') && $('.embedbar button[lang=pt-BR]'), 'the embed strip carries the language switch');
-  ok($('#map') && $('#watermark') && $('#sos') && $$('button[data-layer]').length === 7, 'the map, the watermark, the layer rail and the emergency button stay');
+  ok($('#map') && $('#watermark') && $('#sos') && $$('button[data-layer]').length === 8, 'the map, the watermark, the layer rail and the emergency button stay');
   ok($$('a[href=news.html]').length === 0, 'no site navigation leaks into the embed');
 }
 
@@ -698,7 +704,7 @@ async function waveOwn() {
   const map = ml.maps[0];
   await until(() => waveLayer(), 'the ww3-gpu field');
   ok($('button[data-layer=waves-ww3]').getAttribute('aria-pressed') === 'true', '?layer=waves-ww3 starts pressed');
-  ok(!!waveLayer(), 'the ww3-gpu field reaches the map through the flow layer');
+  ok(!!waveLayer(), 'the ww3-gpu field reaches the map as a canvas raster');
   ok(map.sources['wave-ticks'] && map.sources['wave-ticks'].data.features.length > 0, 'the crest ticks are a line source', map.sources['wave-ticks'] && map.sources['wave-ticks'].data.features.length);
   const key = $('#flowkeys').textContent;
   ok(key.includes('ww3-gpu') && key.includes('rodada') && key.includes('mesmo vento GFS') && key.includes('vem de SE') && key.includes('vai para NO'), 'the key names the run, the shared GFS wind and the direction', key);

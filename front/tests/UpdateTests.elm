@@ -143,7 +143,7 @@ suite =
         , test "init ignores a layer whose button is off" <|
             \_ ->
                 all
-                    [ Expect.equal (Tuple.first (Update.init (browser "?layer=wind" []))).layer Layer.Off
+                    [ Expect.equal (Tuple.first (Update.init (browser "?layer=sst" []))).layer Layer.Off
                     , Expect.equal (Tuple.first (Update.init (browser "?layer=nonsense" []))).layer Layer.Off
                     ]
         , test "the page waits for every catalog, then fetches the areas" <|
@@ -391,13 +391,14 @@ suite =
                     , \_ -> Expect.equal ( off.scuba, Params.get off.query "scuba" ) ( False, Just "0" )
                     ]
                     ()
-        , test "the rail ships alerts, water and clouds, then the four wave entries" <|
+        , test "the rail ships alerts, water, clouds, wind and the four wave entries" <|
             \_ ->
                 all
-                    [ Expect.equal Layer.all [ Layer.Alerts, Layer.Water, Layer.Clouds, Layer.WavesOwn, Layer.WavesGfs, Layer.WavesDiff, Layer.WavesScores ]
+                    [ Expect.equal Layer.all [ Layer.Alerts, Layer.Water, Layer.Clouds, Layer.Wind, Layer.WavesOwn, Layer.WavesGfs, Layer.WavesDiff, Layer.WavesScores ]
                     , Expect.equal (Layer.enabled Layer.Alerts) True
+                    , Expect.equal (Layer.enabled Layer.Wind) True
                     , Expect.equal (Layer.enabled Layer.WavesDiff) True
-                    , Expect.equal (Layer.ofKey "wind") Nothing
+                    , Expect.equal (Layer.ofKey "wind") (Just Layer.Wind)
                     ]
         , test "opening the alerts layer fetches the bulletin when it is not loaded" <|
             \_ ->
@@ -445,7 +446,7 @@ suite =
                     , Expect.equal (Params.get closed.query "alert") Nothing
                     ]
         , test "a layer button that is off does nothing" <|
-            \_ -> unchanged (page "") (LayerPressed Layer.Wind)
+            \_ -> unchanged (page "") (LayerPressed Layer.Sst)
         , test "pressing the water layer twice turns it off" <|
             \_ ->
                 let

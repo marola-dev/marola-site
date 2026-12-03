@@ -1,6 +1,6 @@
 // Why this file exists: a wave forecast is a grid image, crest ticks and a per-cell popup, which
 // MapLibre has no layer for. The canvas source keeps the field visible without a custom WebGL
-// program; wave_particles_ffi.mjs animates the travel on a canvas over it (MIP-0093 §5.3).
+// program; wave_particles_ffi.mjs animates the travel as a GeoJSON layer under the labels (MIP-0093 §5.3).
 import { rampPixels } from "./flow_layer_ffi.mjs";
 import { createWaveParticles } from "./wave_particles_ffi.mjs";
 
@@ -54,6 +54,11 @@ function coordinates(field) {
   return [[west, north], [east, north], [east, south], [west, south]];
 }
 
+function beforeLabels(map) {
+  const first = map.getStyle().layers.find((l) => l.type === "symbol");
+  return first ? first.id : undefined;
+}
+
 function drawField(map, field, canvas) {
   const coords = coordinates(field);
   if (!coords) return false;
@@ -63,7 +68,7 @@ function drawField(map, field, canvas) {
     map.addLayer({
       id: FIELD_LAYER, type: "raster", source: FIELD_LAYER,
       paint: { "raster-opacity": field.kind === "wave-diff" ? 0.85 : 0.62, "raster-fade-duration": 0, "raster-resampling": "linear" },
-    });
+    }, beforeLabels(map));
   }
   if (field.kind === "wave-diff") map.setPaintProperty(FIELD_LAYER, "raster-opacity", 0.85);
   else map.setPaintProperty(FIELD_LAYER, "raster-opacity", 0.62);
@@ -73,7 +78,7 @@ function drawField(map, field, canvas) {
 
 function addSource(map, id, data, layer) {
   if (!map.getSource(id)) map.addSource(id, { type: "geojson", data });
-  if (!map.getLayer(id)) map.addLayer(layer);
+  if (!map.getLayer(id)) map.addLayer(layer, beforeLabels(map));
   else map.getSource(id).setData(data);
 }
 
@@ -222,7 +227,7 @@ export function createWaveLayer(map, lib) {
     setField(next) {
       field = next;
       const drawn = drawField(map, field, canvas);
-      if (drawn && field.kind !== "wave-diff") {
+      if (drawn) {
         if (!particles) particles = createWaveParticles(map, field);
         else particles.setField(field);
       } else if (particles) {
