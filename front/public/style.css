@@ -294,6 +294,15 @@ button[aria-pressed="true"] > .ic, button[aria-expanded="true"] > .ic { color: i
 .flowkey .wave-lead { display: flex; align-items: center; justify-content: space-between; gap: 6px; color: var(--glass-ink); }
 .flowkey .wave-dir { display: flex; align-items: center; gap: 6px; color: var(--glass-ink); }
 .flowkey .wave-dir .ic { width: 14px; height: 14px; color: var(--accent); }
+/* the arrow icon points the direction the waves travel (the up-right glyph is NE) */
+.wave-dir.dir-n .ic { transform: rotate(-45deg); }
+.wave-dir.dir-ne .ic { transform: rotate(0deg); }
+.wave-dir.dir-e .ic { transform: rotate(45deg); }
+.wave-dir.dir-se .ic { transform: rotate(90deg); }
+.wave-dir.dir-s .ic { transform: rotate(135deg); }
+.wave-dir.dir-sw .ic { transform: rotate(180deg); }
+.wave-dir.dir-w .ic { transform: rotate(225deg); }
+.wave-dir.dir-nw .ic { transform: rotate(270deg); }
 .flowkey .wave-lead select { min-height: 24px; padding: 2px 6px; border: 1px solid var(--glass-line); border-radius: var(--r-inner);
   background: var(--surface); color: var(--ink); font: 400 var(--fs-11)/1.2 var(--mono); letter-spacing: var(--tr-mono); }
 

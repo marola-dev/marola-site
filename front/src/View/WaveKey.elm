@@ -136,7 +136,7 @@ directionLine model maybeStep =
                     else
                         from + 180
             in
-            [ Html.span [ attr "class" "wave-dir" ]
+            [ Html.span [ attr "class" ("wave-dir dir-" ++ WaveField.compassKey to) ]
                 [ Words.icon "arrow"
                 , Html.text
                     (Words.ta model
