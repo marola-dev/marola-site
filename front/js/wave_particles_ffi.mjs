@@ -1,178 +1,140 @@
-// Why this file exists: the travel must be crisp and must belong to the map's layer stack, under
-// the labels and terrain, not on a canvas above them. The lines are a GeoJSON source; the
-// arrowheads are a symbol layer rotated by the wave's travel bearing (MIP-0093 §5.3).
-const SOURCE = "wave-travel";
-const LINE_LAYER = "wave-travel";
-const ARROW_LAYER = "wave-arrows";
-const TRAIL = 10;
+// Why this file exists: the travel of a wave field is an animation MapLibre has no layer for. Particles
+// follow the field's direction and leave fading trails (trails_ffi.mjs); one custom layer draws the trails
+// and the height grid under the labels (overlay_ffi.mjs), both cut to the base map's water so neither
+// crosses an island (MIP-0093 §5.3).
+import { createCanvasTexture, createOverlay } from "./overlay_ffi.mjs";
+import { createParticles, createSeaMask, createTrails, followView, pixelRatio, reducedMotion } from "./trails_ffi.mjs";
+import { rampPixels, texture } from "./flow_layer_ffi.mjs";
 
-function beforeLabels(map) {
-  const first = map.getStyle().layers.find((l) => l.type === "symbol" && l.id !== ARROW_LAYER);
-  return first ? first.id : undefined;
+const STYLE = { fade: 0.965, widths: [1.4, 1.8, 2.2], alphas: [0.6, 0.72, 0.85] };
+const FLOOR = 20; // cm: below it there is no travel to show
+
+function valueAt(field, n) {
+  if (field.kind === "wave-diff") {
+    const d = field.d_cm[n];
+    return d === null || d === undefined ? null : 0.5 + 0.5 * Math.max(-1, Math.min(1, d / field.max_cm));
+  }
+  const hs = field.hs_cm[n];
+  return hs === null || hs === undefined ? null : Math.max(0, Math.min(1, hs / 100 / field.max_m));
 }
 
-function arrowPixels() {
-  const size = 16, data = new Uint8Array(size * size * 4);
-  for (let y = 0; y < size; y++) {
-    for (let x = 0; x < size; x++) {
-      const t = y / (size - 1);
-      const half = 1.5 + t * 6;
-      if (Math.abs(x - 8) <= half) {
-        const i = (y * size + x) * 4;
-        data[i] = data[i + 1] = data[i + 2] = 255;
-        data[i + 3] = 230;
-      }
+// The field as a texture: each cell's ramp colour, north row first. A cell without a reading takes its
+// neighbours' colour and keeps no alpha, so the filter does not fade the field near a coast.
+export function fieldPixels(field) {
+  const w = field.w, h = field.h, cells = w * h, px = new Uint8Array(cells * 4), ramp = rampPixels(field.ramp), has = new Uint8Array(cells);
+  const at = (n) => ((h - 1 - Math.floor(n / w)) * w + (n % w)) * 4;
+  for (let n = 0; n < cells; n++) {
+    const t = valueAt(field, n);
+    if (t === null) continue;
+    const r = Math.round(t * 255) * 4, i = at(n);
+    px[i] = ramp[r]; px[i + 1] = ramp[r + 1]; px[i + 2] = ramp[r + 2];
+    px[i + 3] = field.kind === "wave-diff" ? Math.min(255, Math.round(Math.abs(t - 0.5) * 2 * 255 * 1.6)) : 255;
+    has[n] = 1;
+  }
+  for (let grew = true; grew;) {
+    grew = false;
+    for (let n = 0; n < cells; n++) {
+      if (has[n]) continue;
+      const near = [n % w ? n - 1 : -1, n % w < w - 1 ? n + 1 : -1, n - w, n + w].filter((m) => m >= 0 && m < cells && has[m]);
+      if (!near.length) continue;
+      const i = at(n);
+      for (let c = 0; c < 3; c++) px[i + c] = near.reduce((sum, m) => sum + px[at(m) + c], 0) / near.length;
+      has[n] = 1;
+      grew = true;
     }
   }
-  return { width: size, height: size, data };
+  return px;
 }
 
-export function createWaveParticles(map, field) {
-  const still = !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
-  let particles = [];
-  let running = false;
-  let raf = 0;
-  let last = 0;
-  let frame = 0;
-
-  function bounds() {
-    const g = field.grid;
-    if (!g || g.type !== "structured") return null;
-    return {
-      west: g.lon0 - g.dx / 2,
-      east: g.lon0 + (g.nx - 0.5) * g.dx,
-      south: g.lat0 - g.dy / 2,
-      north: g.lat0 + (g.ny - 0.5) * g.dy,
-    };
-  }
-
-  function sample(lon, lat) {
-    if (!field.hs_cm) return null;
-    const g = field.grid;
-    if (!g || g.type !== "structured") return null;
-    const i = Math.round((lon - g.lon0) / g.dx), j = Math.round((lat - g.lat0) / g.dy);
-    if (i < 0 || j < 0 || i >= g.nx || j >= g.ny) return null;
-    const n = j * g.nx + i, hs = field.hs_cm[n], dir = field.dir_deg[n];
-    if (hs === null || hs === undefined || hs < 20 || dir === null || dir === undefined) return null;
-    return { hs, dir };
-  }
-
-  function spawn() {
-    const b = bounds(), view = map.getBounds();
-    if (!b) return null;
-    const west = Math.max(b.west, view.getWest()), east = Math.min(b.east, view.getEast());
-    const south = Math.max(b.south, view.getSouth()), north = Math.min(b.north, view.getNorth());
-    if (!(east > west && north > south)) return null;
-    for (let tries = 0; tries < 16; tries++) {
-      const lon = west + Math.random() * (east - west);
-      const lat = south + Math.random() * (north - south);
-      const hit = sample(lon, lat);
-      if (hit) return { lon, lat, hs: hit.hs, dir: hit.dir, age: 0, life: 100 + Math.random() * 100, trail: [[lon, lat]] };
+// Bilinear over the four cells around a point; a cell without a reading drops out of the mean.
+function sampler(field) {
+  const g = field.grid, w = g.nx, cells = field.hs_cm.length;
+  const cell = (i, j) => {
+    const n = j * w + i;
+    return n < 0 || n >= cells || field.hs_cm[n] == null ? null : { hs: field.hs_cm[n], dir: field.dir_deg[n] };
+  };
+  return (lon, lat) => {
+    const fx = (lon - g.lon0) / g.dx, fy = (lat - g.lat0) / g.dy, i = Math.floor(fx), j = Math.floor(fy), tx = fx - i, ty = fy - j;
+    const corners = [[cell(i, j), (1 - tx) * (1 - ty)], [cell(i + 1, j), tx * (1 - ty)], [cell(i, j + 1), (1 - tx) * ty], [cell(i + 1, j + 1), tx * ty]];
+    let weight = 0, hs = 0, east = 0, north = 0;
+    for (const [c, k] of corners) {
+      if (!c || c.hs < FLOOR) continue;
+      const rad = ((c.dir + 180) * Math.PI) / 180; // `dir` is where the waves come from
+      weight += k; hs += c.hs * k; east += Math.sin(rad) * k; north += Math.cos(rad) * k;
     }
-    return null;
-  }
+    if (weight < 0.02) return null;
+    const speed = Math.max(0, Math.min(1, (hs / weight - FLOOR) / (field.max_m * 100 - FLOOR))), norm = Math.hypot(east, north) || 1;
+    return { east: east / norm, north: north / norm, speed, bucket: speed < 0.34 ? 0 : speed < 0.67 ? 1 : 2 };
+  };
+}
 
-  function reset() {
-    if (field.kind === "wave-diff") {
-      particles = [];
-      return;
-    }
-    const count = Math.min(2600, Math.max(700, Math.round((window.innerWidth * window.innerHeight) / 900)));
-    particles = Array.from({ length: count }, spawn).filter(Boolean);
-  }
-
-  function step(dt) {
-    const zoom = map.getZoom(), degree = 360 / (512 * Math.pow(2, zoom)), view = map.getBounds();
-    for (let k = 0; k < particles.length; k++) {
-      const p = particles[k], s = sample(p.lon, p.lat);
-      p.age += dt;
-      if (s) { p.hs = s.hs; p.dir = s.dir; }
-      if (!s || p.age > p.life || p.lon < view.getWest() || p.lon > view.getEast() || p.lat < view.getSouth() || p.lat > view.getNorth()) {
-        const fresh = spawn();
-        if (fresh) particles[k] = fresh;
-        continue;
-      }
-      const rad = ((s.dir + 180) * Math.PI) / 180;
-      p.lon += Math.sin(rad) * degree * (1.4 + Math.min(2, s.hs / 150)) * dt;
-      p.lat += Math.cos(rad) * degree * (1.4 + Math.min(2, s.hs / 150)) * dt;
-      p.trail.push([p.lon, p.lat]);
-      if (p.trail.length > TRAIL) p.trail.shift();
-    }
-  }
-
-  function features() {
-    const out = [];
-    for (const p of particles) {
-      if (p.trail.length < 2) continue;
-      const weight = Math.max(0.2, Math.min(1, (p.hs || 0) / 250));
-      out.push({ type: "Feature", properties: {}, geometry: { type: "LineString", coordinates: p.trail } });
-      out.push({ type: "Feature", properties: { r: (p.dir + 180) % 360, s: 0.18 + 0.22 * weight },
-        geometry: { type: "Point", coordinates: p.trail[p.trail.length - 1] } });
-    }
-    return { type: "FeatureCollection", features: out };
-  }
-
-  function update() {
-    const source = map.getSource(SOURCE);
-    if (source) source.setData(features());
-  }
-
-  function loop(now) {
-    if (!running) return;
-    const dt = Math.min(3, (now - last) / (1000 / 60) || 1);
-    last = now;
-    step(dt);
-    frame++;
-    if (frame % 2 === 0) update();
-    raf = requestAnimationFrame(loop);
-  }
-
-  if (!map.getSource(SOURCE)) {
-    map.addSource(SOURCE, { type: "geojson", data: { type: "FeatureCollection", features: [] } });
-    const before = beforeLabels(map);
-    map.addLayer({
-      id: LINE_LAYER, type: "line", source: SOURCE,
-      filter: ["==", ["geometry-type"], "LineString"],
-      layout: { "line-cap": "round", "line-join": "round" },
-      paint: { "line-color": "#f5fdff", "line-width": 1.3, "line-opacity": 0.62 },
-    }, before);
-    map.addLayer({
-      id: ARROW_LAYER, type: "symbol", source: SOURCE,
-      filter: ["==", ["geometry-type"], "Point"],
-      layout: {
-        "icon-image": "wave-arrow", "icon-rotate": ["get", "r"], "icon-size": ["get", "s"],
-        "icon-allow-overlap": true, "icon-ignore-placement": true,
-      },
-      paint: { "icon-opacity": 0.8 },
-    }, before);
-    if (!map.hasImage("wave-arrow")) map.addImage("wave-arrow", arrowPixels());
-  }
-
-  reset();
-  update();
-  if (!still && field.kind !== "wave-diff") {
-    running = true;
-    raf = requestAnimationFrame(loop);
-  }
-
+/** The custom layer of a structured field: the height grid and its travel. */
+export function createWaveFieldLayer(map, id) {
+  const still = reducedMotion();
+  let field = null, gl = null, overlay = null, gridTex = null, trailTex = null, maskTex = null;
+  let trails = null, mask = null, particles = null, dirty = true, fresh = true, last = 0, unfollow = null;
+  const parts = () => ({ trails, mask, particles, reset: () => { fresh = true; } });
   return {
-    setField(next) {
-      cancelAnimationFrame(raf);
-      field = next;
-      reset();
-      update();
-      if (!still && field.kind !== "wave-diff") {
-        running = true;
-        last = 0;
-        raf = requestAnimationFrame(loop);
-      }
+    id, type: "custom", renderingMode: "2d",
+    onAdd(m, g) {
+      gl = g;
+      overlay = createOverlay(g);
+      trails = createTrails(STYLE);
+      mask = createSeaMask(map, "water", "earth");
+      trailTex = createCanvasTexture(g, trails.canvas);
+      maskTex = createCanvasTexture(g, mask.canvas);
+      unfollow = followView(map, parts);
     },
-    remove() {
-      running = false;
-      cancelAnimationFrame(raf);
-      if (map.getLayer(ARROW_LAYER)) map.removeLayer(ARROW_LAYER);
-      if (map.getLayer(LINE_LAYER)) map.removeLayer(LINE_LAYER);
-      if (map.getSource(SOURCE)) map.removeSource(SOURCE);
+    onRemove() {
+      if (unfollow) unfollow();
+      for (const t of [trailTex, maskTex]) if (t) t.dispose();
+      if (gridTex) gl.deleteTexture(gridTex);
+      overlay.dispose();
+      field = particles = overlay = gl = null;
+    },
+    setField(next) {
+      field = next;
+      dirty = fresh = true;
+      particles = null;
+      // Another layer's trails would linger over the new field until they faded.
+      if (trails) trails.clear();
+    },
+    render(g, options) {
+      if (!field || !field.w || !gl) return;
+      const c = map.getCanvas(), w = c.clientWidth, h = c.clientHeight, now = Date.now(), ratio = pixelRatio(w, h);
+      if (trails.size(w, h, ratio)) fresh = true;
+      if (mask.size(w, h, ratio)) fresh = true;
+      mask.refresh(now);
+      if (mask.changed) { maskTex.update(); mask.changed = false; }
+      if (dirty) {
+        if (gridTex) gl.deleteTexture(gridTex);
+        gridTex = texture(gl, field.w, field.h, fieldPixels(field));
+        dirty = false;
+        fresh = true;
+      }
+      // A difference has no travel of its own: only the two forecasts do.
+      const travel = field.kind !== "wave-diff";
+      if (travel && !particles) {
+        particles = createParticles(map, trails, { density: 1100, px: 1.9, life: [80, 190], sample: sampler(field), water: mask.water });
+        particles.reset();
+      }
+      if (travel) {
+        if (still) {
+          if (fresh) {
+            trails.clear();
+            for (let i = 0; i < 36; i++) particles.step(1, 1, 0.45);
+            fresh = false;
+          }
+        } else particles.step(Math.min(3, (now - last) / (1000 / 60) || 1), STYLE.fade, 1);
+        trailTex.update();
+      }
+      last = now;
+      const k = field.grid;
+      overlay.draw({ tex: gridTex, matrix: options.defaultProjectionData.mainMatrix, box: [field.x0, field.y0, field.x1, field.y1],
+        grid: [k.lon0 - k.dx / 2, k.lat0 + (k.ny - 0.5) * k.dy, k.dx * k.nx, k.dy * k.ny], edge: [1 / field.w, 1 / field.h],
+        opacity: field.kind === "wave-diff" ? 0.85 : 0.62, mask: maskTex, masked: true });
+      if (travel) overlay.draw({ tex: trailTex.tex, mask: maskTex, masked: true });
+      if (travel && !still && !document.hidden) map.triggerRepaint();
     },
   };
 }

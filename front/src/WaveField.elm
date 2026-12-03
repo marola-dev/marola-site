@@ -13,6 +13,7 @@ module WaveField exposing
     , encodeGrid
     , latestDecoder
     , meanDirection
+    , nameKey
     , pointAt
     , pointCount
     , reading
@@ -229,6 +230,17 @@ meanDirection step =
              else
                 degrees
             )
+
+
+{-| The catalog key of a model's page name: `ww3-gpu` is Marola Wave, `gfs-wave` is NOAA GFS-Wave.
+-}
+nameKey : String -> String
+nameKey model =
+    if model == "ww3-gpu" then
+        "wave.name.ww3"
+
+    else
+        "wave.name.gfs"
 
 
 {-| The eight-point compass key of `dir.` in the catalog.

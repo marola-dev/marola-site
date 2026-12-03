@@ -1,8 +1,8 @@
-// Why this file exists: a wave forecast is a grid image, crest ticks and a per-cell popup, which
-// MapLibre has no layer for. The canvas source keeps the field visible without a custom WebGL
-// program; wave_particles_ffi.mjs animates the travel as a GeoJSON layer under the labels (MIP-0093 §5.3).
-import { rampPixels } from "./flow_layer_ffi.mjs";
-import { createWaveParticles } from "./wave_particles_ffi.mjs";
+// Why this file exists: a wave forecast brings crest ticks and a per-cell popup, which MapLibre has no
+// layer for. The grid and its travel are one custom layer (wave_particles_ffi.mjs) under the labels;
+// the ticks are a GeoJSON line layer; the popup is DOM built from JSON, never an HTML string, so the
+// strict CSP holds (MIP-0093 §5.3).
+import { createWaveFieldLayer } from "./wave_particles_ffi.mjs";
 
 const COMPASS = ["N", "NNE", "NE", "ENE", "E", "ESE", "SE", "SSE", "S", "SSW", "SW", "WSW", "W", "WNW", "NW", "NNW"];
 const TICK_LAYER = "wave-ticks";
@@ -14,66 +14,9 @@ const number = (v, digits, labels) => Number(v).toFixed(digits).replace(".", lab
 const metres = (cm, labels) => number(cm / 100, 1, labels) + " " + labels.height;
 const signed = (cm, digits, labels) => (cm >= 0 ? "+" : "") + number(cm / 100, digits, labels) + " " + labels.height;
 
-function valueAt(field, n) {
-  if (field.kind === "wave-diff") {
-    const d = field.d_cm[n];
-    if (d === null || d === undefined) return null;
-    return 0.5 + 0.5 * Math.max(-1, Math.min(1, d / field.max_cm));
-  }
-  const hs = field.hs_cm[n];
-  if (hs === null || hs === undefined) return null;
-  return Math.max(0, Math.min(1, hs / 100 / field.max_m));
-}
-
-function paintField(field, canvas) {
-  const w = field.w, h = field.h;
-  canvas.width = w;
-  canvas.height = h;
-  const ctx = canvas.getContext("2d"), img = ctx.createImageData(w, h), ramp = rampPixels(field.ramp);
-  for (let n = 0; n < w * h; n++) {
-    const t = valueAt(field, n);
-    if (t === null) continue;
-    const r = Math.round(t * 255) * 4;
-    const alpha = field.kind === "wave-diff" ? Math.min(255, Math.round(Math.abs(t - 0.5) * 2 * 255 * 1.6)) : 255;
-    // The artifact is south to north; a canvas is top to bottom.
-    const i = n % w, j = Math.floor(n / w), p = ((h - 1 - j) * w + i) * 4;
-    img.data[p] = ramp[r];
-    img.data[p + 1] = ramp[r + 1];
-    img.data[p + 2] = ramp[r + 2];
-    img.data[p + 3] = alpha;
-  }
-  ctx.putImageData(img, 0, 0);
-}
-
-// ImageSource coordinates: top-left, top-right, bottom-right, bottom-left, in lon/lat.
-function coordinates(field) {
-  const g = field.grid;
-  if (!g || g.type !== "structured") return null;
-  const west = g.lon0 - g.dx / 2, east = g.lon0 + (g.nx - 0.5) * g.dx;
-  const south = g.lat0 - g.dy / 2, north = g.lat0 + (g.ny - 0.5) * g.dy;
-  return [[west, north], [east, north], [east, south], [west, south]];
-}
-
 function beforeLabels(map) {
   const first = map.getStyle().layers.find((l) => l.type === "symbol");
   return first ? first.id : undefined;
-}
-
-function drawField(map, field, canvas) {
-  const coords = coordinates(field);
-  if (!coords) return false;
-  paintField(field, canvas);
-  if (!map.getSource(FIELD_LAYER)) {
-    map.addSource(FIELD_LAYER, { type: "canvas", canvas, coordinates: coords, animate: false });
-    map.addLayer({
-      id: FIELD_LAYER, type: "raster", source: FIELD_LAYER,
-      paint: { "raster-opacity": field.kind === "wave-diff" ? 0.85 : 0.62, "raster-fade-duration": 0, "raster-resampling": "linear" },
-    }, beforeLabels(map));
-  }
-  if (field.kind === "wave-diff") map.setPaintProperty(FIELD_LAYER, "raster-opacity", 0.85);
-  else map.setPaintProperty(FIELD_LAYER, "raster-opacity", 0.62);
-  map.getSource(FIELD_LAYER).play();
-  return true;
 }
 
 function addSource(map, id, data, layer) {
@@ -164,6 +107,7 @@ function tip(field, n) {
     if (dir !== null) parts.push(labels.from + " " + compass(dir));
     box.appendChild(paragraph(parts.join(" · "), "wave-tip-read"));
   }
+  if (popup.about) box.appendChild(paragraph(popup.about, "wave-tip-about"));
   box.appendChild(paragraph(popup.note, "wave-tip-note"));
   const source = document.createElement("p");
   source.className = "wave-tip-source";
@@ -172,7 +116,7 @@ function tip(field, n) {
   link.href = popup.source_url;
   link.target = "_blank";
   link.rel = "noopener";
-  link.textContent = popup.title;
+  link.textContent = popup.source_name || popup.title;
   source.appendChild(link);
   box.appendChild(source);
   if (popup.disclaimer) box.appendChild(paragraph(popup.disclaimer, "wave-tip-note"));
@@ -199,26 +143,21 @@ export function applyWave(map, lib, json) {
 }
 
 export function createWaveLayer(map, lib) {
-  let field = null, particles = null, popup = null;
-  const canvas = document.createElement("canvas");
-
-  function onClick(e) {
-    if (!field || !field.grid) return;
-    const n = pick(field, e.lngLat.lng, e.lngLat.lat);
-    if (n === null) return;
-    const node = tip(field, n);
-    if (!node) return;
-    if (popup) popup.remove();
-    popup = new lib.Popup({ closeButton: true, closeOnClick: true, className: "wave-tip" })
-      .setLngLat([e.lngLat.lng, e.lngLat.lat]).setDOMContent(node).addTo(map);
-  }
-
+  let field = null, popup = null, layer = null;
   return {
-    onClick,
+    onClick(e) {
+      if (!field || !field.grid) return;
+      const n = pick(field, e.lngLat.lng, e.lngLat.lat);
+      if (n === null) return;
+      const node = tip(field, n);
+      if (!node) return;
+      if (popup) popup.remove();
+      popup = new lib.Popup({ closeButton: true, closeOnClick: true, className: "wave-tip" })
+        .setLngLat([e.lngLat.lng, e.lngLat.lat]).setDOMContent(node).addTo(map);
+    },
     remove() {
-      if (particles) particles.remove();
-      particles = null;
       drop(map, FIELD_LAYER);
+      layer = null;
       updateVectors(map, null);
       if (popup) popup.remove();
       popup = null;
@@ -226,13 +165,12 @@ export function createWaveLayer(map, lib) {
     },
     setField(next) {
       field = next;
-      const drawn = drawField(map, field, canvas);
-      if (drawn) {
-        if (!particles) particles = createWaveParticles(map, field);
-        else particles.setField(field);
-      } else if (particles) {
-        particles.remove();
-        particles = null;
+      if (field.w) {
+        if (!layer) {
+          layer = createWaveFieldLayer(map, FIELD_LAYER);
+          map.addLayer(layer, beforeLabels(map));
+        }
+        layer.setField(field);
       }
       updateVectors(map, field);
       map.triggerRepaint();

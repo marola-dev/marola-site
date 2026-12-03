@@ -12,6 +12,7 @@ import Layer
 import Model exposing (Model, WaveState(..))
 import Msg exposing (Msg(..))
 import Ui exposing (attr, cls, idAttr)
+import WaveField
 import WaveScores exposing (Lead)
 import Words
 
@@ -38,13 +39,9 @@ row model lead =
         ]
 
 
-prettyModel : String -> String
-prettyModel name =
-    if name == "gfs-wave" then
-        "GFS-Wave"
-
-    else
-        name
+prettyModel : Model -> String -> String
+prettyModel model name =
+    Words.t model (WaveField.nameKey name)
 
 
 prettyRun : String -> String
@@ -68,8 +65,8 @@ body model =
                             [ Html.text
                                 (Words.ta model
                                     "wave.scores.run"
-                                    [ I18n.arg "a" (prettyModel scores.modelA)
-                                    , I18n.arg "b" (prettyModel scores.modelB)
+                                    [ I18n.arg "a" (prettyModel model scores.modelA)
+                                    , I18n.arg "b" (prettyModel model scores.modelB)
                                     , I18n.arg "run" (prettyRun scores.runInit)
                                     ]
                                 )

@@ -98,13 +98,17 @@ iconOf layer =
             "list"
 
 
-{-| The ww3-gpu layer is marola's own run, so its button wears the marola badge; the others keep
-the line icons. The badge is favicon.png, the same round mark as the nav.
+{-| The ww3-gpu layer is marola's own run, so its button wears the marola badge, favicon.png, the
+same round mark as the nav; the GFS-Wave layer wears NOAA's own logo, so a visitor knows whose
+forecast it is; the others keep the line icons.
 -}
 mark : Layer -> Html Msg
 mark layer =
     if layer == Layer.WavesOwn then
         Html.i [ cls "logo-badge", attr "aria-hidden" "true" ] []
+
+    else if layer == Layer.WavesGfs then
+        Html.i [ cls "noaa-badge", attr "aria-hidden" "true" ] []
 
     else
         Words.icon (iconOf layer)

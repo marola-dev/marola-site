@@ -262,6 +262,9 @@ button[aria-pressed="true"] > .ic, button[aria-expanded="true"] > .ic { color: i
 /* marola's own run wears the badge, not a generic wave glyph */
 .flow .layers button .logo-badge { display: block; width: 18px; height: 18px; border-radius: 50%;
   background: url(/favicon.png) center / contain no-repeat; }
+/* the NOAA GFS-Wave entry wears NOAA's own logo, unaltered (vendor/noaa/INTEGRITY.txt) */
+.flow .layers button .noaa-badge { display: block; width: 20px; height: 20px; border-radius: 50%;
+  background: url(/vendor/noaa/noaa-logo-rgb-2022.svg) center / contain no-repeat; }
 /* icons only; the word stays for screen readers and as the title */
 .flow .layers button > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 @media (hover: hover) { .flow .layers button:hover { border-color: var(--accent); color: var(--accent); transform: none; } }
@@ -483,6 +486,7 @@ button[aria-pressed="true"] > .ic, button[aria-expanded="true"] > .ic { color: i
 body { text-transform: lowercase; }
 .src, .water, .unfit, .maplibregl-ctrl-attrib,
 .list li, .card h2, .maplibregl-popup .head, .about-body code, .dir, .flowkey, .member,
+.wave-tip, .wave-scores,
 .study h3, .study-authors, .authors, .row-main, .who b, .contact input, .contact textarea { text-transform: none; }
 
 .nojs { margin: 0; padding: 32px 24px; max-width: 65ch; color: var(--muted); }
@@ -712,7 +716,8 @@ html:lang(pt) .addr:empty::before { content: "ainda não publicado"; }
 .maplibregl-ctrl-attrib.maplibregl-compact { min-height: 24px; }
 .maplibregl-ctrl-attrib-button { min-height: 0; padding: 0; border: 0; }
 .maplibregl-ctrl-attrib-button:hover { transform: none; }
-.maplibregl-popup { font-size: var(--fs-13); letter-spacing: var(--tr-13); font-variant-numeric: tabular-nums; pointer-events: none; }
+/* above the chrome (key, rail, notes at 900), below the panels and the emergency button (1000, 1003) */
+.maplibregl-popup { z-index: 905; font-size: var(--fs-13); letter-spacing: var(--tr-13); font-variant-numeric: tabular-nums; pointer-events: none; }
 .maplibregl-popup-content { padding: 8px 12px; color: var(--glass-ink); background: var(--glass); border: 1px solid var(--glass-line);
   border-radius: var(--r-panel); box-shadow: var(--shadow-float); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
 .maplibregl-popup .pin-tip { display: block; width: max-content; max-width: 18rem; white-space: normal; line-height: 1.4; text-transform: none; }
@@ -976,6 +981,8 @@ html:lang(pt) .addr:empty::before { content: "ainda não publicado"; }
   .flowkey { width: 7.5rem; padding: 6px 8px; font-size: var(--fs-11); letter-spacing: var(--tr-11); }
   /* the caption under a ramp hides (the about page explains the field); a key that is only its caption keeps it */
   .flowkey > .ends ~ span:last-child { display: none; }
+  /* the key keeps the model's one-line about; the popup drops the longer paragraph, which would run past the map */
+  .wave-tip .wave-tip-about { display: none; }
   .flowkey:not(:has(.ramp)) { width: auto; max-width: 12rem; }
   .list { top: auto; left: 8px; right: 8px; bottom: 8px; width: auto; max-height: 55%; }
   .card { left: 8px; right: 8px; bottom: 8px; width: auto; max-height: 62%; padding: 16px 16px 12px; }

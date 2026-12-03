@@ -57,6 +57,14 @@ line text =
     Html.span [] [ Html.text text ]
 
 
+{-| What the model is, for now: the key's one line, which a phone keeps while the popup drops its
+longer paragraph.
+-}
+aboutLine : Model -> String -> Html Msg
+aboutLine model label =
+    Html.span [ attr "class" "wave-about" ] [ Html.text (Words.t model label) ]
+
+
 leadSelector : Model -> WaveRun -> Html Msg
 leadSelector model run =
     let
@@ -104,16 +112,7 @@ fieldLine model run name =
             line
                 (Words.ta model
                     "wave.key.run"
-                    [ I18n.arg "model"
-                        (Words.ta model
-                            (if name == "ww3-gpu" then
-                                "wave.name.ww3"
-
-                             else
-                                "wave.name.gfs"
-                            )
-                            []
-                        )
+                    [ I18n.arg "model" (Words.t model (WaveField.nameKey name))
                     , I18n.arg "grid" (Words.ta model "wave.key.arm" [ I18n.arg "arm" index.arm, I18n.arg "grid" index.gridLabel ])
                     , I18n.arg "run" (runLabel index.runInit)
                     , I18n.arg "lead" (leadLabel step.leadH)
@@ -204,12 +203,12 @@ ready model run =
         Layer.WavesGfs ->
             [ fieldLine model run "gfs-wave", leadSelector model run ]
                 ++ directionLine model (modelStep "gfs-wave" run)
-                ++ [ line (Words.t model "wave.key.same_wind") ]
+                ++ [ aboutLine model "wave.key.about.gfs", line (Words.t model "wave.key.same_wind") ]
 
         _ ->
             [ fieldLine model run "ww3-gpu", leadSelector model run ]
                 ++ directionLine model (modelStep "ww3-gpu" run)
-                ++ [ line (Words.t model "wave.key.same_wind") ]
+                ++ [ aboutLine model "wave.key.about.ww3", line (Words.t model "wave.key.same_wind") ]
 
 
 key : Model -> List (Html Msg)

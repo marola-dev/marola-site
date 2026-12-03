@@ -83,7 +83,7 @@ function staticChecks() {
 
   const words = [['innerHTML', /innerHTML/], ['outerHTML', /outerHTML/], ['setHTML', /setHTML/], ['insertAdjacentHTML', /insertAdjacentHTML/],
     ['document.write', /document\.write/], ['eval(', /\beval\(/], ['new Function', /new Function/]];
-  for (const f of ['maplibre_ffi.mjs', 'flow_layer_ffi.mjs', 'waterways_layer_ffi.mjs', 'wave_grid_ffi.mjs', 'wave_particles_ffi.mjs']) {
+  for (const f of ['maplibre_ffi.mjs', 'flow_layer_ffi.mjs', 'overlay_ffi.mjs', 'trails_ffi.mjs', 'waterways_layer_ffi.mjs', 'wave_grid_ffi.mjs', 'wave_particles_ffi.mjs']) {
     const src = read('front/js/' + f);
     ok(src.split('\n').length - 1 < 250, f + ' is under 250 lines', src.split('\n').length - 1);
     for (const [w, re] of words) ok(!re.test(src), f + ' never uses ' + w);
@@ -155,7 +155,7 @@ class HTMLElement_ extends Node_ {
   get disabled() { return this.attrs.has('disabled'); }
   set disabled(on) { if (on) this.attrs.set('disabled', ''); else this.attrs.delete('disabled'); }
   focus() { document.activeElement = this; }
-  // The wave field is a canvas image and the travel an overlay canvas.
+  // The trail, mask and wave canvases ask for a 2D context in onAdd, which the stub never calls.
   getContext() {
     return {
       setTransform() {}, clearRect() {}, beginPath() {}, closePath() {}, moveTo() {}, lineTo() {}, stroke() {},
@@ -238,7 +238,8 @@ class Emitter {
 class MapStub extends Emitter {
   constructor(opts) {
     super();
-    Object.assign(this, { opts, calls: [], sources: {}, layers: [], images: [], loaded: false, hits: [], container: new HTMLElement_(HTML_NS, 'div') });
+    // The style's own symbol layer: the FFI inserts the field, the trails and the ticks before it.
+    Object.assign(this, { opts, calls: [], sources: {}, layers: [{ id: 'labels', type: 'symbol' }], images: [], loaded: false, hits: [], container: new HTMLElement_(HTML_NS, 'div') });
     ml.maps.push(this);
     // The FFI wires its handlers right after the constructor, so events go out on the next tick, as MapLibre's do.
     // A tile the sparse file does not hold is an error MapLibre reports and the page must ignore, before load too.
@@ -257,7 +258,7 @@ class MapStub extends Emitter {
   getLayer(id) { return this.layers.find((l) => l.id === id); }
   removeLayer(id) { this.rec('removeLayer', id); this.layers = this.layers.filter((l) => l.id !== id); }
   removeSource(id) { this.rec('removeSource', id); delete this.sources[id]; }
-  getStyle() { return { layers: [{ id: 'labels', type: 'symbol' }] }; }
+  getStyle() { return { layers: this.layers }; }
   getCanvas() { return { style: {}, clientWidth: 1280, clientHeight: 800 }; }
   hasImage(id) { return this.images.includes(id); }
   addImage(id, image) { this.rec('addImage', id, image); this.images.push(id); }
@@ -699,20 +700,23 @@ async function minasGerais() {
 
 
 const waveLayer = () => ml.maps[0] && ml.maps[0].layers.find((l) => l.id === 'wave-field');
+const underLabels = () => ml.maps[0].layers.indexOf(waveLayer()) < ml.maps[0].layers.indexOf(ml.maps[0].getLayer('labels'));
 
 async function waveOwn() {
   const map = ml.maps[0];
-  await until(() => waveLayer(), 'the ww3-gpu field');
+  await until(() => waveLayer(), 'the Marola Wave field');
   ok($('button[data-layer=waves-ww3]').getAttribute('aria-pressed') === 'true', '?layer=waves-ww3 starts pressed');
-  ok(!!waveLayer(), 'the ww3-gpu field reaches the map as a canvas raster');
+  ok(!!waveLayer() && waveLayer().type === 'custom' && waveLayer().renderingMode === '2d' && underLabels(), 'the Marola Wave field and its travel reach the map as one custom layer under the labels');
+  ok(!$('button[data-layer=waves-ww3] .noaa-badge') && $('button[data-layer=waves-ww3] .logo-badge'), "marola's own run wears the marola badge and no other", $('button[data-layer=waves-ww3]').childNodes.map((n) => n.className).join());
   ok(map.sources['wave-ticks'] && map.sources['wave-ticks'].data.features.length > 0, 'the crest ticks are a line source', map.sources['wave-ticks'] && map.sources['wave-ticks'].data.features.length);
   const key = $('#flowkeys').textContent;
-  ok(key.includes('ww3-gpu') && key.includes('rodada') && key.includes('mesmo vento GFS') && key.includes('vem de SE') && key.includes('vai para NO'), 'the key names the run, the shared GFS wind and the direction', key);
+  ok(key.includes('Marola Wave') && key.includes('rodada') && key.includes('por enquanto') && key.includes('GFS (NOAA) + WAVEWATCH III (ww3-gpu)') && key.includes('mesmo vento GFS') && key.includes('vem de SE') && key.includes('vai para NO'), 'the key names the run, what the model is for now, the shared GFS wind and the direction', key);
   ok($('#wave-lead') && $$('#wave-lead option').length === 3, "the lead selector lists the run's three steps", $$('#wave-lead option').length);
   map.emit('click', { lngLat: { lng: -45, lat: -25 } });
   await sleep(40);
   const tip = ml.popups.filter((p) => p.open).pop();
-  ok(tip && tip.content.textContent.includes('ww3-gpu') && /m/.test(tip.content.textContent), 'a click on the field opens its cell reading', tip && tip.content.textContent.slice(0, 80));
+  ok(tip && tip.content.textContent.includes('Marola Wave') && /m/.test(tip.content.textContent), 'a click on the field opens its cell reading', tip && tip.content.textContent.slice(0, 80));
+  ok(tip && tip.content.textContent.includes('o Marola Wave é, por enquanto') && tip.content.textContent.includes('h0ffmann/ww3-gpu'), "the popup says what Marola Wave is for now and links its source", tip && tip.content.textContent);
   ok(tip && tip.content.textContent.includes('aviso de banho'), 'the popup says a forecast is not a swimming advisory', tip && tip.content.textContent);
   map.emit('click', { lngLat: { lng: -10, lat: 10 } });
   await sleep(20);
@@ -721,10 +725,17 @@ async function waveOwn() {
 
 async function waveGfs() {
   const map = ml.maps[0];
-  await until(() => waveLayer(), 'the GFS-Wave field');
+  await until(() => waveLayer(), 'the NOAA GFS-Wave field');
   ok($('button[data-layer=waves-gfs]').getAttribute('aria-pressed') === 'true', '?layer=waves-gfs starts pressed');
-  ok(map.sources['wave-ticks'] && map.sources['wave-ticks'].data.features.length > 0, 'GFS-Wave draws its own crest ticks');
-  ok($('#flowkeys').textContent.includes('GFS-Wave'), 'the key names GFS-Wave', $('#flowkeys').textContent);
+  ok(!!waveLayer() && waveLayer().type === 'custom' && underLabels(), 'the NOAA GFS-Wave field and its travel reach the map as one custom layer under the labels');
+  ok(!!$('button[data-layer=waves-gfs] .noaa-badge') && !$('button[data-layer=waves-gfs] .logo-badge'), 'the NOAA entry wears the NOAA mark and no other');
+  ok(map.sources['wave-ticks'] && map.sources['wave-ticks'].data.features.length > 0, 'NOAA GFS-Wave draws its own crest ticks');
+  const key = $('#flowkeys').textContent;
+  ok(key.includes('NOAA GFS-Wave') && key.includes('WAVEWATCH III da NOAA') && key.includes('mesmo vento GFS'), 'the key names NOAA GFS-Wave and whose model it is', key);
+  map.emit('click', { lngLat: { lng: -45, lat: -25 } });
+  await sleep(40);
+  const tip = ml.popups.filter((p) => p.open).pop();
+  ok(tip && tip.content.textContent.includes('o NOAA GFS-Wave é a previsão de ondas da NOAA') && tip.content.textContent.includes('National Oceanic and Atmospheric Administration') && tip.content.textContent.includes('NOAA NCEP, GFS-Wave'), 'the popup explains NOAA GFS-Wave with the agency\'s full name beside its mark', tip && tip.content.textContent);
 }
 
 async function waveDiff() {

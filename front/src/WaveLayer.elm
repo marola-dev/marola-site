@@ -61,8 +61,29 @@ popup locale model arm =
                     [ I18n.arg "arm" arm ]
                 )
           )
+        , ( "about"
+          , E.string
+                (I18n.t locale
+                    (if model == "ww3-gpu" then
+                        "wave.popup.about.ww3"
+
+                     else
+                        "wave.popup.about.gfs"
+                    )
+                    []
+                )
+          )
         , ( "note", E.string (I18n.t locale "wave.popup.note" []) )
         , ( "source", E.string (I18n.t locale "wave.popup.source" []) )
+        , ( "source_name"
+          , E.string
+                (if model == "ww3-gpu" then
+                    "h0ffmann/ww3-gpu"
+
+                 else
+                    "NOAA NCEP, GFS-Wave"
+                )
+          )
         , ( "source_url"
           , E.string
                 (if model == "ww3-gpu" then
@@ -214,7 +235,7 @@ json locale layer state =
                     case ( own run, gfs run ) of
                         ( Just ( aIndex, a ), Just ( bIndex, b ) ) ->
                             if WaveField.sameForcing aIndex bIndex then
-                                WaveDiff.fieldJson locale "ww3-gpu" "GFS-Wave" a b
+                                WaveDiff.fieldJson locale (I18n.t locale "wave.name.ww3" []) (I18n.t locale "wave.name.gfs" []) a b
 
                             else
                                 "null"
