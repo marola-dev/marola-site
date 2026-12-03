@@ -111,7 +111,7 @@ difference is the grid and its resolution, not one model being right. It publish
 it to `dist/waves`. Until it lands, `just dist-build --fixtures` reads `site/fixtures/waves/`.
 
 The page draws the two fields with `front/src/WaveLayer.elm` and `front/js/wave_grid_ffi.mjs` (a
-canvas source, so the map labels stay on top), animates the travel on a canvas overlay
+canvas source, so the field is a normal MapLibre raster layer), animates the travel on a canvas overlay
 (`wave_particles_ffi.mjs`), computes their difference in Elm (`WaveDiff.elm`) and reads the
 producer's scorecard (`WaveScores.elm`). None of it names a winner, and the popups say a forecast is not a swimming
 advisory.
