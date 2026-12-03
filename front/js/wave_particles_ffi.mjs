@@ -2,7 +2,7 @@
 // Elm cannot own. This canvas sits over the map, samples the same grid and draws short white
 // trails along the wave's travel; reduced motion keeps one still frame (MIP-0093 §5.3).
 const TRAIL = 14;
-const COUNT = 3000;
+
 
 export function createWaveParticles(map, field) {
   const canvas = document.createElement("canvas");
@@ -52,7 +52,9 @@ export function createWaveParticles(map, field) {
   }
 
   function reset() {
-    particles = Array.from({ length: COUNT }, spawn).filter(Boolean);
+    const c = map.getCanvas();
+    const count = Math.min(3200, Math.max(800, Math.round((c.clientWidth * c.clientHeight) / 380)));
+    particles = Array.from({ length: count }, spawn).filter(Boolean);
   }
 
   function step(dt) {
