@@ -1,6 +1,66 @@
 {
     "alerts": [
         {
+            "id": "3204",
+            "lat": -20.7581,
+            "level": "moderate",
+            "level_label": "MODERADA",
+            "lon": -41.3462,
+            "region": "Cachoeiro do Itapemirim",
+            "region_code": "3204",
+            "risks": [
+                {
+                    "kind": "hydrological",
+                    "level": "moderate",
+                    "level_label": "MODERADA",
+                    "text": "Considera-se MODERADA a possibilidade de ocorr\u00eancia de eventos hidrol\u00f3gicos nas Regi\u00f5es Geogr\u00e1ficas Intermedi\u00e1rias de S\u00e3o Paulo, S\u00e3o Jos\u00e9 dos Campos (SP); Volta Redonda-Barra Mansa, Rio de Janeiro e Petr\u00f3polis (RJ); Juiz de Fora, Barbacena e Belo Horizonte (MG); e Cachoeiro do Itapemirim (ES), devido ao acumulado pr\u00e9vio de precipita\u00e7\u00e3o e \u00e0 previs\u00e3o de pancadas de chuva isoladas, que podem ter intensidade moderada a forte, favorecendo a ocorr\u00eancia de enxurradas urbanas, alagamentos em \u00e1reas rebaixadas e extravasamentos pontuais de c\u00f3rregos em locais com baixa efici\u00eancia do sistema de drenagem. Destacam-se, tamb\u00e9m, os munic\u00edpios ribeirinhos na bacia do Rio Para\u00edba do Sul, onde foram observados alguns pontos com n\u00edvel fluviom\u00e9trico pr\u00f3ximo da cota de extravasamento na Regi\u00e3o Geogr\u00e1fica Intermedi\u00e1ria de Volta Redonda-Barra Mansa (RJ)."
+                },
+                {
+                    "kind": "geological",
+                    "level": "moderate",
+                    "level_label": "MODERADA",
+                    "text": "Considera-se MODERADA a possibilidade de ocorr\u00eancia de eventos de movimentos de massa nas Regi\u00f5es Geogr\u00e1ficas Intermedi\u00e1rias de S\u00e3o Paulo e S\u00e3o Jos\u00e9 dos Campos (SP), com destaque \u00e0 faixa litor\u00e2nea paulista; Rio de Janeiro e Petr\u00f3polis (RJ); Juiz de Fora (MG) e Cachoeiro do Itapemirim (ES), devido \u00e0 presen\u00e7a de \u00e1reas com alta suscetibilidade a deslizamentos e \u00e0 previs\u00e3o de pancadas de chuva isoladas, que podem ter intensidade moderada a forte, gerar altos acumulados de forma localizada e deflagrar deslizamentos pontuais."
+                }
+            ],
+            "uf": "ES"
+        },
+        {
+            "id": "3107",
+            "lat": -21.0244,
+            "level": "moderate",
+            "level_label": "MODERADA",
+            "lon": -43.9737,
+            "region": "Barbacena",
+            "region_code": "3107",
+            "risks": [
+                {
+                    "kind": "hydrological",
+                    "level": "moderate",
+                    "level_label": "MODERADA",
+                    "text": "Considera-se MODERADA a possibilidade de ocorr\u00eancia de eventos hidrol\u00f3gicos nas Regi\u00f5es Geogr\u00e1ficas Intermedi\u00e1rias de S\u00e3o Paulo, S\u00e3o Jos\u00e9 dos Campos (SP); Volta Redonda-Barra Mansa, Rio de Janeiro e Petr\u00f3polis (RJ); Juiz de Fora, Barbacena e Belo Horizonte (MG); e Cachoeiro do Itapemirim (ES), devido ao acumulado pr\u00e9vio de precipita\u00e7\u00e3o e \u00e0 previs\u00e3o de pancadas de chuva isoladas, que podem ter intensidade moderada a forte, favorecendo a ocorr\u00eancia de enxurradas urbanas, alagamentos em \u00e1reas rebaixadas e extravasamentos pontuais de c\u00f3rregos em locais com baixa efici\u00eancia do sistema de drenagem. Destacam-se, tamb\u00e9m, os munic\u00edpios ribeirinhos na bacia do Rio Para\u00edba do Sul, onde foram observados alguns pontos com n\u00edvel fluviom\u00e9trico pr\u00f3ximo da cota de extravasamento na Regi\u00e3o Geogr\u00e1fica Intermedi\u00e1ria de Volta Redonda-Barra Mansa (RJ)."
+                }
+            ],
+            "uf": "MG"
+        },
+        {
+            "id": "3101",
+            "lat": -19.1518,
+            "level": "moderate",
+            "level_label": "MODERADA",
+            "lon": -44.0455,
+            "region": "Belo Horizonte",
+            "region_code": "3101",
+            "risks": [
+                {
+                    "kind": "hydrological",
+                    "level": "moderate",
+                    "level_label": "MODERADA",
+                    "text": "Considera-se MODERADA a possibilidade de ocorr\u00eancia de eventos hidrol\u00f3gicos nas Regi\u00f5es Geogr\u00e1ficas Intermedi\u00e1rias de S\u00e3o Paulo, S\u00e3o Jos\u00e9 dos Campos (SP); Volta Redonda-Barra Mansa, Rio de Janeiro e Petr\u00f3polis (RJ); Juiz de Fora, Barbacena e Belo Horizonte (MG); e Cachoeiro do Itapemirim (ES), devido ao acumulado pr\u00e9vio de precipita\u00e7\u00e3o e \u00e0 previs\u00e3o de pancadas de chuva isoladas, que podem ter intensidade moderada a forte, favorecendo a ocorr\u00eancia de enxurradas urbanas, alagamentos em \u00e1reas rebaixadas e extravasamentos pontuais de c\u00f3rregos em locais com baixa efici\u00eancia do sistema de drenagem. Destacam-se, tamb\u00e9m, os munic\u00edpios ribeirinhos na bacia do Rio Para\u00edba do Sul, onde foram observados alguns pontos com n\u00edvel fluviom\u00e9trico pr\u00f3ximo da cota de extravasamento na Regi\u00e3o Geogr\u00e1fica Intermedi\u00e1ria de Volta Redonda-Barra Mansa (RJ)."
+                }
+            ],
+            "uf": "MG"
+        },
+        {
             "id": "3106",
             "lat": -20.9981,
             "level": "moderate",
@@ -13,46 +73,16 @@
                     "kind": "hydrological",
                     "level": "moderate",
                     "level_label": "MODERADA",
-                    "text": "Considera-se MODERADA a possibilidade de ocorr\u00eancia de eventos hidrol\u00f3gicos nas Regi\u00f5es Geogr\u00e1ficas Intermedi\u00e1rias de S\u00e3o Paulo, Campinas, S\u00e3o Jos\u00e9 dos Campos (SP); Volta Redonda-Barra Mansa e Petr\u00f3polis (RJ); e Juiz de Fora e Pouso Alegre (MG); devido ao acumulado pr\u00e9vio de precipita\u00e7\u00e3o e \u00e0 previs\u00e3o de pancadas de chuva isoladas, que podem ter intensidade moderada a forte, favorecendo a ocorr\u00eancia de enxurradas urbanas, alagamentos em \u00e1reas rebaixadas e extravasamentos pontuais de c\u00f3rregos em locais com baixa efici\u00eancia do sistema de drenagem."
+                    "text": "Considera-se MODERADA a possibilidade de ocorr\u00eancia de eventos hidrol\u00f3gicos nas Regi\u00f5es Geogr\u00e1ficas Intermedi\u00e1rias de S\u00e3o Paulo, S\u00e3o Jos\u00e9 dos Campos (SP); Volta Redonda-Barra Mansa, Rio de Janeiro e Petr\u00f3polis (RJ); Juiz de Fora, Barbacena e Belo Horizonte (MG); e Cachoeiro do Itapemirim (ES), devido ao acumulado pr\u00e9vio de precipita\u00e7\u00e3o e \u00e0 previs\u00e3o de pancadas de chuva isoladas, que podem ter intensidade moderada a forte, favorecendo a ocorr\u00eancia de enxurradas urbanas, alagamentos em \u00e1reas rebaixadas e extravasamentos pontuais de c\u00f3rregos em locais com baixa efici\u00eancia do sistema de drenagem. Destacam-se, tamb\u00e9m, os munic\u00edpios ribeirinhos na bacia do Rio Para\u00edba do Sul, onde foram observados alguns pontos com n\u00edvel fluviom\u00e9trico pr\u00f3ximo da cota de extravasamento na Regi\u00e3o Geogr\u00e1fica Intermedi\u00e1ria de Volta Redonda-Barra Mansa (RJ)."
+                },
+                {
+                    "kind": "geological",
+                    "level": "moderate",
+                    "level_label": "MODERADA",
+                    "text": "Considera-se MODERADA a possibilidade de ocorr\u00eancia de eventos de movimentos de massa nas Regi\u00f5es Geogr\u00e1ficas Intermedi\u00e1rias de S\u00e3o Paulo e S\u00e3o Jos\u00e9 dos Campos (SP), com destaque \u00e0 faixa litor\u00e2nea paulista; Rio de Janeiro e Petr\u00f3polis (RJ); Juiz de Fora (MG) e Cachoeiro do Itapemirim (ES), devido \u00e0 presen\u00e7a de \u00e1reas com alta suscetibilidade a deslizamentos e \u00e0 previs\u00e3o de pancadas de chuva isoladas, que podem ter intensidade moderada a forte, gerar altos acumulados de forma localizada e deflagrar deslizamentos pontuais."
                 }
             ],
             "uf": "MG"
-        },
-        {
-            "id": "3109",
-            "lat": -22.2001,
-            "level": "moderate",
-            "level_label": "MODERADA",
-            "lon": -45.685,
-            "region": "Pouso Alegre",
-            "region_code": "3109",
-            "risks": [
-                {
-                    "kind": "hydrological",
-                    "level": "moderate",
-                    "level_label": "MODERADA",
-                    "text": "Considera-se MODERADA a possibilidade de ocorr\u00eancia de eventos hidrol\u00f3gicos nas Regi\u00f5es Geogr\u00e1ficas Intermedi\u00e1rias de S\u00e3o Paulo, Campinas, S\u00e3o Jos\u00e9 dos Campos (SP); Volta Redonda-Barra Mansa e Petr\u00f3polis (RJ); e Juiz de Fora e Pouso Alegre (MG); devido ao acumulado pr\u00e9vio de precipita\u00e7\u00e3o e \u00e0 previs\u00e3o de pancadas de chuva isoladas, que podem ter intensidade moderada a forte, favorecendo a ocorr\u00eancia de enxurradas urbanas, alagamentos em \u00e1reas rebaixadas e extravasamentos pontuais de c\u00f3rregos em locais com baixa efici\u00eancia do sistema de drenagem."
-                }
-            ],
-            "uf": "MG"
-        },
-        {
-            "id": "4103",
-            "lat": -25.3876,
-            "level": "moderate",
-            "level_label": "MODERADA",
-            "lon": -53.2191,
-            "region": "Cascavel",
-            "region_code": "4103",
-            "risks": [
-                {
-                    "kind": "hydrological",
-                    "level": "moderate",
-                    "level_label": "MODERADA",
-                    "text": "Considera-se MODERADA a possibilidade de ocorr\u00eancia de eventos hidrol\u00f3gicos na Regi\u00e3o Geogr\u00e1fica Intermedi\u00e1ria de Porto Alegre (RS), Chapec\u00f3 (SC) e Cascavel (PR), devido \u00e0 previs\u00e3o de chuva, que pode ocorrer na forma de pancadas com intensidade moderada a forte, o que favorece a ocorr\u00eancia de enxurradas urbanas, alagamentos em \u00e1reas rebaixadas e extravasamentos de c\u00f3rregos e rios em bacias de pequeno porte. Regi\u00e3o Sudeste: S\u00e3o Paulo, Rio de Janeiro e Minas Gerais"
-                }
-            ],
-            "uf": "PR"
         },
         {
             "id": "3303",
@@ -67,7 +97,31 @@
                     "kind": "hydrological",
                     "level": "moderate",
                     "level_label": "MODERADA",
-                    "text": "Considera-se MODERADA a possibilidade de ocorr\u00eancia de eventos hidrol\u00f3gicos nas Regi\u00f5es Geogr\u00e1ficas Intermedi\u00e1rias de S\u00e3o Paulo, Campinas, S\u00e3o Jos\u00e9 dos Campos (SP); Volta Redonda-Barra Mansa e Petr\u00f3polis (RJ); e Juiz de Fora e Pouso Alegre (MG); devido ao acumulado pr\u00e9vio de precipita\u00e7\u00e3o e \u00e0 previs\u00e3o de pancadas de chuva isoladas, que podem ter intensidade moderada a forte, favorecendo a ocorr\u00eancia de enxurradas urbanas, alagamentos em \u00e1reas rebaixadas e extravasamentos pontuais de c\u00f3rregos em locais com baixa efici\u00eancia do sistema de drenagem."
+                    "text": "Considera-se MODERADA a possibilidade de ocorr\u00eancia de eventos hidrol\u00f3gicos nas Regi\u00f5es Geogr\u00e1ficas Intermedi\u00e1rias de S\u00e3o Paulo, S\u00e3o Jos\u00e9 dos Campos (SP); Volta Redonda-Barra Mansa, Rio de Janeiro e Petr\u00f3polis (RJ); Juiz de Fora, Barbacena e Belo Horizonte (MG); e Cachoeiro do Itapemirim (ES), devido ao acumulado pr\u00e9vio de precipita\u00e7\u00e3o e \u00e0 previs\u00e3o de pancadas de chuva isoladas, que podem ter intensidade moderada a forte, favorecendo a ocorr\u00eancia de enxurradas urbanas, alagamentos em \u00e1reas rebaixadas e extravasamentos pontuais de c\u00f3rregos em locais com baixa efici\u00eancia do sistema de drenagem. Destacam-se, tamb\u00e9m, os munic\u00edpios ribeirinhos na bacia do Rio Para\u00edba do Sul, onde foram observados alguns pontos com n\u00edvel fluviom\u00e9trico pr\u00f3ximo da cota de extravasamento na Regi\u00e3o Geogr\u00e1fica Intermedi\u00e1ria de Volta Redonda-Barra Mansa (RJ)."
+                },
+                {
+                    "kind": "geological",
+                    "level": "moderate",
+                    "level_label": "MODERADA",
+                    "text": "Considera-se MODERADA a possibilidade de ocorr\u00eancia de eventos de movimentos de massa nas Regi\u00f5es Geogr\u00e1ficas Intermedi\u00e1rias de S\u00e3o Paulo e S\u00e3o Jos\u00e9 dos Campos (SP), com destaque \u00e0 faixa litor\u00e2nea paulista; Rio de Janeiro e Petr\u00f3polis (RJ); Juiz de Fora (MG) e Cachoeiro do Itapemirim (ES), devido \u00e0 presen\u00e7a de \u00e1reas com alta suscetibilidade a deslizamentos e \u00e0 previs\u00e3o de pancadas de chuva isoladas, que podem ter intensidade moderada a forte, gerar altos acumulados de forma localizada e deflagrar deslizamentos pontuais."
+                }
+            ],
+            "uf": "RJ"
+        },
+        {
+            "id": "3301",
+            "lat": -22.778,
+            "level": "moderate",
+            "level_label": "MODERADA",
+            "lon": -43.3139,
+            "region": "Rio de Janeiro",
+            "region_code": "3301",
+            "risks": [
+                {
+                    "kind": "hydrological",
+                    "level": "moderate",
+                    "level_label": "MODERADA",
+                    "text": "Considera-se MODERADA a possibilidade de ocorr\u00eancia de eventos hidrol\u00f3gicos nas Regi\u00f5es Geogr\u00e1ficas Intermedi\u00e1rias de S\u00e3o Paulo, S\u00e3o Jos\u00e9 dos Campos (SP); Volta Redonda-Barra Mansa, Rio de Janeiro e Petr\u00f3polis (RJ); Juiz de Fora, Barbacena e Belo Horizonte (MG); e Cachoeiro do Itapemirim (ES), devido ao acumulado pr\u00e9vio de precipita\u00e7\u00e3o e \u00e0 previs\u00e3o de pancadas de chuva isoladas, que podem ter intensidade moderada a forte, favorecendo a ocorr\u00eancia de enxurradas urbanas, alagamentos em \u00e1reas rebaixadas e extravasamentos pontuais de c\u00f3rregos em locais com baixa efici\u00eancia do sistema de drenagem. Destacam-se, tamb\u00e9m, os munic\u00edpios ribeirinhos na bacia do Rio Para\u00edba do Sul, onde foram observados alguns pontos com n\u00edvel fluviom\u00e9trico pr\u00f3ximo da cota de extravasamento na Regi\u00e3o Geogr\u00e1fica Intermedi\u00e1ria de Volta Redonda-Barra Mansa (RJ)."
                 }
             ],
             "uf": "RJ"
@@ -85,70 +139,10 @@
                     "kind": "hydrological",
                     "level": "moderate",
                     "level_label": "MODERADA",
-                    "text": "Considera-se MODERADA a possibilidade de ocorr\u00eancia de eventos hidrol\u00f3gicos nas Regi\u00f5es Geogr\u00e1ficas Intermedi\u00e1rias de S\u00e3o Paulo, Campinas, S\u00e3o Jos\u00e9 dos Campos (SP); Volta Redonda-Barra Mansa e Petr\u00f3polis (RJ); e Juiz de Fora e Pouso Alegre (MG); devido ao acumulado pr\u00e9vio de precipita\u00e7\u00e3o e \u00e0 previs\u00e3o de pancadas de chuva isoladas, que podem ter intensidade moderada a forte, favorecendo a ocorr\u00eancia de enxurradas urbanas, alagamentos em \u00e1reas rebaixadas e extravasamentos pontuais de c\u00f3rregos em locais com baixa efici\u00eancia do sistema de drenagem."
+                    "text": "Considera-se MODERADA a possibilidade de ocorr\u00eancia de eventos hidrol\u00f3gicos nas Regi\u00f5es Geogr\u00e1ficas Intermedi\u00e1rias de S\u00e3o Paulo, S\u00e3o Jos\u00e9 dos Campos (SP); Volta Redonda-Barra Mansa, Rio de Janeiro e Petr\u00f3polis (RJ); Juiz de Fora, Barbacena e Belo Horizonte (MG); e Cachoeiro do Itapemirim (ES), devido ao acumulado pr\u00e9vio de precipita\u00e7\u00e3o e \u00e0 previs\u00e3o de pancadas de chuva isoladas, que podem ter intensidade moderada a forte, favorecendo a ocorr\u00eancia de enxurradas urbanas, alagamentos em \u00e1reas rebaixadas e extravasamentos pontuais de c\u00f3rregos em locais com baixa efici\u00eancia do sistema de drenagem. Destacam-se, tamb\u00e9m, os munic\u00edpios ribeirinhos na bacia do Rio Para\u00edba do Sul, onde foram observados alguns pontos com n\u00edvel fluviom\u00e9trico pr\u00f3ximo da cota de extravasamento na Regi\u00e3o Geogr\u00e1fica Intermedi\u00e1ria de Volta Redonda-Barra Mansa (RJ)."
                 }
             ],
             "uf": "RJ"
-        },
-        {
-            "id": "4301",
-            "lat": -30.2133,
-            "level": "moderate",
-            "level_label": "MODERADA",
-            "lon": -51.197,
-            "region": "Porto Alegre",
-            "region_code": "4301",
-            "risks": [
-                {
-                    "kind": "hydrological",
-                    "level": "moderate",
-                    "level_label": "MODERADA",
-                    "text": "Considera-se MODERADA a possibilidade de ocorr\u00eancia de eventos hidrol\u00f3gicos na Regi\u00e3o Geogr\u00e1fica Intermedi\u00e1ria de Porto Alegre (RS), Chapec\u00f3 (SC) e Cascavel (PR), devido \u00e0 previs\u00e3o de chuva, que pode ocorrer na forma de pancadas com intensidade moderada a forte, o que favorece a ocorr\u00eancia de enxurradas urbanas, alagamentos em \u00e1reas rebaixadas e extravasamentos de c\u00f3rregos e rios em bacias de pequeno porte. Regi\u00e3o Sudeste: S\u00e3o Paulo, Rio de Janeiro e Minas Gerais"
-                }
-            ],
-            "uf": "RS"
-        },
-        {
-            "id": "4204",
-            "lat": -26.9249,
-            "level": "moderate",
-            "level_label": "MODERADA",
-            "lon": -52.4158,
-            "region": "Chapec\u00f3",
-            "region_code": "4204",
-            "risks": [
-                {
-                    "kind": "hydrological",
-                    "level": "moderate",
-                    "level_label": "MODERADA",
-                    "text": "Considera-se MODERADA a possibilidade de ocorr\u00eancia de eventos hidrol\u00f3gicos na Regi\u00e3o Geogr\u00e1fica Intermedi\u00e1ria de Porto Alegre (RS), Chapec\u00f3 (SC) e Cascavel (PR), devido \u00e0 previs\u00e3o de chuva, que pode ocorrer na forma de pancadas com intensidade moderada a forte, o que favorece a ocorr\u00eancia de enxurradas urbanas, alagamentos em \u00e1reas rebaixadas e extravasamentos de c\u00f3rregos e rios em bacias de pequeno porte. Regi\u00e3o Sudeste: S\u00e3o Paulo, Rio de Janeiro e Minas Gerais"
-                }
-            ],
-            "uf": "SC"
-        },
-        {
-            "id": "3510",
-            "lat": -22.4758,
-            "level": "moderate",
-            "level_label": "MODERADA",
-            "lon": -47.0993,
-            "region": "Campinas",
-            "region_code": "3510",
-            "risks": [
-                {
-                    "kind": "hydrological",
-                    "level": "moderate",
-                    "level_label": "MODERADA",
-                    "text": "Considera-se MODERADA a possibilidade de ocorr\u00eancia de eventos hidrol\u00f3gicos nas Regi\u00f5es Geogr\u00e1ficas Intermedi\u00e1rias de S\u00e3o Paulo, Campinas, S\u00e3o Jos\u00e9 dos Campos (SP); Volta Redonda-Barra Mansa e Petr\u00f3polis (RJ); e Juiz de Fora e Pouso Alegre (MG); devido ao acumulado pr\u00e9vio de precipita\u00e7\u00e3o e \u00e0 previs\u00e3o de pancadas de chuva isoladas, que podem ter intensidade moderada a forte, favorecendo a ocorr\u00eancia de enxurradas urbanas, alagamentos em \u00e1reas rebaixadas e extravasamentos pontuais de c\u00f3rregos em locais com baixa efici\u00eancia do sistema de drenagem."
-                },
-                {
-                    "kind": "geological",
-                    "level": "moderate",
-                    "level_label": "MODERADA",
-                    "text": "Considera-se MODERADA a possibilidade de ocorr\u00eancia de eventos de movimentos de massa nas Regi\u00f5es Geogr\u00e1ficas Intermedi\u00e1rias de S\u00e3o Paulo, Campinas e S\u00e3o Jos\u00e9 dos Campos (SP);, devido ao acumulado pr\u00e9vio de precipita\u00e7\u00e3o e \u00e0 previs\u00e3o de pancadas de chuva isoladas, que podem ter intensidade moderada a forte, que podem gerar acumulados de forma localizada e deflagrar deslizamentos pontuais em encostas com suscetibilidade a estes processos."
-                }
-            ],
-            "uf": "SP"
         },
         {
             "id": "3511",
@@ -163,13 +157,13 @@
                     "kind": "hydrological",
                     "level": "moderate",
                     "level_label": "MODERADA",
-                    "text": "Considera-se MODERADA a possibilidade de ocorr\u00eancia de eventos hidrol\u00f3gicos nas Regi\u00f5es Geogr\u00e1ficas Intermedi\u00e1rias de S\u00e3o Paulo, Campinas, S\u00e3o Jos\u00e9 dos Campos (SP); Volta Redonda-Barra Mansa e Petr\u00f3polis (RJ); e Juiz de Fora e Pouso Alegre (MG); devido ao acumulado pr\u00e9vio de precipita\u00e7\u00e3o e \u00e0 previs\u00e3o de pancadas de chuva isoladas, que podem ter intensidade moderada a forte, favorecendo a ocorr\u00eancia de enxurradas urbanas, alagamentos em \u00e1reas rebaixadas e extravasamentos pontuais de c\u00f3rregos em locais com baixa efici\u00eancia do sistema de drenagem."
+                    "text": "Considera-se MODERADA a possibilidade de ocorr\u00eancia de eventos hidrol\u00f3gicos nas Regi\u00f5es Geogr\u00e1ficas Intermedi\u00e1rias de S\u00e3o Paulo, S\u00e3o Jos\u00e9 dos Campos (SP); Volta Redonda-Barra Mansa, Rio de Janeiro e Petr\u00f3polis (RJ); Juiz de Fora, Barbacena e Belo Horizonte (MG); e Cachoeiro do Itapemirim (ES), devido ao acumulado pr\u00e9vio de precipita\u00e7\u00e3o e \u00e0 previs\u00e3o de pancadas de chuva isoladas, que podem ter intensidade moderada a forte, favorecendo a ocorr\u00eancia de enxurradas urbanas, alagamentos em \u00e1reas rebaixadas e extravasamentos pontuais de c\u00f3rregos em locais com baixa efici\u00eancia do sistema de drenagem. Destacam-se, tamb\u00e9m, os munic\u00edpios ribeirinhos na bacia do Rio Para\u00edba do Sul, onde foram observados alguns pontos com n\u00edvel fluviom\u00e9trico pr\u00f3ximo da cota de extravasamento na Regi\u00e3o Geogr\u00e1fica Intermedi\u00e1ria de Volta Redonda-Barra Mansa (RJ)."
                 },
                 {
                     "kind": "geological",
                     "level": "moderate",
                     "level_label": "MODERADA",
-                    "text": "Considera-se MODERADA a possibilidade de ocorr\u00eancia de eventos de movimentos de massa nas Regi\u00f5es Geogr\u00e1ficas Intermedi\u00e1rias de S\u00e3o Paulo, Campinas e S\u00e3o Jos\u00e9 dos Campos (SP);, devido ao acumulado pr\u00e9vio de precipita\u00e7\u00e3o e \u00e0 previs\u00e3o de pancadas de chuva isoladas, que podem ter intensidade moderada a forte, que podem gerar acumulados de forma localizada e deflagrar deslizamentos pontuais em encostas com suscetibilidade a estes processos."
+                    "text": "Considera-se MODERADA a possibilidade de ocorr\u00eancia de eventos de movimentos de massa nas Regi\u00f5es Geogr\u00e1ficas Intermedi\u00e1rias de S\u00e3o Paulo e S\u00e3o Jos\u00e9 dos Campos (SP), com destaque \u00e0 faixa litor\u00e2nea paulista; Rio de Janeiro e Petr\u00f3polis (RJ); Juiz de Fora (MG) e Cachoeiro do Itapemirim (ES), devido \u00e0 presen\u00e7a de \u00e1reas com alta suscetibilidade a deslizamentos e \u00e0 previs\u00e3o de pancadas de chuva isoladas, que podem ter intensidade moderada a forte, gerar altos acumulados de forma localizada e deflagrar deslizamentos pontuais."
                 }
             ],
             "uf": "SP"
@@ -187,25 +181,25 @@
                     "kind": "hydrological",
                     "level": "moderate",
                     "level_label": "MODERADA",
-                    "text": "Considera-se MODERADA a possibilidade de ocorr\u00eancia de eventos hidrol\u00f3gicos nas Regi\u00f5es Geogr\u00e1ficas Intermedi\u00e1rias de S\u00e3o Paulo, Campinas, S\u00e3o Jos\u00e9 dos Campos (SP); Volta Redonda-Barra Mansa e Petr\u00f3polis (RJ); e Juiz de Fora e Pouso Alegre (MG); devido ao acumulado pr\u00e9vio de precipita\u00e7\u00e3o e \u00e0 previs\u00e3o de pancadas de chuva isoladas, que podem ter intensidade moderada a forte, favorecendo a ocorr\u00eancia de enxurradas urbanas, alagamentos em \u00e1reas rebaixadas e extravasamentos pontuais de c\u00f3rregos em locais com baixa efici\u00eancia do sistema de drenagem."
+                    "text": "Considera-se MODERADA a possibilidade de ocorr\u00eancia de eventos hidrol\u00f3gicos nas Regi\u00f5es Geogr\u00e1ficas Intermedi\u00e1rias de S\u00e3o Paulo, S\u00e3o Jos\u00e9 dos Campos (SP); Volta Redonda-Barra Mansa, Rio de Janeiro e Petr\u00f3polis (RJ); Juiz de Fora, Barbacena e Belo Horizonte (MG); e Cachoeiro do Itapemirim (ES), devido ao acumulado pr\u00e9vio de precipita\u00e7\u00e3o e \u00e0 previs\u00e3o de pancadas de chuva isoladas, que podem ter intensidade moderada a forte, favorecendo a ocorr\u00eancia de enxurradas urbanas, alagamentos em \u00e1reas rebaixadas e extravasamentos pontuais de c\u00f3rregos em locais com baixa efici\u00eancia do sistema de drenagem. Destacam-se, tamb\u00e9m, os munic\u00edpios ribeirinhos na bacia do Rio Para\u00edba do Sul, onde foram observados alguns pontos com n\u00edvel fluviom\u00e9trico pr\u00f3ximo da cota de extravasamento na Regi\u00e3o Geogr\u00e1fica Intermedi\u00e1ria de Volta Redonda-Barra Mansa (RJ)."
                 },
                 {
                     "kind": "geological",
                     "level": "moderate",
                     "level_label": "MODERADA",
-                    "text": "Considera-se MODERADA a possibilidade de ocorr\u00eancia de eventos de movimentos de massa nas Regi\u00f5es Geogr\u00e1ficas Intermedi\u00e1rias de S\u00e3o Paulo, Campinas e S\u00e3o Jos\u00e9 dos Campos (SP);, devido ao acumulado pr\u00e9vio de precipita\u00e7\u00e3o e \u00e0 previs\u00e3o de pancadas de chuva isoladas, que podem ter intensidade moderada a forte, que podem gerar acumulados de forma localizada e deflagrar deslizamentos pontuais em encostas com suscetibilidade a estes processos."
+                    "text": "Considera-se MODERADA a possibilidade de ocorr\u00eancia de eventos de movimentos de massa nas Regi\u00f5es Geogr\u00e1ficas Intermedi\u00e1rias de S\u00e3o Paulo e S\u00e3o Jos\u00e9 dos Campos (SP), com destaque \u00e0 faixa litor\u00e2nea paulista; Rio de Janeiro e Petr\u00f3polis (RJ); Juiz de Fora (MG) e Cachoeiro do Itapemirim (ES), devido \u00e0 presen\u00e7a de \u00e1reas com alta suscetibilidade a deslizamentos e \u00e0 previs\u00e3o de pancadas de chuva isoladas, que podem ter intensidade moderada a forte, gerar altos acumulados de forma localizada e deflagrar deslizamentos pontuais."
                 }
             ],
             "uf": "SP"
         }
     ],
     "bulletin": {
-        "date": "2026-12-02",
-        "published_at": "2026-12-02T03:34:00-03:00",
-        "title": "02/12/2026 - Previs\u00e3o de Riscos Geo-Hidrol\u00f3gicos",
-        "url": "https://www.gov.br/cemaden/pt-br/assuntos/riscos-geo-hidrologicos/02-12-2026-previsao-de-riscos-geo-hidrologicos-1"
+        "date": "2026-12-03",
+        "published_at": "2026-12-03T03:22:00-03:00",
+        "title": "03/12/2026 - Previs\u00e3o de Riscos Geo-Hidrol\u00f3gicos",
+        "url": "https://www.gov.br/cemaden/pt-br/assuntos/riscos-geo-hidrologicos/03-12-2026-previsao-de-riscos-geo-hidrologicos-1"
     },
-    "generated_at": "2026-12-02T08:37:13-03:00",
+    "generated_at": "2026-12-03T08:13:08-03:00",
     "schema_version": 1,
     "source": {
         "full_name": "Centro Nacional de Monitoramento e Alertas de Desastres Naturais",
