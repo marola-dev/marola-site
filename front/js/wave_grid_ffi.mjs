@@ -62,11 +62,11 @@ function drawField(map, field, canvas) {
     map.addSource(FIELD_LAYER, { type: "canvas", canvas, coordinates: coords, animate: false });
     map.addLayer({
       id: FIELD_LAYER, type: "raster", source: FIELD_LAYER,
-      paint: { "raster-opacity": field.kind === "wave-diff" ? 0.85 : 0.55, "raster-fade-duration": 0, "raster-resampling": "linear" },
+      paint: { "raster-opacity": field.kind === "wave-diff" ? 0.85 : 0.62, "raster-fade-duration": 0, "raster-resampling": "linear" },
     });
   }
   if (field.kind === "wave-diff") map.setPaintProperty(FIELD_LAYER, "raster-opacity", 0.85);
-  else map.setPaintProperty(FIELD_LAYER, "raster-opacity", 0.55);
+  else map.setPaintProperty(FIELD_LAYER, "raster-opacity", 0.62);
   map.getSource(FIELD_LAYER).play();
   return true;
 }

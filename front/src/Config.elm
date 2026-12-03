@@ -143,7 +143,7 @@ rather than as the old purple wind-and-wave wash.
 -}
 waveForecastRamp : List String
 waveForecastRamp =
-    [ "#0b2d5c", "#125d8a", "#2f93a8", "#6fc7c0", "#a9dccd", "#f2e9c9" ]
+    [ "#08306b", "#2171b5", "#41b6c4", "#9ed9c7", "#f7e6a6", "#f4b942" ]
 
 
 {-| The third layer's diverging ramp, centred at zero: blue is marola below NOAA, red above.

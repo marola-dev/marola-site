@@ -1,8 +1,8 @@
 // Why this file exists: MapLibre draws the forecast image, but the travel needs a moving overlay
 // Elm cannot own. This canvas sits over the map, samples the same grid and draws short white
 // trails along the wave's travel; reduced motion keeps one still frame (MIP-0093 §5.3).
-const TRAIL = 12;
-const COUNT = 650;
+const TRAIL = 14;
+const COUNT = 900;
 
 export function createWaveParticles(map, field) {
   const canvas = document.createElement("canvas");
