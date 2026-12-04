@@ -30,6 +30,7 @@ library
     Marola.Tools.SmokeSubmit
     Marola.Tools.SmokeBoard
     Marola.Tools.PackageSmoke
+    Marola.Tools.WaveTrack
     Marola.Tools.Main
   build-depends:
     , base                 >=4.18   && <4.19
