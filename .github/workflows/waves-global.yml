@@ -77,6 +77,12 @@ jobs:
           if-no-files-found: error
           retention-days: 14
 
+      - name: Show forecast logs after failure
+        if: failure() && env.CASE_ROOT != ''
+        run: |
+          shopt -s nullglob
+          for log in "$CASE_ROOT"/run/*.out; do tail -n 80 "$log"; done
+
       - name: Remove temporary files
         if: always() && env.CASE_ROOT != ''
         run: rm -rf -- "$CASE_ROOT"
