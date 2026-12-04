@@ -16,6 +16,7 @@ import Msg exposing (Msg(..))
 import Raster
 import Ui exposing (attr, cls, idAttr)
 import View.Alerts
+import View.WaveKey
 import Words
 
 
@@ -81,8 +82,36 @@ iconOf layer =
         Layer.Elnino ->
             "globe"
 
+        Layer.WavesOwn ->
+            "waves"
+
+        Layer.WavesGfs ->
+            "waves"
+
+        Layer.WavesDiff ->
+            "pulse"
+
+        Layer.WavesScores ->
+            "list"
+
         Layer.Off ->
             "list"
+
+
+{-| The ww3-gpu layer is marola's own run, so its button wears the marola badge, favicon.png, the
+same round mark as the nav; the GFS-Wave layer wears NOAA's own logo, so a visitor knows whose
+forecast it is; the others keep the line icons.
+-}
+mark : Layer -> Html Msg
+mark layer =
+    if layer == Layer.WavesOwn then
+        Html.i [ cls "logo-badge", attr "aria-hidden" "true" ] []
+
+    else if layer == Layer.WavesGfs then
+        Html.i [ cls "noaa-badge", attr "aria-hidden" "true" ] []
+
+    else
+        Words.icon (iconOf layer)
 
 
 {-| A layer that is not built shows as "(soon)" and cannot be pressed.
@@ -113,7 +142,7 @@ layerButton model layer =
     ( k
     , Html.button
         ([ attr "type" "button", attr "data-layer" k, attr "title" label, Words.pressed (model.layer == layer) ] ++ tail)
-        [ Words.icon (iconOf layer), Html.span [] [ Html.text label ] ]
+        [ mark layer, Html.span [] [ Html.text label ] ]
     )
 
 
@@ -301,6 +330,18 @@ key model =
 
                 Layer.Elnino ->
                     [ ramp "anomaly", ends (Words.t model "flow.colder") (Words.t model "flow.warmer"), note model "flow.key_elnino" ]
+
+                Layer.WavesOwn ->
+                    View.WaveKey.key model
+
+                Layer.WavesGfs ->
+                    View.WaveKey.key model
+
+                Layer.WavesDiff ->
+                    View.WaveKey.key model
+
+                Layer.WavesScores ->
+                    View.WaveKey.key model
 
         parts =
             shown

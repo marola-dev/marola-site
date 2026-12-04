@@ -83,7 +83,7 @@ function staticChecks() {
 
   const words = [['innerHTML', /innerHTML/], ['outerHTML', /outerHTML/], ['setHTML', /setHTML/], ['insertAdjacentHTML', /insertAdjacentHTML/],
     ['document.write', /document\.write/], ['eval(', /\beval\(/], ['new Function', /new Function/]];
-  for (const f of ['maplibre_ffi.mjs', 'flow_layer_ffi.mjs', 'waterways_layer_ffi.mjs']) {
+  for (const f of ['maplibre_ffi.mjs', 'flow_layer_ffi.mjs', 'overlay_ffi.mjs', 'trails_ffi.mjs', 'waterways_layer_ffi.mjs', 'wave_grid_ffi.mjs', 'wave_particles_ffi.mjs']) {
     const src = read('front/js/' + f);
     ok(src.split('\n').length - 1 < 250, f + ' is under 250 lines', src.split('\n').length - 1);
     for (const [w, re] of words) ok(!re.test(src), f + ' never uses ' + w);
@@ -106,6 +106,8 @@ class Node_ {
   get firstChild() { return this.childNodes[0] || null; }
   get nextSibling() { const p = this.parentNode; return p ? p.childNodes[p.childNodes.indexOf(this) + 1] || null : null; }
   get textContent() { return this.nodeType === 1 || this.nodeType === 11 ? this.childNodes.map((c) => c.textContent).join('') : this.data; }
+  // A browser replaces a node's children when textContent is assigned (the wave popup builds text this way).
+  set textContent(value) { this.childNodes = []; if (value !== '') this.appendChild(new Text_(String(value))); }
   // Strict like a browser: a reference that is not a child throws, so a reconciler bug cannot pass quietly.
   insertBefore(n, ref) {
     if (n.nodeType === 11) { for (const c of [...n.childNodes]) this.insertBefore(c, ref); return n; }
@@ -120,6 +122,7 @@ class Node_ {
     if (i < 0) throw new Error('removeChild: not a child');
     this.childNodes.splice(i, 1); n.parentNode = null; return n;
   }
+  remove() { if (this.parentNode) this.parentNode.removeChild(this); }
   replaceChild(n, old) { this.insertBefore(n, old); this.removeChild(old); return old; }
   addEventListener(t, f) { (this.listeners[t] ||= []).push(f); }
   removeEventListener(t, f) { this.listeners[t] = (this.listeners[t] || []).filter((x) => x !== f); }
@@ -140,7 +143,7 @@ class Text_ extends Node_ {
 }
 class Fragment_ extends Node_ { constructor() { super(11); } }
 class HTMLElement_ extends Node_ {
-  constructor(ns, tag) { super(1); this.namespaceURI = ns; this.localName = tag; this.attrs = new Map(); }
+  constructor(ns, tag) { super(1); this.namespaceURI = ns; this.localName = tag; this.attrs = new Map(); this.style = {}; }
   get tagName() { return this.localName.toUpperCase(); }
   // Elm reads the start node's attributes once, to diff its first view against them.
   get attributes() { return [...this.attrs].map(([name, value]) => ({ name, value })); }
@@ -152,6 +155,15 @@ class HTMLElement_ extends Node_ {
   get disabled() { return this.attrs.has('disabled'); }
   set disabled(on) { if (on) this.attrs.set('disabled', ''); else this.attrs.delete('disabled'); }
   focus() { document.activeElement = this; }
+  // The trail, mask and wave canvases ask for a 2D context in onAdd, which the stub never calls.
+  getContext() {
+    return {
+      setTransform() {}, clearRect() {}, beginPath() {}, closePath() {}, moveTo() {}, lineTo() {}, stroke() {},
+      arc() {}, fill() {}, putImageData() {}, drawImage() {},
+      createImageData: (w, h) => ({ data: new Uint8ClampedArray(w * h * 4), width: w, height: h }),
+    };
+  }
+  toDataURL() { return 'data:image/png;base64,'; }
 }
 const HTML_NS = 'http://www.w3.org/1999/xhtml';
 const body = new HTMLElement_(HTML_NS, 'body');
@@ -190,11 +202,16 @@ const $ = (sel, root = app) => query(root, sel)[0] || null;
 const $$ = (sel, root = app) => query(root, sel);
 const shown = (el) => !!el && !el.hasAttribute('hidden');
 
+const documentListeners = {};
 const document = {
   body, documentElement: { lang: 'pt-BR' }, title: '', activeElement: null,
   createElement: (t) => new HTMLElement_(HTML_NS, t), createElementNS: (ns, t) => new HTMLElement_(ns, t),
   createTextNode: (d) => new Text_(d), createComment: (d) => new Text_(d, 8), createDocumentFragment: () => new Fragment_(),
   querySelector: (s) => query(body, s)[0] || null, getElementById: (id) => query(body, '#' + id)[0] || null,
+  // Browser.Events (the Escape key of the scorecard) subscribes on document.
+  addEventListener: (t, f) => { (documentListeners[t] ||= []).push(f); },
+  removeEventListener: (t, f) => { documentListeners[t] = (documentListeners[t] || []).filter((x) => x !== f); },
+  dispatchEvent: (ev) => { for (const f of [...(documentListeners[ev.type] || [])]) f(ev); return true; },
 };
 // Real Event objects, so Elm's decoders see what a browser sends; fire() routes them through the stub's bubbling.
 function fire(el, type, props = {}) {
@@ -221,7 +238,8 @@ class Emitter {
 class MapStub extends Emitter {
   constructor(opts) {
     super();
-    Object.assign(this, { opts, calls: [], sources: {}, layers: [], loaded: false, hits: [], waterPointCount: 0 });
+    // The style's symbol layer lets the wave checks assert that the overlays sit below labels.
+    Object.assign(this, { opts, calls: [], sources: {}, layers: [{ id: 'labels', type: 'symbol' }], images: [], loaded: false, hits: [], container: new HTMLElement_(HTML_NS, 'div'), waterPointCount: 0 });
     ml.maps.push(this);
     // The FFI wires its handlers right after the constructor, so events go out on the next tick, as MapLibre's do.
     // A tile the sparse file does not hold is an error MapLibre reports and the page must ignore, before load too.
@@ -234,14 +252,20 @@ class MapStub extends Emitter {
   }
   rec(name, ...args) { this.calls.push({ name, args }); }
   addControl(c) { this.rec('addControl', c); }
-  addSource(id, spec) { this.rec('addSource', id, spec); this.sources[id] = { spec, data: spec.data, setData: (d) => { this.rec('setData', id, d); this.sources[id].data = d; } }; }
+  addSource(id, spec) { this.rec('addSource', id, spec); this.sources[id] = { spec, data: spec.data, setData: (d) => { this.rec('setData', id, d); this.sources[id].data = d; }, updateImage: (d) => { this.rec('updateImage', id, d); this.sources[id].spec = { ...this.sources[id].spec, ...d }; }, play: () => {}, pause: () => {} }; }
   addLayer(l, before) { this.rec('addLayer', l, before); const i = before ? this.layers.findIndex((x) => x.id === before) : -1; if (i < 0) this.layers.push(l); else this.layers.splice(i, 0, l); }
   getSource(id) { return this.sources[id]; }
   getLayer(id) { return this.layers.find((l) => l.id === id); }
   removeLayer(id) { this.rec('removeLayer', id); this.layers = this.layers.filter((l) => l.id !== id); }
   removeSource(id) { this.rec('removeSource', id); delete this.sources[id]; }
-  getStyle() { return { layers: [{ id: 'labels', type: 'symbol' }] }; }
-  getCanvas() { return { style: {} }; }
+  getStyle() { return { layers: this.layers }; }
+  getCanvas() { return { style: {}, clientWidth: 1280, clientHeight: 800 }; }
+  hasImage(id) { return this.images.includes(id); }
+  addImage(id, image) { this.rec('addImage', id, image); this.images.push(id); }
+  getContainer() { return this.container; }
+  getZoom() { return 10; }
+  getBounds() { return { getWest: () => -50, getEast: () => -40, getSouth: () => -31, getNorth: () => -20 }; }
+  project(ll) { return { x: 640 + (ll[0] + 48.5) * 100, y: 400 - (ll[1] + 27.6) * 100 }; }
   queryRenderedFeatures(point, opts) { this.rec('queryRenderedFeatures', point, opts); return this.hits; }
   setLayoutProperty(...a) { this.rec('setLayoutProperty', ...a); }
   setPaintProperty(...a) { this.rec('setPaintProperty', ...a); }
@@ -283,14 +307,15 @@ const fetched = [], raw = [], urls = [], store = new Map();
 function installGlobals(search, overrides) {
   const def = (k, value) => Object.defineProperty(globalThis, k, { value, configurable: true, writable: true });
   def('document', document); def('HTMLElement', HTMLElement_);
-  def('window', { requestAnimationFrame: (f) => setTimeout(f, 0), alert: (t) => { ml.alerts = (ml.alerts || []).concat(t); },
+  def('window', { requestAnimationFrame: (f) => setTimeout(f, 0), innerWidth: 1280, innerHeight: 800, alert: (t) => { ml.alerts = (ml.alerts || []).concat(t); },
     addEventListener: () => {}, removeEventListener: () => {} });
   def('requestAnimationFrame', (f) => setTimeout(f, 0));
+  def('cancelAnimationFrame', (id) => clearTimeout(id));
   def('navigator', { languages: ['pt-BR'] });
   def('location', { href: BASE + search, pathname: '/', search });
   def('history', { replaceState: (_s, _t, url) => urls.push(url) });
   def('localStorage', { getItem: (k) => (store.has(k) ? store.get(k) : null), setItem: (k, v) => store.set(k, String(v)) });
-  def('matchMedia', () => ({ matches: false }));
+  def('matchMedia', () => ({ matches: true }));
   // elm/http's transport: open, send, then one "load" with the status, the headers and the text.
   const serve = (target) => {
     raw.push(target);
@@ -404,9 +429,9 @@ async function floripa() {
   ok(!shown($('#card')), 'a click on the empty map closes the card');
 
   const layers = $$('button[data-layer]');
-  ok(layers.length === 3, 'three layer buttons: alerts, water, clouds', layers.length);
+  ok(layers.length === 8, 'eight layer buttons: alerts, water, clouds, wind and the four wave entries', layers.length);
   const enabled = layers.filter((b) => !b.hasAttribute('disabled'));
-  ok(enabled.length === 3 && enabled.map((b) => b.getAttribute('data-layer')).join() === 'alerts,water,clouds', 'alerts, bathing water and clouds are enabled; scuba is its own toggle');
+  ok(enabled.length === 8 && enabled.map((b) => b.getAttribute('data-layer')).join() === 'alerts,water,clouds,wind,waves-ww3,waves-gfs,waves-diff,waves-scores', 'the eight layers are enabled; scuba is its own toggle');
   ok(layers.every((b) => b.getAttribute('aria-pressed') === 'false'), 'no layer starts pressed');
   const before = live().length;
   await click(enabled[1]);
@@ -444,7 +469,7 @@ async function floripa() {
   const hosts = new Set(fetched.map((u) => u.host));
   ok([...hosts].every((h) => h === '127.0.0.1:8000' || h === 'gibs.earthdata.nasa.gov'), 'every request stays on the origin or NASA GIBS', [...hosts].join());
   const paths = fetched.map((u) => u.pathname);
-  ok(['/data/areas.json', '/i18n/en.json', '/i18n/pt-BR.json', '/i18n/ja.json', '/i18n/zh-Hant.json', '/data/floripa/latest.json', '/data/trails/floripa.json', '/data/waterways/sao-francisco.json', '/data/waterways/amazonas.json', '/alerts.json'].every((p) => paths.includes(p)), 'the page fetched the four catalogs, areas, latest, trails, the rivers and the alerts snapshot');
+  ok(['/data/areas.json', '/i18n/en.json', '/i18n/pt-BR.json', '/i18n/ja.json', '/i18n/zh-Hant.json', '/data/floripa/latest.json', '/data/trails/floripa.json', '/data/waterways/sao-francisco.json', '/data/waterways/amazonas.json', '/alerts.json', '/waves/latest.json'].every((p) => paths.includes(p)), 'the page fetched the four catalogs, areas, latest, trails, the rivers and the alerts snapshot');
   ok(!JSON.stringify({ ...map.opts, container: null }).includes('pk.'), 'no token in the map options');
 }
 
@@ -469,8 +494,12 @@ async function layerWater() {
 }
 
 async function layerWind() {
-  ok($$('button[data-layer]').every((b) => b.getAttribute('aria-pressed') === 'false'), '?layer=wind is ignored: nothing pressed');
-  ok(!cls($('main')).includes('layer-water') && live().length === 3, '?layer=wind leaves the plain map', live().length);
+  const map = ml.maps[0];
+  ok($('button[data-layer=wind]').getAttribute('aria-pressed') === 'true', '?layer=wind starts pressed');
+  await until(() => map.getLayer('flow'), 'the wind flow layer');
+  ok(!!map.getLayer('flow'), 'the wind field reaches the map as a custom layer');
+  ok($('#flowkeys').textContent.includes('km/h'), 'the wind key names km/h', $('#flowkeys').textContent);
+  ok(lastUrl().searchParams.get('layer') === 'wind', 'the URL keeps the wind layer');
 }
 
 async function layerClouds() {
@@ -580,7 +609,7 @@ async function nearDenied() {
 async function embed() {
   ok(!$('.top') && !$('.bar') && !$('.footer'), 'an embed has no nav, tool row or footer');
   ok($('.embed') && $('.embedbar') && $('.embedbar button[lang=pt-BR]'), 'the embed strip carries the language switch');
-  ok($('#map') && $('#watermark') && $('#sos') && $$('button[data-layer]').length === 3, 'the map, the watermark, the layer rail and the emergency button stay');
+  ok($('#map') && $('#watermark') && $('#sos') && $$('button[data-layer]').length === 8, 'the map, the watermark, the layer rail and the emergency button stay');
   ok($$('a[href=news.html]').length === 0, 'no site navigation leaks into the embed');
 }
 
@@ -675,6 +704,84 @@ async function minasGerais() {
   ok(mgOption && mgOption.textContent === 'MG', 'the picker shows MG', JSON.stringify($$('#area option').map((o) => [o.getAttribute('value'), o.textContent])));
 }
 
+
+const waveLayer = () => ml.maps[0] && ml.maps[0].layers.find((l) => l.id === 'wave-field');
+const underLabels = () => ml.maps[0].layers.indexOf(waveLayer()) < ml.maps[0].layers.indexOf(ml.maps[0].getLayer('labels'));
+
+async function waveOwn() {
+  const map = ml.maps[0];
+  await until(() => waveLayer(), 'the Marola Wave field');
+  ok($('button[data-layer=waves-ww3]').getAttribute('aria-pressed') === 'true', '?layer=waves-ww3 starts pressed');
+  ok(!!waveLayer() && waveLayer().type === 'custom' && waveLayer().renderingMode === '2d' && underLabels(), 'the Marola Wave field and its travel reach the map as one custom layer under the labels');
+  ok(!$('button[data-layer=waves-ww3] .noaa-badge') && $('button[data-layer=waves-ww3] .logo-badge'), "marola's own run wears the marola badge and no other", $('button[data-layer=waves-ww3]').childNodes.map((n) => n.className).join());
+  ok(map.sources['wave-ticks'] && map.sources['wave-ticks'].data.features.length > 0, 'the crest ticks are a line source', map.sources['wave-ticks'] && map.sources['wave-ticks'].data.features.length);
+  const key = $('#flowkeys').textContent;
+  ok(key.includes('Marola Wave') && key.includes('rodada') && key.includes('por enquanto') && key.includes('GFS (NOAA) + WAVEWATCH III (ww3-gpu)') && key.includes('mesmo vento GFS') && key.includes('vem de SE') && key.includes('vai para NO'), 'the key names the run, what the model is for now, the shared GFS wind and the direction', key);
+  ok($('#wave-lead') && $$('#wave-lead option').length === 3, "the lead selector lists the run's three steps", $$('#wave-lead option').length);
+  map.emit('click', { lngLat: { lng: -45, lat: -25 } });
+  await sleep(40);
+  const tip = ml.popups.filter((p) => p.open).pop();
+  ok(tip && tip.content.textContent.includes('Marola Wave') && /m/.test(tip.content.textContent), 'a click on the field opens its cell reading', tip && tip.content.textContent.slice(0, 80));
+  ok(tip && tip.content.textContent.includes('o Marola Wave é, por enquanto') && tip.content.textContent.includes('h0ffmann/ww3-gpu'), "the popup says what Marola Wave is for now and links its source", tip && tip.content.textContent);
+  ok(tip && tip.content.textContent.includes('aviso de banho'), 'the popup says a forecast is not a swimming advisory', tip && tip.content.textContent);
+  map.emit('click', { lngLat: { lng: -10, lat: 10 } });
+  await sleep(20);
+  ok(lastUrl().searchParams.get('layer') === 'waves-ww3', 'the URL keeps the layer');
+}
+
+async function waveGfs() {
+  const map = ml.maps[0];
+  await until(() => waveLayer(), 'the NOAA GFS-Wave field');
+  ok($('button[data-layer=waves-gfs]').getAttribute('aria-pressed') === 'true', '?layer=waves-gfs starts pressed');
+  ok(!!waveLayer() && waveLayer().type === 'custom' && underLabels(), 'the NOAA GFS-Wave field and its travel reach the map as one custom layer under the labels');
+  ok(!!$('button[data-layer=waves-gfs] .noaa-badge') && !$('button[data-layer=waves-gfs] .logo-badge'), 'the NOAA entry wears the NOAA mark and no other');
+  ok(map.sources['wave-ticks'] && map.sources['wave-ticks'].data.features.length > 0, 'NOAA GFS-Wave draws its own crest ticks');
+  const key = $('#flowkeys').textContent;
+  ok(key.includes('NOAA GFS-Wave') && key.includes('WAVEWATCH III da NOAA') && key.includes('mesmo vento GFS'), 'the key names NOAA GFS-Wave and whose model it is', key);
+  map.emit('click', { lngLat: { lng: -45, lat: -25 } });
+  await sleep(40);
+  const tip = ml.popups.filter((p) => p.open).pop();
+  ok(tip && tip.content.textContent.includes('o NOAA GFS-Wave é a previsão de ondas da NOAA') && tip.content.textContent.includes('National Oceanic and Atmospheric Administration') && tip.content.textContent.includes('NOAA NCEP, GFS-Wave'), 'the popup explains NOAA GFS-Wave with the agency\'s full name beside its mark', tip && tip.content.textContent);
+}
+
+async function waveDiff() {
+  const map = ml.maps[0];
+  await until(() => waveLayer(), 'the difference field');
+  ok($('button[data-layer=waves-diff]').getAttribute('aria-pressed') === 'true', '?layer=waves-diff starts pressed');
+  ok(!map.sources['wave-ticks'], 'the difference draws no crest ticks');
+  const key = $('#flowkeys').textContent;
+  ok(key.includes('mesma entrada GFS') && key.includes('concordância') && key.includes('RMSE') && key.includes('dentro de 0,2 m'), 'the difference key proves the shared GFS input and carries the agreement numbers', key);
+}
+
+async function waveDiffForcing() {
+  await sleep(700);
+  ok(!waveLayer() && !ml.maps[0].sources['wave-ticks'], 'two different GFS inputs draw no difference and no ticks');
+  ok($('#flowkeys').textContent.includes('entrada GFS diferente'), 'the key says the GFS input differs, so no comparison', $('#flowkeys').textContent);
+}
+
+async function waveScores() {
+  const map = ml.maps[0];
+  await until(() => shown($('#wave-scores')), 'the scorecard');
+  ok($('button[data-layer=waves-scores]').getAttribute('aria-pressed') === 'true', '?layer=waves-scores starts pressed');
+  ok(!waveLayer(), 'the scorecard entry paints no field');
+  ok($$('#wave-scores tbody tr').length === 3, 'the scorecard has one row per lead', $$('#wave-scores tbody tr').length);
+  ok($('#wave-scores').textContent.includes('concordância') && $('#wave-scores').textContent.includes('não é uma pontuação'), 'the scorecard says agreement, not a score', $('#wave-scores').textContent.slice(0, 120));
+  await click($('button[data-layer=water]'));
+  ok(!shown($('#wave-scores')) && $('button[data-layer=water]').getAttribute('aria-pressed') === 'true', 'another layer closes the scorecard');
+  await click($('button[data-layer=waves-scores]'));
+  ok(shown($('#wave-scores')), 'the scorecard opens again');
+  document.dispatchEvent(Object.assign(new Event('keydown', { bubbles: true }), { key: 'Escape' }));
+  await sleep(40);
+  ok(!shown($('#wave-scores')), 'Escape closes the scorecard');
+  ok(lastUrl().searchParams.get('layer') === 'off', 'closing the scorecard drops layer= from the URL', lastUrl().search);
+}
+
+async function waveMissing() {
+  await sleep(120);
+  ok($('#flowkeys').textContent.includes('sem rodada publicada'), 'a missing waves/latest.json leaves the key saying no run', $('#flowkeys').textContent);
+  ok(!waveLayer(), 'a missing artifact draws no field');
+}
+
 async function playlist() {
   const embed = 'https://open.spotify.com/embed/playlist/2hsuqvhCouatM8DtmKKl7U?theme=0';
   const btn = () => document.querySelector('[data-toggle=playlist]');
@@ -736,6 +843,16 @@ const SCENARIOS = {
   parana: { search: '?area=parana', run: parana },
   'minas-gerais': { search: '?area=minas-gerais', run: minasGerais },
   playlist: { search: '?area=floripa', run: playlist },
+  'wave-own': { search: '?area=floripa&layer=waves-ww3', run: waveOwn },
+  'wave-gfs': { search: '?area=floripa&layer=waves-gfs', run: waveGfs },
+  'wave-diff': { search: '?area=floripa&layer=waves-diff', run: waveDiff },
+  'wave-diff-forcing': { search: '?area=floripa&layer=waves-diff', run: waveDiffForcing, overrides: () => {
+    const p = 'waves/2026-12-02T00Z/gfs-wave/gsouth-0p25/index.json';
+    const index = distJson(p);
+    return { [p]: { ...index, forcing: { ...index.forcing, cycle: '2026-12-01T00Z' } } };
+  } },
+  'wave-scores': { search: '?area=floripa&layer=waves-scores', run: waveScores },
+  'wave-missing': { search: '?area=floripa&layer=waves-ww3', run: waveMissing, overrides: () => ({ 'waves/latest.json': 404 }) },
 };
 
 async function child(name) {

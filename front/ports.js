@@ -1,6 +1,7 @@
 // Why this file exists: Elm has no binding for MapLibre, WebGL, geolocation, localStorage, history,
 // the document's lang or alert, so it reaches them through ports (ADR 0007). This file starts the page
-// and carries out each of those effects Main.elm sends (js/maplibre_ffi.mjs, js/flow_layer_ffi.mjs).
+// and carries out each of those effects Main.elm sends (js/maplibre_ffi.mjs, js/flow_layer_ffi.mjs,
+// js/wave_grid_ffi.mjs).
 // Requests and focus are Elm's own (elm/http, Browser.Dom). Answers go back as plain JSON.
 import { Elm } from "./src/Main.elm";
 import * as ffi from "./js/maplibre_ffi.mjs";
@@ -23,6 +24,7 @@ const run = {
   setTrails: (c) => ffi.setTrails(c.json),
   setWaterways: (c) => ffi.setWaterways(c.json),
   setFlow: (c) => ffi.setFlow(c.json),
+  setWave: (c) => ffi.setWave(c.json),
   camera: (c) => ffi.camera(c.json),
   locate: () => ffi.locate((lat, lon) => send({ kind: "located", lat, lon }), (why) => send({ kind: "locateFailed", why: String(why) })),
   alert: (c) => ffi.alertText(c.text),

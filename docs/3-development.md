@@ -92,6 +92,36 @@ app's CI and `docker-smoke.yml`), `stats/` (the umbrella). Each writer pushes wi
 tip) and then sends `repository_dispatch: site-data-updated`, which nothing listens to any more. A directory missing from the branch just means no panel for it;
 a missing branch means none of the three.
 
+## The wave artifact (MIP-0093)
+
+`waves/latest.json` points at one run. Each model writes
+`waves/<run_init>/<model>/<arm>/index.json` and one `step-<lead>.json` per step, with `hs_cm`,
+`tp_s`, `dir_deg` (the direction the waves come **from**), `u10_cms` and `v10_cms` on a structured
+`{lon0, lat0, dx, dy, nx, ny}` grid (the centre of the south-west cell, row-major south to north,
+west to east) or an unstructured `lon`/`lat` list. `waves/<run_init>/scores.json` holds the
+per-lead agreement numbers, written by the producer because the page does not fetch every step to
+score it. Both indexes carry a `forcing` block (`source`, `cycle`, `dataset`, `wind_level`): the
+page draws each field on its own, but refuses the difference unless the two match.
+
+The producer is the next Stage A task: a daily `waves.yml` job on `[self-hosted, piabrota3]`,
+under the owner gate, runs ww3-gpu's southern Brazil example with the same GFS cycle's 10 m wind
+and fetches NOAA GFS-Wave `gsouth.0p25`. Both are WW3 and the forcing is the same, so the
+difference is the grid and its resolution, not one model being right. It publishes `waves/` to the
+`site-data` branch; the host places that branch at `site/waves` and `scripts/site_build.sh` copies
+it to `dist/waves`. Until it lands, `just dist-build --fixtures` reads `site/fixtures/waves/`.
+
+The page draws the two fields with `front/src/WaveLayer.elm` and a MapLibre custom layer,
+`front/js/wave_particles_ffi.mjs`: the height grid as a grid texture and, on the forecast layers, the
+travel as short, curved crests that move perpendicular to their span. The height grid and crests
+are clipped to the basemap's ocean mask, which excludes islands and inland water. The grid uses
+the map's projection, so the colours stay on their cells through turns and tilts. The wind layer
+(`flow_layer_ffi.mjs`) uses fine, tapered streamlines aligned with the wind. Both layers share
+advection and stroke batching in `trails_ffi.mjs` and display a still frame for reduced motion. The difference is computed in Elm (`WaveDiff.elm`) and the producer's scorecard is read
+from `WaveScores.elm`. None of it names a winner, and the popups say a forecast is not a swimming
+advisory. The layer rail names marola's own run "Marola Wave" and wears marola's badge; NOAA GFS-Wave
+wears NOAA's own logo, and both keys and popups say what each model is, with the ww3-gpu and NOAA
+sources linked.
+
 ## Health checks
 
 `site-health.yml` runs `python3 scripts/site_live_check.py` against the live site every six hours

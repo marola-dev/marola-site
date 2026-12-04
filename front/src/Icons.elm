@@ -32,6 +32,11 @@ shapes name =
             [ Path "M14 4v10.54a4 4 0 1 1-4 0V4a2 2 0 0 1 4 0Z"
             ]
 
+        "arrow" ->
+            [ Path "M7 17 17 7"
+            , Path "M7 7h10v10"
+            ]
+
         "waves" ->
             [ Path "M2 6q2.5 2 5 0t5 0 5 0 5 0"
             , Path "M2 12q2.5 2 5 0t5 0 5 0 5 0"

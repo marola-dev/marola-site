@@ -440,12 +440,18 @@ Fjalla name or numeral is what the eye lands on, Inter explains it, mono dates a
   link. The `--map-sea` colour shows until the tiles load, and it is the style's water, so the
   page's ground and the sea are one colour.
 - **Popups** (`.maplibregl-popup`): the panel shape in ink glass, 13 px, no arrow, no pointer
-  events. The beach popup (`.aspects`) has its head in Fjalla 17 px over a two-column grid of
-  readings, up to 22 rem wide. In the beach card the same grid shows without its head.
+  events, at z-index 905: a popup covers the key and the rail it opens beside, and stays under the
+  scorecard and the emergency button. The beach popup (`.aspects`) has its head in Fjalla 17 px over a two-column grid of
+  readings, up to 22 rem wide. In the beach card the same grid shows without its head. A wave
+  popup on a phone drops its longer "what this is" paragraph, which would run past the map; the key
+  keeps the one-line about and the popup keeps the note and the source.
 - **Layer rail** (`.flow`): at the top right of the map, in glass, scrolls on a map too short for
   it. Order: three toggles (beaches, trails, scuba), the trail-list button, a 1 px rule, then the
   alerts layer, bathing water and clouds. No button shows text: the word is the button's `title` and
-  its hidden label. In the current build those three layers are enabled (`Config.enabledLayers`),
+  its hidden label. Two entries wear a mark instead of a line icon: marola's own wave run wears the
+  `favicon.png` badge, and the NOAA GFS-Wave entry wears NOAA's own logo (18 px and 20 px, unaltered,
+  `front/public/vendor/noaa/`), so a visitor reads whose forecast each layer is. In the current build
+  those three layers are enabled (`Config.enabledLayers`),
   with the alerts layer first; scuba is its own toggle, so the bathing water and the dive sites can
   be on together. The wind, wave and satellite buttons not in `Layer.all` are not shipped; their
   code stays for when a layer returns. The map opens with no layer on, and a pressed layer button
@@ -453,7 +459,8 @@ Fjalla name or numeral is what the eye lands on, Inter explains it, mono dates a
 - **Layer key** (`.flowkeys`, `.flowkey`): at the bottom left, in glass, 13 rem wide (7.5 rem on
   phones, where the caption under a ramp hides; a key that is only its caption, such as bathing
   water, keeps it). A ramp 8 px high with its two ends in mono, or the fit and unfit dots, then a
-  caption. On the bathing-water layer an area with its own `data/water/<area>.json` adds one caption:
+  caption. A wave key adds the model's one-line about. On the
+  bathing-water layer an area with its own `data/water/<area>.json` adds one caption:
   the agency's points, its name from the file (`IMA/SC`, `IAT/PR`) and the bulletin's day in the
   page's short date. The alerts key draws the same triangles as the points, ALTA and MODERADA, the
   bulletin's day in the page's short date and a link to CEMADEN. On a phone it sits 72 px up, above
@@ -625,7 +632,8 @@ pages](#no-inline-style-no-script-on-content-pages)). Each layout mirrors `View/
 
 Lowercase house style, set once with `text-transform: lowercase` on `body`. The exemptions are in
 `style.css`: beach names, provider names, the agency's verbatim PROPRIA and IMPROPRIA verdict, text
-in `code`, and the text of a form field. No em dash in visible copy: use a colon, a semicolon, a
+in `code`, the text of a form field, and the wave key, popup and scorecard, which carry model names
+in their own case (Marola Wave, NOAA GFS-Wave, WAVEWATCH III). No em dash in visible copy: use a colon, a semicolon, a
 comma or a period. At most one `·` per line, and only in compact metadata.
 
 ## Motion

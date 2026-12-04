@@ -6,7 +6,11 @@
 front/ports.js	the JavaScript side of Elm's two ports: starts the page and carries out the effects Elm cannot (MapLibre, geolocation, localStorage, history, the document's lang, the player's dragged position that the CSP keeps out of inline styles, alert)
 front/js/maplibre_ffi.mjs	MapLibre GL JS is a JavaScript library with no Elm binding: its map, markers, popups, sources, layers and camera calls live here, string in, string out
 front/js/waterways_layer_ffi.mjs	the named waterways are MapLibre sources and line layers with a hover popup: the browser API Elm cannot reach, and the file stayed apart to keep maplibre_ffi.mjs within its line budget
-front/js/flow_layer_ffi.mjs	the wind and wave particles are a MapLibre custom layer: a WebGL program MapLibre calls every frame, which Elm cannot be
+front/js/overlay_ffi.mjs	the trails, the sea mask and the wave grid are textures drawn inside MapLibre's layer stack with its projection: one WebGL program, which Elm cannot be
+front/js/trails_ffi.mjs	the wind and wave particles, their fading trails and the sea mask are canvas 2D redrawn every frame with map.project and queryRenderedFeatures: browser API Elm cannot reach
+front/js/flow_layer_ffi.mjs	the wind field and its particles are a MapLibre custom layer: a WebGL program MapLibre calls every frame, which Elm cannot be
+front/js/wave_particles_ffi.mjs	the wave travel samples the forecast grid every frame and its custom layer draws that grid and the trails under the labels: WebGL and browser API Elm cannot be
+front/js/wave_grid_ffi.mjs	the crest ticks are MapLibre layers and the cell popup is DOM built from JSON under the strict CSP: MapLibre and browser API Elm cannot reach
 front/vite.config.js	Vite, which bundles the compiled Elm with ports.js, reads its configuration only as JavaScript
 front/public/vendor/	vendored third-party code, unchanged: MapLibre GL JS and PMTiles, with their licences
 scripts/front_check.js	runs the built page (compiled Elm is JavaScript) in a stub DOM and a MapLibre stub; testing a JavaScript bundle needs a JavaScript engine

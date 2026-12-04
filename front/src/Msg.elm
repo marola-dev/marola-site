@@ -11,6 +11,8 @@ import Model exposing (DayEntry)
 import Trails exposing (Trails)
 import WaterFile exposing (WaterFile)
 import Waterways exposing (Waterways)
+import WaveField
+import WaveScores
 
 
 {-| Why a request gave no data, as the footer words it (`Update.describe`).
@@ -43,6 +45,13 @@ type Msg
     | WaterFileLoaded String (Result FetchError WaterFile)
     | WaterwaysLoaded String (Result FetchError Waterways)
     | AlertsLoaded (Result FetchError Alerts.Alerts)
+    | WaveLatestLoaded (Result FetchError WaveField.Latest)
+      -- The arm the index belongs to: `own` or `gfs`.
+    | WaveIndexLoaded String (Result FetchError WaveField.Index)
+    | WaveStepLoaded String (Result FetchError WaveField.Step)
+    | WaveScoresLoaded (Result FetchError WaveScores.Scores)
+    | WaveLeadPicked Int
+    | WaveScoresClosed
     | AreaPicked String
     | DayPicked String
       -- The slider's position: -1 is each beach at its own best hour.

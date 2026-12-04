@@ -1,0 +1,10 @@
+sha256-f0e507707816ef64f2e26b424492f826e09f5a44c80c41e5620e1290a95aa254 noaa-logo-rgb-2022.svg
+byte for byte from https://aambpublicoceanservice.blob.core.windows.net/oceanserviceprod/bootstrap/img/noaa-logo-rgb-2022.svg
+(NOAA's digital logo; the source Wikimedia Commons names for File:Noaa-logo-rgb-2022.svg), fetched on 2026-12-03
+through https://upload.wikimedia.org/wikipedia/commons/5/57/Noaa-logo-rgb-2022.svg
+
+A work of the United States Government, in the public domain (17 U.S.C. 105). The emblem is also NOAA's
+registered trademark (https://www.noaa.gov/noaa-emblem-usage-and-licensing, read on 2026-12-03): it is
+never altered, and the agency's full name sits beside it. The site shows it in one place, the layer
+rail's NOAA GFS-Wave button, and that layer's key and popup name the agency. It marks whose data the
+layer is; NOAA does not endorse marola.
