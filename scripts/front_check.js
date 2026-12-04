@@ -716,7 +716,7 @@ async function waveOwn() {
   ok(!$('button[data-layer=waves-ww3] .noaa-badge') && $('button[data-layer=waves-ww3] .logo-badge'), "marola's own run wears the marola badge and no other", $('button[data-layer=waves-ww3]').childNodes.map((n) => n.className).join());
   ok(map.sources['wave-ticks'] && map.sources['wave-ticks'].data.features.length > 0, 'the crest ticks are a line source', map.sources['wave-ticks'] && map.sources['wave-ticks'].data.features.length);
   const key = $('#flowkeys').textContent;
-  ok(key.includes('Marola Wave') && key.includes('rodada') && key.includes('por enquanto') && key.includes('GFS (NOAA) + WAVEWATCH III (ww3-gpu)') && key.includes('mesmo vento GFS') && key.includes('vem de SE') && key.includes('vai para NO'), 'the key names the run, what the model is for now, the shared GFS wind and the direction', key);
+  ok(key.includes('Marola Wave') && key.includes('rodada') && key.includes('por enquanto') && key.includes('GFS (NOAA) + WAVEWATCH III (ww3-gpu)') && key.includes('Global fixture') && key.includes('vem de SE') && key.includes('vai para NO'), 'the key names the run, what the model is for now, the global grid and the direction', key);
   ok($('#wave-lead') && $$('#wave-lead option').length === 3, "the lead selector lists the run's three steps", $$('#wave-lead option').length);
   map.emit('click', { lngLat: { lng: -45, lat: -25 } });
   await sleep(40);
@@ -724,6 +724,15 @@ async function waveOwn() {
   ok(tip && tip.content.textContent.includes('Marola Wave') && /m/.test(tip.content.textContent), 'a click on the field opens its cell reading', tip && tip.content.textContent.slice(0, 80));
   ok(tip && tip.content.textContent.includes('o Marola Wave é, por enquanto') && tip.content.textContent.includes('h0ffmann/ww3-gpu'), "the popup says what Marola Wave is for now and links its source", tip && tip.content.textContent);
   ok(tip && tip.content.textContent.includes('aviso de banho'), 'the popup says a forecast is not a swimming advisory', tip && tip.content.textContent);
+  const minZoom = map.calls.findIndex((c) => c.name === 'setMinZoom' && c.args[0] === -2);
+  const fitWorld = map.calls.findIndex((c) => c.name === 'fitBounds' && c.args[0][0][0] === -180 && c.args[0][1][0] === 180);
+  ok(minZoom >= 0 && fitWorld > minZoom, 'Marola Wave lowers the zoom limit before framing the globe');
+  for (const lng of [144, -179.9, 179.9]) {
+    map.emit('click', { lngLat: { lng, lat: 15 } });
+    await sleep(20);
+    const outsideBrazil = ml.popups.filter((p) => p.open).pop();
+    ok(outsideBrazil && outsideBrazil.lngLat[0] === lng, 'a popup reads the Pacific and both sides of the antimeridian', lng);
+  }
   map.emit('click', { lngLat: { lng: -10, lat: 10 } });
   await sleep(20);
   ok(lastUrl().searchParams.get('layer') === 'waves-ww3', 'the URL keeps the layer');
@@ -778,7 +787,7 @@ async function waveScores() {
 
 async function waveMissing() {
   await sleep(120);
-  ok($('#flowkeys').textContent.includes('sem rodada publicada'), 'a missing waves/latest.json leaves the key saying no run', $('#flowkeys').textContent);
+  ok($('#flowkeys').textContent.includes('sem rodada publicada'), 'a missing global manifest leaves the key saying no run', $('#flowkeys').textContent);
   ok(!waveLayer(), 'a missing artifact draws no field');
 }
 
@@ -852,7 +861,10 @@ const SCENARIOS = {
     return { [p]: { ...index, forcing: { ...index.forcing, cycle: '2026-12-01T00Z' } } };
   } },
   'wave-scores': { search: '?area=floripa&layer=waves-scores', run: waveScores },
-  'wave-missing': { search: '?area=floripa&layer=waves-ww3', run: waveMissing, overrides: () => ({ 'waves/latest.json': 404 }) },
+  'wave-missing': { search: '?area=floripa&layer=waves-ww3', run: waveMissing, overrides: () => ({ 'waves/global/latest.json': 404 }) },
+  'wave-missing-on-regional-only': { search: '?area=floripa&layer=waves-ww3', run: waveMissing, overrides: () => ({
+    'waves/global/latest.json': distJson('waves/latest.json'),
+  }) },
 };
 
 async function child(name) {

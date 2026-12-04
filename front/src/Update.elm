@@ -104,7 +104,7 @@ flowEffects : Model -> List Effect
 flowEffects model =
     if active model then
         [ SetFlow (FlowData.json model)
-        , SetWave (WaveLayer.json model.loc model.layer model.waves)
+        , SetWave (WaveLayer.json model.loc model.layer (Model.waveState model))
         ]
 
     else
@@ -145,9 +145,16 @@ waveFetch model =
         []
 
     else
-        case model.waves of
+        case Model.waveState model of
             WavesReady run ->
                 let
+                    pathPrefix =
+                        if model.layer == Layer.WavesOwn then
+                            "global/"
+
+                        else
+                            ""
+
                     index name =
                         if name == "ww3-gpu" then
                             run.ownIndex
@@ -164,7 +171,7 @@ waveFetch model =
 
                     fetchIndex name =
                         modelRefFor name run.latest
-                            |> Maybe.map (\entry -> [ FetchWaveFile entry.index ])
+                            |> Maybe.map (\entry -> [ FetchWaveFile (pathPrefix ++ entry.index) ])
                             |> Maybe.withDefault []
 
                     fetchStep name =
@@ -172,7 +179,7 @@ waveFetch model =
                             ( Just entry, Just loaded ) ->
                                 case WaveField.stepForLead run.lead loaded of
                                     Just ref ->
-                                        [ FetchWaveFile (directoryOf entry.index ++ "/" ++ ref.file) ]
+                                        [ FetchWaveFile (pathPrefix ++ directoryOf entry.index ++ "/" ++ ref.file) ]
 
                                     Nothing ->
                                         []
@@ -219,8 +226,15 @@ waveFetch model =
                 in
                 own ++ gfs ++ scores
 
-            _ ->
-                [ FetchWaveLatest ]
+            WavesPending ->
+                if model.layer == Layer.WavesOwn then
+                    [ FetchWaveFile "global/latest.json" ]
+
+                else
+                    [ FetchWaveLatest ]
+
+            WavesNoRun ->
+                []
 
 
 currentArea : Model -> Maybe String
@@ -389,21 +403,21 @@ selectArea model area =
                 |> Maybe.withDefault Config.areaZoom
 
         -- The alert points are national: changing the area must not take the camera away from them.
-        alertsLayer =
-            model.layer == Layer.Alerts
+        keepCamera =
+            layer == Layer.Alerts || layer == Layer.WavesOwn
 
         mapEffect =
             if firstMap then
                 [ InitMap area.lon area.lat zoom ]
 
-            else if alertsLayer then
+            else if keepCamera then
                 []
 
             else
                 [ MoveCamera (Jump area.lon area.lat zoom) ]
 
         boundsEffect =
-            if alertsLayer then
+            if keepCamera then
                 []
 
             else
@@ -709,37 +723,67 @@ closeCards model =
         sync next [ url next ]
 
 
-waveLatestLoaded : Model -> Result FetchError WaveField.Latest -> ( Model, List Effect )
-waveLatestLoaded model result =
+setWaveState : Bool -> WaveState -> Model -> Model
+setWaveState global state model =
+    if global then
+        { model | globalWaves = state }
+
+    else
+        { model | waves = state }
+
+
+waveLatestLoaded : Bool -> Model -> Result FetchError WaveField.Latest -> ( Model, List Effect )
+waveLatestLoaded global model result =
     case result of
         Err _ ->
-            ( { model | waves = WavesNoRun }, [] )
+            ( setWaveState global WavesNoRun model, [] )
 
         Ok latest ->
             let
+                models =
+                    if global then
+                        List.filter (\entry -> entry.model == "ww3-gpu" && entry.arm == "global-1deg") latest.models
+
+                    else
+                        latest.models
+
+                state =
+                    if global && List.isEmpty models then
+                        WavesNoRun
+
+                    else
+                        WavesReady
+                            { latest = { latest | models = models }
+                            , ownIndex = Nothing
+                            , ownStep = Nothing
+                            , gfsIndex = Nothing
+                            , gfsStep = Nothing
+                            , lead = 24
+                            , scores = Nothing
+                            , scoresMissing = False
+                            }
+
                 next =
-                    { model
-                        | waves =
-                            WavesReady
-                                { latest = latest
-                                , ownIndex = Nothing
-                                , ownStep = Nothing
-                                , gfsIndex = Nothing
-                                , gfsStep = Nothing
-                                , lead = 24
-                                , scores = Nothing
-                                , scoresMissing = False
-                                }
-                    }
+                    setWaveState global state model
             in
-            ( next, waveFetch next )
+            if global == (model.layer == Layer.WavesOwn) then
+                ( next, waveFetch next )
+
+            else
+                ( next, [] )
 
 
-withRun : Model -> (WaveRun -> WaveRun) -> Model
-withRun model change =
-    case model.waves of
+withRun : Bool -> Model -> (WaveRun -> WaveRun) -> Model
+withRun global model change =
+    case
+        if global then
+            model.globalWaves
+
+        else
+            model.waves
+    of
         WavesReady run ->
-            { model | waves = WavesReady (change run) }
+            setWaveState global (WavesReady (change run)) model
 
         _ ->
             model
@@ -748,50 +792,82 @@ withRun model change =
 waveIndexLoaded : Model -> String -> Result FetchError WaveField.Index -> ( Model, List Effect )
 waveIndexLoaded model arm result =
     let
-        next =
-            withRun model
-                (\run ->
-                    if arm == "own" then
-                        { run | ownIndex = Result.toMaybe result }
+        global =
+            arm == "global"
 
-                    else
-                        { run | gfsIndex = Result.toMaybe result }
-                )
+        loaded =
+            Result.toMaybe result
+
+        next =
+            if global && not (Maybe.withDefault False (Maybe.map (\index -> index.model == "ww3-gpu" && index.arm == "global-1deg" && WaveField.isGlobal index.grid) loaded)) then
+                setWaveState True WavesNoRun model
+
+            else
+                withRun global
+                    model
+                    (\run ->
+                        if arm == "gfs" then
+                            { run | gfsIndex = loaded }
+
+                        else
+                            { run | ownIndex = loaded }
+                    )
     in
-    ( next, waveFetch next )
+    if loaded /= Nothing && global == (model.layer == Layer.WavesOwn) then
+        ( next, waveFetch next )
+
+    else
+        ( next, [] )
 
 
 waveStepLoaded : Model -> String -> Result FetchError WaveField.Step -> ( Model, List Effect )
 waveStepLoaded model arm result =
     let
-        next =
-            withRun model
-                (\run ->
-                    if arm == "own" then
-                        { run | ownStep = Result.toMaybe result }
+        global =
+            arm == "global"
 
-                    else
-                        { run | gfsStep = Result.toMaybe result }
-                )
+        loaded =
+            Result.toMaybe result
+
+        next =
+            if global && not (Maybe.withDefault False (Maybe.map (\step -> WaveField.isGlobal step.grid) loaded)) then
+                setWaveState True WavesNoRun model
+
+            else
+                withRun global
+                    model
+                    (\run ->
+                        if arm == "gfs" then
+                            { run | gfsStep = loaded }
+
+                        else
+                            { run | ownStep = loaded }
+                    )
     in
-    sync next (waveFetch next ++ flowEffects next)
+    if loaded /= Nothing && global == (model.layer == Layer.WavesOwn) then
+        sync next (waveFetch next ++ flowEffects next)
+
+    else
+        ( next, [] )
 
 
 waveScoresLoaded : Model -> Result FetchError WaveScores.Scores -> ( Model, List Effect )
 waveScoresLoaded model result =
     case result of
         Ok scores ->
-            ( withRun model (\run -> { run | scores = Just scores, scoresMissing = False }), [] )
+            ( withRun False model (\run -> { run | scores = Just scores, scoresMissing = False }), [] )
 
         Err _ ->
-            ( withRun model (\run -> { run | scoresMissing = True }), [] )
+            ( withRun False model (\run -> { run | scoresMissing = True }), [] )
 
 
 waveLeadPicked : Model -> Int -> ( Model, List Effect )
 waveLeadPicked model lead =
     let
         next =
-            withRun model (\run -> { run | lead = max 0 lead, ownStep = Nothing, gfsStep = Nothing })
+            withRun (model.layer == Layer.WavesOwn)
+                model
+                (\run -> { run | lead = max 0 lead, ownStep = Nothing, gfsStep = Nothing })
     in
     sync next (waveFetch next ++ flowEffects next)
 
@@ -891,8 +967,8 @@ fitAlerts model =
                 ( model, [] )
 
 
-{-| El Nino needs the Pacific in view, below the area's own minimum zoom; the alerts need the
-country; every other layer hands the view back to the beaches.
+{-| El Niño and Marola Wave use wider views below the area's minimum zoom. Alerts frame the
+country. Returning from a wider layer hands the view back to the beaches.
 -}
 zoomForLayer : Model -> ( Model, List Effect )
 zoomForLayer model =
@@ -900,14 +976,20 @@ zoomForLayer model =
         nino =
             model.layer == Layer.Elnino
 
+        global =
+            model.layer == Layer.WavesOwn
+
+        wide =
+            nino || global
+
         leavingAlerts =
             model.alertsFitted && model.layer /= Layer.Alerts
 
         base =
-            { model | zoomedOut = nino, alertsFitted = model.alertsFitted && not leavingAlerts }
+            { model | zoomedOut = wide, alertsFitted = model.alertsFitted && not leavingAlerts }
 
         minZoom =
-            if nino == model.zoomedOut then
+            if global || (not wide && not model.zoomedOut) then
                 []
 
             else
@@ -923,7 +1005,10 @@ zoomForLayer model =
                 ]
 
         ninoView =
-            if nino && not model.zoomedOut then
+            if global then
+                [ MoveCamera (FitWorld base.reducedMotion) ]
+
+            else if nino then
                 [ MoveCamera (Pacific base.reducedMotion) ]
 
             else
@@ -937,7 +1022,7 @@ zoomForLayer model =
                 ( base, [] )
 
         beachView =
-            if not nino && leavingAlerts then
+            if not wide && (leavingAlerts || model.zoomedOut) then
                 case Maybe.andThen MapView.beachBounds afterAlerts.board of
                     Just ( ( w, s ), ( e, n ) ) ->
                         [ MoveCamera (Fit w s e n 40 13 afterAlerts.reducedMotion) ]
@@ -1133,7 +1218,7 @@ mapEvent model kind arg =
                     { model | map = MapReady }
 
                 ( next, effects ) =
-                    if model.layer == Layer.Alerts then
+                    if model.layer == Layer.Alerts || model.layer == Layer.WavesOwn then
                         zoomForLayer ready
 
                     else
@@ -1207,6 +1292,12 @@ init env =
       }
     , List.map FetchCatalog Language.all
         ++ (FetchAlerts :: FetchWaveLatest :: List.map FetchWaterways waterwayFiles)
+        ++ (if layer == Layer.WavesOwn then
+                [ FetchWaveFile "global/latest.json" ]
+
+            else
+                []
+           )
     )
 
 
@@ -1267,7 +1358,10 @@ update message model =
             alertsLoaded model result
 
         WaveLatestLoaded result ->
-            waveLatestLoaded model result
+            waveLatestLoaded False model result
+
+        WaveGlobalLatestLoaded result ->
+            waveLatestLoaded True model result
 
         WaveIndexLoaded arm result ->
             waveIndexLoaded model arm result

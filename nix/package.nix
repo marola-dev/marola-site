@@ -122,7 +122,10 @@ stdenv.mkDerivation {
     runHook postInstall
   '';
 
-  passthru = { inherit pages server; };
+  passthru = {
+    inherit pages server;
+    wavePostgres = true;
+  };
 
   meta = {
     description = "marola.dev: the swim map, its static pages and its Haskell server";

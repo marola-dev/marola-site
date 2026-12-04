@@ -4,6 +4,7 @@ module WaveDiffTests exposing (suite)
 hand-computed pair, and the two class edges.
 -}
 
+import Array
 import Expect
 import Test exposing (Test, describe, test)
 import WaveDiff
@@ -15,11 +16,11 @@ step hs dirs =
     { validTime = "2026-12-02T03:00:00Z"
     , leadH = 3
     , grid = Structured { lon0 = -49.0, lat0 = -30.0, dx = 0.25, dy = 0.25, nx = 2, ny = 2 }
-    , hsCm = hs
-    , tpS = [ Just 9.0, Just 10.0, Just 11.0, Just 12.0 ]
-    , dirDeg = dirs
-    , u10Cms = [ Just 400.0, Just 400.0, Just 400.0, Just 400.0 ]
-    , v10Cms = [ Just -100.0, Just -100.0, Just -100.0, Just -100.0 ]
+    , hsCm = Array.fromList hs
+    , tpS = Array.fromList [ Just 9.0, Just 10.0, Just 11.0, Just 12.0 ]
+    , dirDeg = Array.fromList dirs
+    , u10Cms = Array.fromList [ Just 400.0, Just 400.0, Just 400.0, Just 400.0 ]
+    , v10Cms = Array.fromList [ Just -100.0, Just -100.0, Just -100.0, Just -100.0 ]
     }
 
 

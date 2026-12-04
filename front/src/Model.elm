@@ -1,4 +1,4 @@
-module Model exposing (AlertsState(..), DayEntry, MapState(..), Model, Panel(..), Status(..), TrailsFile(..), WaterFileState(..), WaterwaysState(..), WaveRun, WaveState(..), beaches, initial, lagoonWater, trails, waterways)
+module Model exposing (AlertsState(..), DayEntry, MapState(..), Model, Panel(..), Status(..), TrailsFile(..), WaterFileState(..), WaterwaysState(..), WaveRun, WaveState(..), beaches, initial, lagoonWater, trails, waterways, waveState)
 
 import Alerts
 import Area exposing (Area)
@@ -128,6 +128,7 @@ type alias Model =
     , selectedAlert : Maybe String
     , waterways : WaterwaysState
     , waves : WaveState
+    , globalWaves : WaveState
     , loreOpen : Bool
     , blurbOpen : Bool
     , sosOpen : Bool
@@ -198,6 +199,7 @@ initial loc path query reducedMotion =
     , selectedAlert = Nothing
     , waterways = WaterwaysPending
     , waves = WavesPending
+    , globalWaves = WavesPending
     , loreOpen = False
     , blurbOpen = False
     , sosOpen = False
@@ -400,3 +402,12 @@ lagoonWater model =
 
         _ ->
             []
+
+
+waveState : Model -> WaveState
+waveState model =
+    if model.layer == Layer.WavesOwn then
+        model.globalWaves
+
+    else
+        model.waves

@@ -1,13 +1,14 @@
 -- | Record the completed artifacts for each forecast model in an MLflow experiment.
-module Marola.Tools.WaveTrack (main, syncMain) where
+module Marola.Tools.WaveTrack (main, syncMain, importMain, publishMain) where
 
+import Control.Exception (bracket, finally)
 import Control.Monad (forM, forM_, unless, when)
 import Data.Aeson qualified as A
 import Data.Aeson.Types (Pair, Parser, parseEither)
 import Data.ByteString (ByteString)
 import Data.ByteString.Lazy qualified as BL
 import Data.Char (isAlphaNum, isAscii)
-import Data.List (nub)
+import Data.List (nub, sortOn)
 import Data.Maybe (fromMaybe)
 import Data.Text (Text)
 import Data.Text qualified as T
@@ -15,6 +16,8 @@ import Data.Text.Encoding (encodeUtf8)
 import Data.Text.IO qualified as TIO
 import Data.Time (UTCTime, defaultTimeLocale, formatTime, parseTimeM)
 import Data.Time.Clock.POSIX (getPOSIXTime)
+import Database.PostgreSQL.Simple qualified as PG
+import Database.PostgreSQL.Simple.Types (Binary (..), Only (..))
 import Marola.Tools.Client qualified as C
 import Network.HTTP.Client qualified as H
 import System.Directory (canonicalizePath, createDirectoryIfMissing, doesDirectoryExist, doesFileExist, renameDirectory, renameFile)
@@ -268,6 +271,53 @@ publish staging public cycle manifest files = do
   BL.writeFile latest manifest
   renameFile latest (public </> "latest.json")
 
+requireGlobal :: [Input] -> IO ()
+requireGlobal inputs =
+  case inputs of
+    [(_, index, _)]
+      | index.model == "ww3-gpu" && index.arm == "global-1deg" ->
+          unless (parseEither globalGrid index.grid == Right True) (die "wave-sync: expected a full-world 1-degree WW3 grid")
+    _ -> die "wave-sync: expected one global WW3 forecast"
+  where
+    globalGrid = A.withObject "global grid" $ \grid -> do
+      kind <- grid A..: "type"
+      nx <- grid A..: "nx"
+      ny <- grid A..: "ny"
+      lon <- grid A..: "lon0"
+      lat <- grid A..: "lat0"
+      dx <- grid A..: "dx"
+      dy <- grid A..: "dy"
+      pure
+        ( kind == ("structured" :: Text)
+            && nx == (360 :: Int)
+            && dx == (1 :: Double)
+            && dy == (1 :: Double)
+            && lon >= (-180 :: Double)
+            && lon <= -179.5
+            && lat >= (-90 :: Double)
+            && lat <= -85
+            && lat + fromIntegral (ny - 1 :: Int) >= 85
+            && lat + fromIntegral (ny - 1) <= 90
+        )
+
+syncForecast :: String -> Text -> FilePath -> FilePath -> FilePath -> ([Input] -> IO ()) -> IO ()
+syncForecast url experimentName staging remote public validate = do
+  (cycle, manifest, inputs) <- loadCycle remote
+  newTime <- cycleTime cycle
+  let publicManifest = public </> "latest.json"
+  exists <- doesFileExist publicManifest
+  live <- if exists then Just <$> readArtifact public "latest.json" else pure Nothing
+  previous <- traverse (\bytes -> decode parseCycle bytes >>= cycleTime) live
+  if maybe False (> newTime) previous || live == Just manifest
+    then TIO.putStrLn ("wave-sync: deployed cycle is current at " <> T.pack public)
+    else do
+      when (previous == Just newTime) (die "wave-sync: a candidate changes the current immutable cycle")
+      validate inputs
+      files <- checkedFiles inputs
+      trackCycle url experimentName cycle manifest inputs
+      publish staging public cycle manifest files
+      TIO.putStrLn ("wave-sync: published " <> cycle.initTime <> " at " <> T.pack public)
+
 syncMain :: [String] -> IO ()
 syncMain [repository, url, publicDir, workDir, experimentName] = do
   public <- canonicalizePath publicDir
@@ -275,24 +325,91 @@ syncMain [repository, url, publicDir, workDir, experimentName] = do
     let checkout = staging </> "candidate"
         remote = checkout </> "waves"
     callProcess "git" ["clone", "--quiet", "--depth=1", "--filter=blob:none", "--sparse", "--branch", "site-data", "--", repository, checkout]
-    callProcess "git" ["-C", checkout, "sparse-checkout", "set", "waves"]
-    available <- doesFileExist (remote </> "latest.json")
-    if not available
-      then putStrLn "wave-sync: no candidate manifest"
+    syncForecast url experimentName staging remote public requireComparable
+syncMain _ = die "usage: marola-tools wave-sync <site-data-git-url> <tracking-url> <public-wave-dir> <private-work-dir> <experiment-name>"
+
+data Feed = Regional | Global
+
+feedName :: Feed -> Text
+feedName Regional = "regional"
+feedName Global = "global"
+
+feedOf :: String -> IO Feed
+feedOf "regional" = pure Regional
+feedOf "global" = pure Global
+feedOf _ = die "expected the regional or global wave feed"
+
+validateFeed :: Feed -> [Input] -> IO ()
+validateFeed Regional = requireComparable
+validateFeed Global = requireGlobal
+
+withDatabase :: String -> (PG.Connection -> IO a) -> IO a
+withDatabase dsn = bracket (PG.connectPostgreSQL (encodeUtf8 (T.pack dsn))) PG.close
+
+createArchive :: PG.Connection -> IO ()
+createArchive connection = do
+  -- An advisory lock serializes concurrent first imports while the schema is created.
+  _ <- PG.query_ connection "SELECT 1::integer FROM pg_advisory_xact_lock(829352530)" :: IO [Only Int]
+  _ <-
+    PG.execute_
+      connection
+      "CREATE TABLE IF NOT EXISTS marola_wave_cycles \
+      \(feed text NOT NULL CHECK (feed IN ('regional', 'global')), run_init text NOT NULL, \
+      \ manifest bytea NOT NULL, imported_at timestamptz NOT NULL DEFAULT now(), PRIMARY KEY (feed, run_init))"
+  _ <-
+    PG.execute_
+      connection
+      "CREATE TABLE IF NOT EXISTS marola_wave_artifacts \
+      \(feed text NOT NULL, run_init text NOT NULL, path text NOT NULL, payload bytea NOT NULL, \
+      \ PRIMARY KEY (feed, run_init, path), FOREIGN KEY (feed, run_init) REFERENCES marola_wave_cycles)"
+  _ <-
+    PG.execute_
+      connection
+      "CREATE OR REPLACE VIEW marola_wave_steps AS \
+      \ SELECT feed, run_init, path, convert_from(payload, 'UTF8')::jsonb AS field \
+      \ FROM marola_wave_artifacts WHERE path LIKE '%/step-%.json'"
+  pure ()
+
+importMain :: [String] -> IO ()
+importMain [dsn, feedArg, directory] = do
+  feed <- feedOf feedArg
+  (cycle, manifest, inputs) <- loadCycle directory
+  _ <- cycleTime cycle
+  validateFeed feed inputs
+  files <- sortOn fst <$> checkedFiles inputs
+  let key = (feedName feed, cycle.initTime)
+      archived = [(path, Binary (BL.toStrict payload)) | (path, payload) <- files]
+      exactManifest = Binary (BL.toStrict manifest)
+  withDatabase dsn $ \connection -> PG.withTransaction connection $ do
+    createArchive connection
+    inserted <- PG.execute connection "INSERT INTO marola_wave_cycles (feed, run_init, manifest) VALUES (?, ?, ?) ON CONFLICT DO NOTHING" (feedName feed, cycle.initTime, exactManifest)
+    if inserted == 1
+      then do
+        _ <- PG.executeMany connection "INSERT INTO marola_wave_artifacts (feed, run_init, path, payload) VALUES (?, ?, ?, ?)" [(feedName feed, cycle.initTime, path, payload) | (path, payload) <- archived]
+        pure ()
       else do
-        (cycle, manifest, inputs) <- loadCycle remote
-        newTime <- cycleTime cycle
-        let latest = public </> "latest.json"
-        hasLive <- doesFileExist latest
-        live <- if hasLive then Just <$> readArtifact public "latest.json" else pure Nothing
-        previous <- traverse (\bytes -> decode parseCycle bytes >>= cycleTime) live
-        if maybe False (> newTime) previous || live == Just manifest
-          then putStrLn "wave-sync: deployed cycle is current"
-          else do
-            when (previous == Just newTime) (die "wave-sync: a candidate changes the current immutable cycle")
-            requireComparable inputs
-            files <- checkedFiles inputs
-            trackCycle url (T.pack experimentName) cycle manifest inputs
-            publish staging public cycle manifest files
-            TIO.putStrLn ("wave-sync: published " <> cycle.initTime)
-syncMain _ = die "usage: marola-tools wave-sync <repository> <tracking-url> <public-dir> <work-dir> <experiment-name>"
+        previous <- PG.query connection "SELECT manifest FROM marola_wave_cycles WHERE feed = ? AND run_init = ?" key
+        previousFiles <- PG.query connection "SELECT path, payload FROM marola_wave_artifacts WHERE feed = ? AND run_init = ? ORDER BY path COLLATE \"C\"" key
+        unless (previous == [Only exactManifest] && previousFiles == archived) (die "wave-import: the archived cycle has different artifacts")
+  TIO.putStrLn ("wave-import: archived " <> feedName feed <> " " <> cycle.initTime)
+importMain _ = die "usage: marola-tools wave-import <postgres-conninfo> <regional|global> <wave-dir>"
+
+publishMain :: [String] -> IO ()
+publishMain [dsn, url, publicDir, workDir, experimentName] = withDatabase dsn $ \connection -> do
+  present <- PG.query_ connection "SELECT to_regclass('public.marola_wave_cycles') IS NOT NULL" :: IO [Only Bool]
+  when (present == [Only True]) $ do
+    public <- canonicalizePath publicDir
+    let publishFeed feed target = do
+          newest <- PG.query connection "SELECT run_init, manifest FROM marola_wave_cycles WHERE feed = ? ORDER BY run_init DESC LIMIT 1" (Only (feedName feed))
+          forM_ newest $ \(runInit, Binary manifest) -> withTempDirectory workDir "waves-pg-" $ \staging -> do
+            createDirectoryIfMissing True target
+            let candidate = staging </> "candidate"
+            files <- PG.query connection "SELECT path, payload FROM marola_wave_artifacts WHERE feed = ? AND run_init = ?" (feedName feed, runInit :: Text)
+            forM_ (("latest.json", Binary manifest) : files) $ \(path, Binary payload) -> do
+              unless (all safePart (T.splitOn "/" path)) (die "wave-publish: invalid archive path")
+              let destination = candidate </> T.unpack path
+              createDirectoryIfMissing True (takeDirectory destination)
+              BL.writeFile destination (BL.fromStrict payload)
+            syncForecast url (T.pack experimentName) staging candidate target (validateFeed feed)
+    publishFeed Regional public `finally` publishFeed Global (public </> "global")
+publishMain _ = die "usage: marola-tools wave-publish <postgres-conninfo> <tracking-url> <public-wave-dir> <private-work-dir> <experiment-name>"

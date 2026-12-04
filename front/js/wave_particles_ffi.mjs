@@ -7,6 +7,8 @@ import { createParticles, createSeaMask, createTrails, followView, pixelRatio, r
 import { rampPixels, texture } from "./flow_layer_ffi.mjs";
 
 const STYLE = { crest: true, width: 1.2, alpha: 0.92, color: "#f0fbff" };
+export const wrapColumn = (i, width) => ((i % width) + width) % width;
+
 const FLOOR = 20; // cm: below it there is no travel to show
 
 function valueAt(field, n) {
@@ -31,17 +33,16 @@ export function fieldPixels(field) {
     px[i + 3] = field.kind === "wave-diff" ? Math.min(255, Math.round(Math.abs(t - 0.5) * 2 * 255 * 1.6)) : 255;
     has[n] = 1;
   }
-  for (let grew = true; grew;) {
-    grew = false;
-    for (let n = 0; n < cells; n++) {
-      if (has[n]) continue;
-      const near = [n % w ? n - 1 : -1, n % w < w - 1 ? n + 1 : -1, n - w, n + w].filter((m) => m >= 0 && m < cells && has[m]);
-      if (!near.length) continue;
-      const i = at(n);
-      for (let c = 0; c < 3; c++) px[i + c] = near.reduce((sum, m) => sum + px[at(m) + c], 0) / near.length;
-      has[n] = 1;
-      grew = true;
-    }
+  // Only the immediately adjacent transparent cells contribute to a filtered coast pixel.
+  for (let n = 0; n < cells; n++) {
+    if (has[n]) continue;
+    const x = n % w, row = n - x;
+    const left = field.periodic ? row + wrapColumn(x - 1, w) : x ? n - 1 : -1;
+    const right = field.periodic ? row + wrapColumn(x + 1, w) : x < w - 1 ? n + 1 : -1;
+    const near = [left, right, n - w, n + w].filter((m) => m >= 0 && m < cells && has[m]);
+    if (!near.length) continue;
+    const i = at(n);
+    for (let c = 0; c < 3; c++) px[i + c] = near.reduce((sum, m) => sum + px[at(m) + c], 0) / near.length;
   }
   return px;
 }
@@ -50,13 +51,13 @@ export function fieldPixels(field) {
 function sampler(field) {
   const g = field.grid, w = g.nx;
   const cell = (i, j) => {
-    if (i < 0 || i >= w || j < 0 || j >= g.ny) return null;
-    const n = j * w + i;
+    if ((!field.periodic && (i < 0 || i >= w)) || j < 0 || j >= g.ny) return null;
+    const n = j * w + (field.periodic ? wrapColumn(i, w) : i);
     return field.hs_cm[n] == null || !Number.isFinite(field.dir_deg[n]) ? null : { hs: field.hs_cm[n], dir: field.dir_deg[n] };
   };
   return (lon, lat) => {
     const fx = (lon - g.lon0) / g.dx, fy = (lat - g.lat0) / g.dy;
-    if (fx < -0.5 || fx > w - 0.5 || fy < -0.5 || fy > g.ny - 0.5) return null;
+    if ((!field.periodic && (fx < -0.5 || fx > w - 0.5)) || fy < -0.5 || fy > g.ny - 0.5) return null;
     const i = Math.floor(fx), j = Math.floor(fy), tx = fx - i, ty = fy - j;
     const corners = [[cell(i, j), (1 - tx) * (1 - ty)], [cell(i + 1, j), tx * (1 - ty)], [cell(i, j + 1), (1 - tx) * ty], [cell(i + 1, j + 1), tx * ty]];
     let weight = 0, hs = 0, east = 0, north = 0;
@@ -75,7 +76,8 @@ function sampler(field) {
 
 function gridBox(field) {
   const g = field.grid;
-  return [g.lon0 - g.dx / 2, g.lat0 - g.dy / 2, g.lon0 + (g.nx - 0.5) * g.dx, g.lat0 + (g.ny - 0.5) * g.dy];
+  return [field.periodic ? -180 : g.lon0 - g.dx / 2, g.lat0 - g.dy / 2,
+    field.periodic ? 180 : g.lon0 + (g.nx - 0.5) * g.dx, g.lat0 + (g.ny - 0.5) * g.dy];
 }
 
 /** The custom layer of a structured field: the height grid and its travel. */
@@ -118,6 +120,7 @@ export function createWaveFieldLayer(map, id) {
       if (dirty) {
         if (gridTex) gl.deleteTexture(gridTex);
         gridTex = texture(gl, field.w, field.h, fieldPixels(field));
+        if (field.periodic) gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.REPEAT);
         dirty = false;
         fresh = true;
       }
@@ -141,7 +144,7 @@ export function createWaveFieldLayer(map, id) {
       const k = field.grid;
       overlay.draw({ tex: gridTex, matrix: options.defaultProjectionData.mainMatrix, box: [field.x0, field.y0, field.x1, field.y1],
         grid: [k.lon0 - k.dx / 2, k.lat0 + (k.ny - 0.5) * k.dy, k.dx * k.nx, k.dy * k.ny], edge: [1 / field.w, 1 / field.h],
-        opacity: field.kind === "wave-diff" ? 0.85 : 0.64, mask: maskTex, masked: true });
+        opacity: field.kind === "wave-diff" ? 0.85 : 0.64, periodic: field.periodic, mask: maskTex, masked: true });
       if (travel) overlay.draw({ tex: trailTex.tex, mask: maskTex, masked: true });
       if (travel && !still && !document.hidden) map.triggerRepaint();
     },

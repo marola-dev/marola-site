@@ -226,7 +226,10 @@ incomingOf kind =
 
 armOf : String -> String
 armOf path =
-    if String.contains "/gfs-wave/" path then
+    if String.startsWith "global/" path then
+        "global"
+
+    else if String.contains "/gfs-wave/" path then
         "gfs"
 
     else
@@ -276,7 +279,10 @@ answered request result =
             WaveLatestLoaded (decode WaveField.latestDecoder)
 
         WaveFile path ->
-            if String.endsWith "/scores.json" path then
+            if path == "global/latest.json" then
+                WaveGlobalLatestLoaded (decode WaveField.latestDecoder)
+
+            else if String.endsWith "/scores.json" path then
                 WaveScoresLoaded (decode WaveScores.decoder)
 
             else if String.endsWith "/index.json" path then

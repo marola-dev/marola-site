@@ -11,6 +11,7 @@ module WaveField exposing
     , compassKey
     , decoder
     , encodeGrid
+    , isGlobal
     , latestDecoder
     , meanDirection
     , nameKey
@@ -32,6 +33,7 @@ second, all quantised by the producer.
 
 -}
 
+import Array exposing (Array)
 import Dec exposing (required)
 import Json.Decode as D exposing (Decoder)
 import Json.Encode as E
@@ -66,11 +68,11 @@ type alias Step =
     { validTime : String
     , leadH : Int
     , grid : Grid
-    , hsCm : List (Maybe Float)
-    , tpS : List (Maybe Float)
-    , dirDeg : List (Maybe Float)
-    , u10Cms : List (Maybe Float)
-    , v10Cms : List (Maybe Float)
+    , hsCm : Array (Maybe Float)
+    , tpS : Array (Maybe Float)
+    , dirDeg : Array (Maybe Float)
+    , u10Cms : Array (Maybe Float)
+    , v10Cms : Array (Maybe Float)
     }
 
 
@@ -290,7 +292,7 @@ stepDecoder =
                         pointCount step.grid
 
                     same list =
-                        List.length list == n
+                        Array.length list == n
                 in
                 if same step.hsCm && same step.tpS && same step.dirDeg && same step.u10Cms && same step.v10Cms then
                     D.succeed step
@@ -300,9 +302,9 @@ stepDecoder =
             )
 
 
-arrayDecoder : Decoder (List (Maybe Float))
+arrayDecoder : Decoder (Array (Maybe Float))
 arrayDecoder =
-    D.list (D.nullable D.float)
+    D.array (D.nullable D.float)
 
 
 pointCount : Grid -> Int
@@ -348,14 +350,9 @@ listAt index list =
     List.head (List.drop index list)
 
 
-nth : Int -> List (Maybe Float) -> Maybe Float
-nth index list =
-    case listAt index list of
-        Just (Just value) ->
-            Just value
-
-        _ ->
-            Nothing
+nth : Int -> Array (Maybe Float) -> Maybe Float
+nth index values =
+    Array.get index values |> Maybe.withDefault Nothing
 
 
 {-| The cell's numbers, or nothing when any of them is missing (a land cell).
@@ -400,6 +397,27 @@ stepForLead lead index =
             Nothing
 
 
+isGlobal : Grid -> Bool
+isGlobal grid =
+    case grid of
+        Structured g ->
+            abs (g.dx * toFloat g.nx - 360)
+                < 0.000001
+                && g.dy
+                > 0
+                && g.lat0
+                - g.dy
+                / 2
+                <= -60
+                && g.lat0
+                + (toFloat g.ny - 0.5)
+                * g.dy
+                >= 60
+
+        Unstructured _ ->
+            False
+
+
 {-| The field texture's box in Mercator unit space: north-west to south-east, cell centres at the
 edges.
 -}
@@ -408,9 +426,19 @@ box grid =
     case grid of
         Structured g ->
             Just
-                { x0 = Mercator.x (g.lon0 - g.dx / 2)
+                { x0 =
+                    if isGlobal grid then
+                        0
+
+                    else
+                        Mercator.x (g.lon0 - g.dx / 2)
                 , y0 = Mercator.y (g.lat0 + (toFloat g.ny - 0.5) * g.dy)
-                , x1 = Mercator.x (g.lon0 + (toFloat g.nx - 0.5) * g.dx)
+                , x1 =
+                    if isGlobal grid then
+                        1
+
+                    else
+                        Mercator.x (g.lon0 + (toFloat g.nx - 0.5) * g.dx)
                 , y1 = Mercator.y (g.lat0 - g.dy / 2)
                 }
 

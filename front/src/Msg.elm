@@ -46,6 +46,7 @@ type Msg
     | WaterwaysLoaded String (Result FetchError Waterways)
     | AlertsLoaded (Result FetchError Alerts.Alerts)
     | WaveLatestLoaded (Result FetchError WaveField.Latest)
+    | WaveGlobalLatestLoaded (Result FetchError WaveField.Latest)
       -- The arm the index belongs to: `own` or `gfs`.
     | WaveIndexLoaded String (Result FetchError WaveField.Index)
     | WaveStepLoaded String (Result FetchError WaveField.Step)

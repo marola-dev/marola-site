@@ -133,6 +133,7 @@ fieldJson locale index step =
             , ( "hs_cm", E.list (\i -> nullable (Maybe.map .hsCm (WaveField.reading step i))) (List.range 0 (count - 1)) )
             , ( "tp_s", E.list (\i -> nullable (Maybe.map .tpS (WaveField.reading step i))) (List.range 0 (count - 1)) )
             , ( "dir_deg", E.list (\i -> nullable (Maybe.map .dirDeg (WaveField.reading step i))) (List.range 0 (count - 1)) )
+            , ( "periodic", E.bool (WaveField.isGlobal step.grid) )
             , ( "max_m", E.float Config.waveMaxM )
             , ( "ramp", E.list E.string Config.waveForecastRamp )
             , ( "ticks", E.list (E.list E.float) (WaveTicks.segments { every = tickEvery step.grid, minHsCm = 30 } step) )
@@ -162,7 +163,7 @@ tickEvery : Grid -> Int
 tickEvery grid =
     case grid of
         Structured _ ->
-            2
+            max 2 (ceiling (toFloat (WaveField.pointCount grid) / 800))
 
         Unstructured _ ->
             6
