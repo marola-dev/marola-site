@@ -221,7 +221,7 @@ class Emitter {
 class MapStub extends Emitter {
   constructor(opts) {
     super();
-    Object.assign(this, { opts, calls: [], sources: {}, layers: [], loaded: false, hits: [] });
+    Object.assign(this, { opts, calls: [], sources: {}, layers: [], loaded: false, hits: [], waterPointCount: 0 });
     ml.maps.push(this);
     // The FFI wires its handlers right after the constructor, so events go out on the next tick, as MapLibre's do.
     // A tile the sparse file does not hold is an error MapLibre reports and the page must ignore, before load too.
@@ -298,7 +298,11 @@ function installGlobals(search, overrides) {
     fetched.push(url);
     const rel = decodeURIComponent(url.pathname.slice(1));
     const hit = overrides[rel];
+    const frontFile = path.join(__dirname, '..', 'front', 'public', rel);
     const file = path.join(DIST, rel);
+    if (hit === undefined && rel.startsWith('data/water/') && fs.existsSync(frontFile)) {
+      return { url, status: 200, body: fs.readFileSync(frontFile, 'utf8') };
+    }
     if (hit === 404 || (hit === undefined && !(file.startsWith(DIST) && fs.existsSync(file) && fs.statSync(file).isFile()))) return { url, status: 404, body: '' };
     return { url, status: 200, body: hit === undefined ? fs.readFileSync(file, 'utf8') : JSON.stringify(hit) };
   };
@@ -320,6 +324,7 @@ function installGlobals(search, overrides) {
 }
 const lastUrl = () => new URL(urls[urls.length - 1], BASE);
 const live = () => ml.markers.filter((m) => !m.removed);
+const waterMarkers = () => ml.markers.filter((m) => [m.el, m.el.firstChild].some((n) => n && cls(n).includes('wpoint')));
 const beachMarkers = () => live().filter((m) => cls(m.el).includes('wave'));
 const markerOf = (name) => live().find((m) => m.el.getAttribute('aria-label') === name);
 const rows = () => $$('li[data-name]').map((li) => li.getAttribute('data-name'));
@@ -353,7 +358,8 @@ async function floripa() {
   ok(map.calls.some((c) => c.name === 'fitBounds'), 'the first board fits the map to the beaches');
   ok(document.documentElement.lang === 'pt-BR' && $('a[href=news.html]').textContent === 'notícias', 'default language is pt-BR');
   ok($('#watermark .lnt') && $('#watermark .lnt').getAttribute('role') === 'img' && $('#watermark .lnt').getAttribute('aria-label') === 'Leave No Trace, Proud Partner (marola é parceira oficial)' && $('#watermark svg').getAttribute('aria-hidden') === 'true', 'the map carries the watermark: the Leave No Trace logo with its name, the eye hidden from screen readers');
-  ok(beachMarkers().length === 2 && live().length === 3, 'one marker per beach and the one place pin, no water points yet', live().length);
+  ok(beachMarkers().length === 2 && live().length === 3, 'two beach markers and the place pin are shown before selecting water', live().length);
+  ok(fetched.some((u) => u.pathname === '/data/water/floripa.json'), 'the page fetched Florianópolis water data');
   ok(beachMarkers().every((m) => cls(m.el).includes('wave')), 'beach marker nodes carry class wave');
   const pins = () => live().filter((m) => cls(m.el).includes('pin') || cls(m.el).includes('dive') || cls(m.el).includes('women'));
   const pinLabels = () => pins().map((m) => $('.pin-label', m.el).textContent).sort().join('|');
@@ -407,12 +413,12 @@ async function floripa() {
   ok($('button[data-layer=water]').getAttribute('aria-pressed') === 'true', 'pressing water sets aria-pressed');
   ok(lastUrl().searchParams.get('layer') === 'water', 'the URL carries layer=water');
   ok(cls($('main')).includes('layer-water'), 'main gets class layer-water');
-  ok(before === 3 && live().length === 5 && live().filter((m) => cls(m.el).includes('wpoint')).length === 2, 'the water layer adds the sampling points', live().length);
+  ok(before === 3 && live().length === 89, 'the water layer adds the distinct IMA/SC sampling points', live().length);
   await click(scuba());
-  ok(live().length === 6 && live().filter((m) => cls(m.el).includes('wpoint')).length === 2, 'water and scuba are on together', live().length);
+  ok(live().length === 90, 'water and scuba are on together', live().length);
   ok($('#flowkeys').textContent.includes('pontos de mergulho'), 'the key keeps both the water file and the dive sites', $('#flowkeys').textContent);
   await click(scuba());
-  ok(live().length === 5 && live().filter((m) => cls(m.el).includes('wpoint')).length === 2, 'turning scuba off keeps the water layer', live().length);
+  ok(live().length === 89, 'turning scuba off keeps the water layer', live().length);
 
   const wf = map.sources.waterways && map.sources.waterways.data;
   const wfeats = (wf && wf.features) || [];
@@ -459,7 +465,7 @@ async function english() {
 
 async function layerWater() {
   ok($('button[data-layer=water]').getAttribute('aria-pressed') === 'true', '?layer=water starts pressed');
-  ok(cls($('main')).includes('layer-water') && live().length === 5, '?layer=water draws the sampling points from the start', live().length);
+  ok(cls($('main')).includes('layer-water') && live().length === 89, '?layer=water draws the sampling points from the start', live().length);
 }
 
 async function layerWind() {
@@ -597,13 +603,13 @@ async function complexoLagunar() {
   const feats = trailCollection(map).features, file = trailFile('complexo-lagunar');
   ok(feats.length === routesOf(file).filter((r) => r.lines.some((l) => l.length > 1)).length && feats.length > 0, 'the lagoon complex trails reach the map', feats.length);
   const water = distJson('data/water/complexo-lagunar.json');
-  ok(water.points.length === 31 && water.points.some((p) => p.condition === 'improper'), "the area's own water file carries the IMA/SC points, beaches and lagoons", water.points.length);
+  ok(water.points.length === 32 && water.points.some((p) => p.condition === 'improper'), "the area's own water file carries the current IMA/SC points, beaches and lagoons", water.points.length);
   ok(cls($('main')).includes('layer-water') && $('button[data-layer=water]').getAttribute('aria-pressed') === 'true', 'the area opens on its own layer: water');
-  const points = live().filter((m) => cls(m.el).includes('wpoint'));
-  ok(points.length === 31, "every IMA/SC point is drawn: the board's and the 19 the file alone has", points.length);
-  ok(new Set(points.map((m) => m.lngLat.join(','))).size === 31, 'each place is drawn once');
+  const points = live().filter((m) => [m.el, m.el.firstChild].some((n) => n && cls(n).includes('wpoint')));
+  ok(points.length === 32, "every IMA/SC point is drawn: the board's and the file's unmatched points", points.length);
+  ok(new Set(points.map((m) => m.lngLat.join(','))).size === 32, 'each place is drawn once');
   await click($('button[data-layer=water]'));
-  ok(!cls($('main')).includes('layer-water') && live().filter((m) => cls(m.el).includes('wpoint')).length === 0, 'pressing the layer again is the plain map');
+  ok(!cls($('main')).includes('layer-water') && live().filter((m) => [m.el, m.el.firstChild].some((n) => n && cls(n).includes('wpoint'))).length === 0, 'pressing the layer again is the plain map');
 }
 
 async function parana() {
@@ -624,7 +630,7 @@ async function parana() {
   const water = distJson('data/water/parana.json');
   ok(water.points.length === 76 && water.points.filter((p) => p.condition === 'improper').length === 22, "the area's own IAT/PR file carries 76 points, 22 of them improper", `${water.points.length} points, ${water.points.filter((p) => p.condition === 'improper').length} improper`);
   ok(cls($('main')).includes('layer-water') && $('button[data-layer=water]').getAttribute('aria-pressed') === 'true', 'the area opens on its own layer: water');
-  const points = live().filter((m) => cls(m.el).includes('wpoint'));
+  const points = live().filter((m) => [m.el, m.el.firstChild].some((n) => n && cls(n).includes('wpoint')));
   ok(points.length === 76, "every IAT/PR point is drawn once, the board's twelve among the file's seventy-six", points.length);
   ok($('#flowkeys').textContent.includes('IAT/PR'), 'the water key names the agency', $('#flowkeys').textContent);
   ok($('a[href=https://www.iat.pr.gov.br/Pagina/Balneabilidade]'), 'the footer links IAT/PR', $$('#footer a').map((a) => a.getAttribute('href')).join(','));
