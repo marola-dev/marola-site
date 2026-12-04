@@ -21,9 +21,14 @@ const V = "#version 300 es\n";
 const FIELD_VS = V + "in vec2 a_pos; uniform mat4 u_matrix; uniform vec4 u_box; out vec2 v_uv;" +
   "void main() { v_uv = a_pos; gl_Position = u_matrix * vec4(mix(u_box.xy, u_box.zw, a_pos), 0.0, 1.0); }";
 // the box's own edge fades too, or a far-off beach leaves a visible rectangle
-const FIELD_FS = V + "precision mediump float; uniform sampler2D u_field; uniform sampler2D u_ramp;" +
-  "uniform float u_opacity; in vec2 v_uv; out vec4 o;" +
-  "void main() { vec4 f = texture(u_field, v_uv); vec3 c = texture(u_ramp, vec2(f.r, 0.5)).rgb;" +
+const FIELD_FS = V + "precision highp float; uniform sampler2D u_field; uniform sampler2D u_ramp;" +
+  "uniform float u_opacity; uniform vec4 u_box; uniform vec2 u_latitudes; in vec2 v_uv; out vec4 o;" +
+  "void main() { vec2 uv = v_uv;" +
+  " if (u_latitudes.y > u_latitudes.x) {" +
+  "  float y = mix(u_box.y, u_box.w, v_uv.y);" +
+  "  float lat = degrees(2.0 * atan(exp((1.0 - 2.0 * y) * radians(180.0)))) - 90.0;" +
+  "  uv.y = (u_latitudes.y - lat) / (u_latitudes.y - u_latitudes.x);" +
+  " } vec4 f = texture(u_field, uv); vec3 c = texture(u_ramp, vec2(f.r, 0.5)).rgb;" +
   " vec2 e = smoothstep(0.0, 0.15, v_uv) * smoothstep(0.0, 0.15, 1.0 - v_uv);" +
   " float a = f.a * e.x * e.y * u_opacity; o = vec4(c * a, a); }";
 
@@ -37,7 +42,9 @@ const latOf = (y) => (360 / Math.PI) * Math.atan(Math.exp((1 - 2 * y) * Math.PI)
 
 // Bilinear sample at a mercator point: [u, v, m, a], or null outside the field.
 function sample(f, x, y) {
-  const gx = ((x - f.x0) / (f.x1 - f.x0)) * f.w - 0.5, gy = ((y - f.y0) / (f.y1 - f.y0)) * f.h - 0.5;
+  const gx = ((x - f.x0) / (f.x1 - f.x0)) * f.w - 0.5;
+  const row = f.north > f.south ? (f.north - latOf(y)) / (f.north - f.south) : (y - f.y0) / (f.y1 - f.y0);
+  const gy = row * f.h - 0.5;
   if (!(gx >= -0.5 && gy >= -0.5 && gx <= f.w - 0.5 && gy <= f.h - 0.5)) return null;
   const i0 = Math.max(0, Math.min(f.w - 1, Math.floor(gx))), j0 = Math.max(0, Math.min(f.h - 1, Math.floor(gy)));
   const i1 = Math.min(f.w - 1, i0 + 1), j1 = Math.min(f.h - 1, j0 + 1);
@@ -129,6 +136,7 @@ export function createFlowLayer(id) {
     gl.vertexAttribPointer(a, 2, gl.FLOAT, false, 0, 0);
     gl.uniformMatrix4fv(loc(fieldProg, "u_matrix"), false, m);
     gl.uniform4f(loc(fieldProg, "u_box"), field.x0, field.y0, field.x1, field.y1);
+    gl.uniform2f(loc(fieldProg, "u_latitudes"), field.south ?? 0, field.north ?? 0);
     gl.activeTexture(gl.TEXTURE0);
     gl.bindTexture(gl.TEXTURE_2D, fieldTex);
     gl.activeTexture(gl.TEXTURE1);

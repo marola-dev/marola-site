@@ -122,6 +122,21 @@ advisory. The layer rail names marola's own run "Marola Wave" and wears marola's
 wears NOAA's own logo, and both keys and popups say what each model is, with the ww3-gpu and NOAA
 sources linked.
 
+## The NOAA GFS wind feed
+
+The Wind layer reads `/wind/latest.json` on demand. Each daily refresh uses the NOAA
+GFS 00 UTC cycle at 0.25° resolution. It includes 24 hourly 10 m wind fields from
+06:00 through 05:00 the next morning in São Paulo (forecast leads 9 through 32).
+The feed uses the same structured grid convention as the waves. Its `u10_cms` and
+`v10_cms` arrays are eastward and northward velocities in centimetres per second.
+
+The piabrota2 timer starts the packaged `marola-wind-refresh` command at 06:00
+America/Sao_Paulo. Each refresh creates a fresh run in the `marola-wind` MLflow
+experiment and uploads the exact site payload as `latest.json`. Publication
+atomically replaces the served file after MLflow records the artifact. A failed
+refresh leaves the previous forecast available. The fixture build serves
+`site/fixtures/wind/latest.json` for local map checks.
+
 ## Health checks
 
 `site-health.yml` runs `python3 scripts/site_live_check.py` against the live site every six hours

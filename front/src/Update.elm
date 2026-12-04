@@ -17,7 +17,7 @@ import I18n
 import Language exposing (Language)
 import Layer exposing (Layer)
 import MapView
-import Model exposing (AlertsState(..), DayEntry, MapState(..), Model, Panel(..), Status(..), TrailsFile(..), WaterwaysState(..), WaveRun, WaveState(..))
+import Model exposing (AlertsState(..), DayEntry, MapState(..), Model, Panel(..), Status(..), TrailsFile(..), WaterwaysState(..), WaveRun, WaveState(..), WindState(..))
 import Msg exposing (FetchError(..), Fold(..), Loaded(..), Msg(..))
 import Params exposing (Query)
 import Parse
@@ -376,12 +376,19 @@ selectArea model area =
                 area.id
 
         -- A ?alert= link belongs to the map, not to an area: the first area keeps it, a change clears it.
-        next =
+        withArea =
             if model.area == Nothing then
                 next0
 
             else
                 deleteParam next0 "alert"
+
+        ( next, wind ) =
+            if layer /= model.layer then
+                windFetch withArea
+
+            else
+                ( withArea, [] )
 
         zoom =
             area.zoom
@@ -414,7 +421,7 @@ selectArea model area =
                     Nothing ->
                         []
     in
-    ( next, [ url next ] ++ mapEffect ++ boundsEffect ++ [ FetchLatest area.id, FetchTrails area.id, FetchWater area.id ] )
+    ( next, [ url next ] ++ mapEffect ++ boundsEffect ++ wind ++ [ FetchLatest area.id, FetchTrails area.id, FetchWater area.id ] )
 
 
 areasLoaded : Model -> List Area -> ( Model, List Effect )
@@ -709,6 +716,15 @@ closeCards model =
         sync next [ url next ]
 
 
+windFetch : Model -> ( Model, List Effect )
+windFetch model =
+    if model.layer == Layer.Wind && not model.windRequest then
+        ( { model | windRequest = True }, [ FetchWind ] )
+
+    else
+        ( model, [] )
+
+
 waveLatestLoaded : Model -> Result FetchError WaveField.Latest -> ( Model, List Effect )
 waveLatestLoaded model result =
     case result of
@@ -988,10 +1004,13 @@ layerPressed model layer =
                 else
                     model
 
-            ( next, camera ) =
+            ( withLayer, camera ) =
                 zoomForLayer (setParam { base | layer = picked } "layer" (Layer.key picked))
+
+            ( next, wind ) =
+                windFetch withLayer
         in
-        sync next (fetch ++ waveFetch next ++ camera ++ flowEffects next ++ [ url next ])
+        sync next (fetch ++ wind ++ waveFetch next ++ camera ++ flowEffects next ++ [ url next ])
 
 
 toggled : Model -> String -> Bool -> ( Model, List Effect )
@@ -1196,10 +1215,12 @@ init env =
                             Nothing
                     )
                 |> Maybe.withDefault Layer.Off
+
+        ( withLayer, wind ) =
+            windFetch { base | layer = layer }
     in
-    ( { base
-        | layer = layer
-        , showBeaches = Params.get env.query "beaches" /= Just "0"
+    ( { withLayer
+        | showBeaches = Params.get env.query "beaches" /= Just "0"
         , showTrails = Params.get env.query "trails" /= Just "0"
         , scuba = Params.get env.query "scuba" == Just "1"
         , embed = Params.get env.query "embed" == Just "1"
@@ -1207,6 +1228,7 @@ init env =
       }
     , List.map FetchCatalog Language.all
         ++ (FetchAlerts :: FetchWaveLatest :: List.map FetchWaterways waterwayFiles)
+        ++ wind
     )
 
 
@@ -1265,6 +1287,57 @@ update message model =
 
         AlertsLoaded result ->
             alertsLoaded model result
+
+        WindLoaded result ->
+            let
+                next =
+                    { model
+                        | windRequest = False
+                        , wind =
+                            case result of
+                                Ok forecast ->
+                                    let
+                                        preferred =
+                                            case model.wind of
+                                                WindReady old lead ->
+                                                    if old.runInit == forecast.runInit then
+                                                        List.filter (\step -> step.leadH == lead) forecast.steps
+
+                                                    else
+                                                        []
+
+                                                _ ->
+                                                    []
+                                    in
+                                    List.head (preferred ++ forecast.steps)
+                                        |> Maybe.map (\step -> WindReady forecast step.leadH)
+                                        |> Maybe.withDefault WindMissing
+
+                                Err _ ->
+                                    WindMissing
+                    }
+            in
+            if model.layer == Layer.Wind then
+                ( next, flowEffects next )
+
+            else
+                ( next, [] )
+
+        WindLeadPicked lead ->
+            case model.wind of
+                WindReady forecast current ->
+                    if lead /= current && List.any (\step -> step.leadH == lead) forecast.steps then
+                        let
+                            next =
+                                { model | wind = WindReady forecast lead }
+                        in
+                        ( next, flowEffects next )
+
+                    else
+                        ( model, [] )
+
+                _ ->
+                    ( model, [] )
 
         WaveLatestLoaded result ->
             waveLatestLoaded model result

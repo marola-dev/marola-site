@@ -1,7 +1,7 @@
 module FlowData exposing (json)
 
-{-| The flow layer's data: the wind or wave field between the beaches at the slider's hour, as
-the flat arrays `flow_layer_ffi.mjs` samples every frame.
+{-| The GFS wind grid or the legacy wave field at the beach slider's hour, in the flat arrays
+`flow_layer_ffi.mjs` samples every frame.
 -}
 
 import Array
@@ -9,38 +9,18 @@ import Beach
 import Config
 import Flow exposing (Cell, Reading)
 import Json.Encode as E
-import Layer exposing (Layer)
-import Model exposing (Model)
+import Layer
+import Model exposing (Model, WindState(..))
+import WindField
 
 
-{-| The top of the colour ramp: km/h of wind, metres of wave.
--}
-maxOf : Layer -> Float
-maxOf layer =
-    case layer of
-        Layer.Wind ->
-            40
-
-        _ ->
-            3
-
-
-readings : Model -> Layer -> List Reading
-readings model layer =
+waveReadings : Model -> List Reading
+waveReadings model =
     Model.beaches model
         |> List.filterMap
             (\b ->
-                -- The directions are the board's, taken at the best hour.
                 Beach.hourEntry b (Beach.shown b model.selection)
-                    |> Maybe.map
-                        (\entry ->
-                            case layer of
-                                Layer.Wind ->
-                                    { lon = b.lon, lat = b.lat, mag = entry.windKmh, dir = b.sea.windDirDeg }
-
-                                _ ->
-                                    { lon = b.lon, lat = b.lat, mag = entry.waveM, dir = b.sea.waveDirDeg }
-                        )
+                    |> Maybe.map (\entry -> { lon = b.lon, lat = b.lat, mag = entry.waveM, dir = b.sea.waveDirDeg })
             )
 
 
@@ -77,34 +57,31 @@ rounded pick cells =
     E.list (pick >> round4 >> E.float) cells
 
 
-ramp : Layer -> List String
-ramp layer =
-    case layer of
-        Layer.Wind ->
-            Config.windRamp
-
-        _ ->
-            Config.waveRamp
-
-
-{-| `null` when the layer is neither wind nor waves, or no beach has both numbers.
--}
 json : Model -> String
 json model =
     case model.layer of
         Layer.Wind ->
-            field model
+            case model.wind of
+                WindReady forecast lead ->
+                    forecast.steps
+                        |> List.filter (\step -> step.leadH == lead)
+                        |> List.head
+                        |> Maybe.map (WindField.json forecast.grid)
+                        |> Maybe.withDefault "null"
+
+                _ ->
+                    "null"
 
         Layer.Waves ->
-            field model
+            waveField model
 
         _ ->
             "null"
 
 
-field : Model -> String
-field model =
-    case Flow.buildField (readings model model.layer) (maxOf model.layer) of
+waveField : Model -> String
+waveField model =
+    case Flow.buildField (waveReadings model) 3 of
         Nothing ->
             "null"
 
@@ -125,6 +102,6 @@ field model =
                 , ( "v", rounded .v cells )
                 , ( "m", rounded .m cells )
                 , ( "a", rounded .a cells )
-                , ( "ramp", E.list E.string (ramp model.layer) )
+                , ( "ramp", E.list E.string Config.waveRamp )
                 ]
                 |> E.encode 0

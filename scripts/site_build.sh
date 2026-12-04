@@ -52,6 +52,7 @@ cp site/board.schema.json "$dist/"
 if [ "$fixtures" -eq 1 ]; then
   cp site/fixtures/alerts.json "$dist/alerts.json"
   cp -r site/fixtures/waves "$dist/waves"
+  cp -r site/fixtures/wind "$dist/wind"
 else
   cp site/alerts/latest.json "$dist/alerts.json"
   # The daily wave producer publishes to site-data; the host places a checkout at site/waves

@@ -13,6 +13,7 @@ import WaterFile exposing (WaterFile)
 import Waterways exposing (Waterways)
 import WaveField
 import WaveScores
+import WindField
 
 
 {-| Why a request gave no data, as the footer words it (`Update.describe`).
@@ -45,6 +46,8 @@ type Msg
     | WaterFileLoaded String (Result FetchError WaterFile)
     | WaterwaysLoaded String (Result FetchError Waterways)
     | AlertsLoaded (Result FetchError Alerts.Alerts)
+    | WindLoaded (Result FetchError WindField.Forecast)
+    | WindLeadPicked Int
     | WaveLatestLoaded (Result FetchError WaveField.Latest)
       -- The arm the index belongs to: `own` or `gfs`.
     | WaveIndexLoaded String (Result FetchError WaveField.Index)

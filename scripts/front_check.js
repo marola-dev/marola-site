@@ -498,8 +498,28 @@ async function layerWind() {
   ok($('button[data-layer=wind]').getAttribute('aria-pressed') === 'true', '?layer=wind starts pressed');
   await until(() => map.getLayer('flow'), 'the wind flow layer');
   ok(!!map.getLayer('flow'), 'the wind field reaches the map as a custom layer');
-  ok($('#flowkeys').textContent.includes('km/h'), 'the wind key names km/h', $('#flowkeys').textContent);
+  ok(fetched.some((url) => url.pathname === '/wind/latest.json'), 'wind requests the GFS grid');
+  ok($('#flowkeys').textContent.includes('NOAA GFS') && $('#flowkeys').textContent.includes('km/h'), 'the wind key names NOAA GFS and km/h', $('#flowkeys').textContent);
+  const field = map.getLayer('flow');
+  const steps = $$('#wind-valid option');
+  ok(steps.length === 24 && steps[0].textContent === '2026-12-04 09:00 UTC' && steps[23].textContent === '2026-12-05 08:00 UTC', 'all 24 valid hours are selectable across midnight', steps.length);
+  const fields = [];
+  const setField = field.setField;
+  field.setField = (data) => { fields.push(data); setField(data); };
+  const selector = $('#wind-valid');
+  selector.value = '10';
+  fire(selector, 'change');
+  await until(() => fields.length > 0, 'GFS wind to update when its valid hour changes');
+  const gfs = fields.at(-1);
+  ok(gfs && gfs.w === 3 && gfs.h === 3 && gfs.u[0] === 10.8 && gfs.v[0] === 18 && gfs.v[3] === -10.8,
+    'GFS vectors use kilometres per hour and the texture starts at the north-west corner', JSON.stringify(gfs));
   ok(lastUrl().searchParams.get('layer') === 'wind', 'the URL keeps the wind layer');
+}
+
+async function windMissing() {
+  const map = ml.maps[0];
+  ok(!map.getLayer('flow') && $('#flowkeys').textContent.includes('sem rodada publicada'),
+    'an unavailable GFS forecast leaves the Wind layer empty without showing beach estimates', $('#flowkeys').textContent);
 }
 
 async function layerClouds() {
@@ -827,6 +847,7 @@ const SCENARIOS = {
   'layer-water': { search: '?layer=water', run: layerWater },
   'layer-alerts': { search: '?area=floripa&layer=alerts', run: alarmsLayer },
   'layer-wind': { search: '?layer=wind', run: layerWind },
+  'wind-missing': { search: '?layer=wind', run: windMissing, overrides: () => ({ 'wind/latest.json': 404 }) },
   'layer-clouds': { search: '?layer=clouds', run: layerClouds },
   rio: { search: '?area=rio', run: rio },
   salvador: { search: '?area=salvador', run: salvador },

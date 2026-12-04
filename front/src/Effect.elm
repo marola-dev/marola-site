@@ -26,6 +26,7 @@ type Effect
     | FetchWater String
     | FetchWaterways String
     | FetchAlerts
+    | FetchWind
     | FetchWaveLatest
     | FetchWaveFile String
     | ReplaceUrl String String
