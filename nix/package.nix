@@ -56,11 +56,13 @@ let
       # The tests read the repo's site/ tree, which the package's own source does not hold:
       # `just back-test` runs them.
       marola-pages = haskell.lib.compose.dontCheck (self.callCabal2nix "marola-pages" (lib.cleanSource ../back/pages) { });
+      marola-tools = haskell.lib.compose.dontCheck (self.callCabal2nix "marola-tools" (lib.cleanSource ../back/tools) { });
       marola-server = haskell.lib.compose.dontCheck (self.callCabal2nix "marola-server" (lib.cleanSource ../back/server) { });
     };
   };
   pages = haskell.lib.compose.justStaticExecutables hs.marola-pages;
   server = haskell.lib.compose.justStaticExecutables hs.marola-server;
+  tools = haskell.lib.compose.justStaticExecutables hs.marola-tools;
 in
 stdenv.mkDerivation {
   pname = "marola-site";
@@ -115,6 +117,7 @@ stdenv.mkDerivation {
     runHook preInstall
     mkdir -p $out/bin $out/share/marola
     ln -s ${server}/bin/marola-server $out/bin/marola-server
+    ln -s ${tools}/bin/marola-tools $out/bin/marola-tools
     cp -r dist $out/share/marola/dist
     runHook postInstall
   '';
