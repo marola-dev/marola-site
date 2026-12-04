@@ -221,6 +221,7 @@ export function setWaterways(geojson) {
 export function camera(json) {
   const c = JSON.parse(json);
   queue(c.kind === "minzoom" ? "minzoom" : "camera", () => {
+    if (c.min_zoom !== undefined) map.setMinZoom(c.min_zoom); // The fit and its zoom limit are one command.
     if (c.kind === "jump") map.jumpTo({ center: [c.lon, c.lat], zoom: c.zoom });
     else if (c.kind === "pan") map.panTo([c.lon, c.lat]);
     else if (c.kind === "minzoom") map.setMinZoom(c.zoom);
@@ -242,7 +243,6 @@ export const readLanguage = () => { try { return localStorage.getItem("marola.la
 export const replaceUrl = (path, query) => history.replaceState(null, "", path + (query ? "?" + query : ""));
 export const alertText = (text) => window.alert(text);
 export const setDocument = (language, title) => { document.documentElement.lang = language; document.title = title; };
-
 export const readEnv = () => JSON.stringify({
   path: location.pathname, search: location.search, languages: [...(navigator.languages || [])],
   reduced_motion: matchMedia("(prefers-reduced-motion: reduce)").matches,

@@ -208,12 +208,12 @@ ready model run =
         _ ->
             [ fieldLine model run "ww3-gpu", leadSelector model run ]
                 ++ directionLine model (modelStep "ww3-gpu" run)
-                ++ [ aboutLine model "wave.key.about.ww3", line (Words.t model "wave.key.same_wind") ]
+                ++ [ aboutLine model "wave.key.about.ww3" ]
 
 
 key : Model -> List (Html Msg)
 key model =
-    case model.waves of
+    case Model.waveState model of
         WavesReady run ->
             ready model run
 

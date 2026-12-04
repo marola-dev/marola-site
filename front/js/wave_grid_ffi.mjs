@@ -2,7 +2,7 @@
 // layer for. The grid and its travel are one custom layer (wave_particles_ffi.mjs) under the labels;
 // the ticks are a GeoJSON line layer; the popup is DOM built from JSON, never an HTML string, so the
 // strict CSP holds (MIP-0093 §5.3).
-import { createWaveFieldLayer } from "./wave_particles_ffi.mjs";
+import { createWaveFieldLayer, wrapColumn } from "./wave_particles_ffi.mjs";
 
 const COMPASS = ["N", "NNE", "NE", "ENE", "E", "ESE", "SE", "SSE", "S", "SSW", "SW", "WSW", "W", "WNW", "NW", "NNW"];
 const TICK_LAYER = "wave-ticks";
@@ -69,8 +69,8 @@ function pick(field, lon, lat) {
   const g = field.grid;
   if (g.type === "structured") {
     const i = Math.round((lon - g.lon0) / g.dx), j = Math.round((lat - g.lat0) / g.dy);
-    if (i < 0 || j < 0 || i >= g.nx || j >= g.ny) return null;
-    return j * g.nx + i;
+    if ((!field.periodic && (i < 0 || i >= g.nx)) || j < 0 || j >= g.ny) return null;
+    return j * g.nx + (field.periodic ? wrapColumn(i, g.nx) : i);
   }
   let best = null, distance = Infinity;
   for (let n = 0; n < g.lon.length; n++) {

@@ -11,14 +11,14 @@ const VS = "#version 300 es\nin vec2 a_uv; uniform mat4 u_matrix; uniform vec4 u
 // A grid is even in latitude and the map is Mercator, so the row of a fragment is solved per pixel.
 // highp: mediump cannot hold a longitude on a phone's GPU.
 const FS = "#version 300 es\nprecision highp float; uniform sampler2D u_tex; uniform sampler2D u_mask;" +
-  "uniform vec4 u_grid; uniform vec2 u_edge; uniform float u_field; uniform float u_masked; uniform float u_opacity;" +
+  "uniform vec4 u_grid; uniform vec2 u_edge; uniform float u_field; uniform float u_periodic; uniform float u_masked; uniform float u_opacity;" +
   "in vec2 v_screen; in vec2 v_merc; out vec4 o;" +
   "void main() { vec2 s = vec2(v_screen.x, 1.0 - v_screen.y);" +
   " float lon = 360.0 * v_merc.x - 180.0; float lat = degrees(atan(sinh(3.14159265 * (1.0 - 2.0 * v_merc.y))));" +
   " vec2 g = vec2((lon - u_grid.x) / u_grid.z, (u_grid.y - lat) / u_grid.w);" +
   " vec4 c = texture(u_tex, mix(s, g, u_field));" +
   " vec2 soft = smoothstep(vec2(0.0), u_edge, g) * smoothstep(vec2(0.0), u_edge, 1.0 - g);" +
-  " float a = c.a * mix(1.0, soft.x * soft.y, u_field) * u_opacity * (u_masked > 0.5 ? texture(u_mask, s).a : 1.0); o = vec4(c.rgb * a, a); }";
+  " float a = c.a * mix(1.0, mix(soft.x, 1.0, u_periodic) * soft.y, u_field) * u_opacity * (u_masked > 0.5 ? texture(u_mask, s).a : 1.0); o = vec4(c.rgb * a, a); }";
 
 function program(gl) {
   const shader = (type, src) => {
@@ -82,6 +82,7 @@ export function createOverlay(gl) {
       gl.uniform4fv(at("u_grid"), o.grid || [0, 0, 1, 1]);
       gl.uniform2fv(at("u_edge"), o.edge || [0, 0]);
       gl.uniform1f(at("u_field"), o.grid ? 1 : 0);
+      gl.uniform1f(at("u_periodic"), o.periodic ? 1 : 0);
       gl.uniform1f(at("u_masked"), o.masked ? 1 : 0);
       gl.uniform1f(at("u_opacity"), o.opacity === undefined ? 1 : o.opacity);
       gl.activeTexture(gl.TEXTURE0);

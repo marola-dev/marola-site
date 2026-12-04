@@ -14,6 +14,7 @@ type Camera
     | Pan Float Float
       -- The Pacific, whose Nino 3.4 box needs a zoom the area's minimum forbids.
     | Pacific Bool
+    | FitWorld Bool
     | MinZoom Int
 
 

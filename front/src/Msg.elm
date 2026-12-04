@@ -49,6 +49,7 @@ type Msg
     | WindLoaded (Result FetchError WindField.Forecast)
     | WindLeadPicked Int
     | WaveLatestLoaded (Result FetchError WaveField.Latest)
+    | WaveGlobalLatestLoaded (Result FetchError WaveField.Latest)
       -- The arm the index belongs to: `own` or `gfs`.
     | WaveIndexLoaded String (Result FetchError WaveField.Index)
     | WaveStepLoaded String (Result FetchError WaveField.Step)
