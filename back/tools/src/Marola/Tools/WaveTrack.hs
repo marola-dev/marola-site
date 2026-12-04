@@ -301,7 +301,7 @@ requireGlobal inputs =
         )
 
 syncForecast :: String -> Text -> FilePath -> FilePath -> FilePath -> ([Input] -> IO ()) -> IO ()
-syncForecast url (T.pack experimentName) staging remote public validate = do
+syncForecast url experimentName staging remote public validate = do
   (cycle, manifest, inputs) <- loadCycle remote
   newTime <- cycleTime cycle
   let publicManifest = public </> "latest.json"
