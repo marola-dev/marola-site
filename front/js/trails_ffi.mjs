@@ -1,9 +1,5 @@
-// Why this file exists: the wind and the wave travel are the streamline animation every forecast
-// map runs: short-lived particles that trace the flow with a bright leading head and a tapering
-// tail, fading in at birth and dissolving at death or at a shore. Each particle keeps its own ring
-// of recent positions and the canvas clears every frame, so old tracks never linger as a static
-// hatch. Canvas 2D has no Elm binding (ADR 0007).
-
+// Wind traces the flow with tapered streamlines. Waves use short crests across the direction
+// of travel. Both share map-projected advection and batched Canvas 2D strokes (ADR 0007).
 export const reducedMotion = () => !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
 
 // The backing scale of a canvas that covers the map: the device's pixel ratio, capped so the upload stays small.
@@ -24,22 +20,22 @@ function shiftCanvas(ctx, canvas, w, h, dx, dy) {
   ctx.globalCompositeOperation = "source-over";
 }
 
-// Eight intensity bands from whisper-thin tail to bright leading head: one stroke call per band.
 const BANDS = [
   { width: 0.65, alpha: 0.08 }, { width: 0.78, alpha: 0.16 }, { width: 0.90, alpha: 0.27 }, { width: 1.02, alpha: 0.40 },
   { width: 1.15, alpha: 0.54 }, { width: 1.30, alpha: 0.69 }, { width: 1.46, alpha: 0.84 }, { width: 1.68, alpha: 0.98 },
 ];
 
-/** The streamline canvas: cleared every frame, then painted in eight intensity bands so every
- * particle tapers from a transparent tail to a bright head and fades smoothly over its life. */
 export function createTrails(style) {
   const canvas = document.createElement("canvas"), ctx = canvas.getContext("2d"), bands = BANDS.map(() => []);
+  const crest = style.crest;
   let w = 0, h = 0;
   return {
     canvas,
     size(width, height, ratio) {
-      if (!sizeCanvas(canvas, ctx, width, height, ratio)) return false;
+      const resized = sizeCanvas(canvas, ctx, width, height, ratio);
+      if (!resized && w === width && h === height) return false;
       w = width; h = height;
+      ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
       ctx.lineCap = ctx.lineJoin = "round";
       return true;
     },
@@ -47,11 +43,26 @@ export function createTrails(style) {
       ctx.clearRect(0, 0, w, h);
       for (const b of bands) b.length = 0;
     },
-    addPath(pts, gain) {
+    addPath(pts, gain, speed) {
       const m = pts.length - 1;
       if (m < 1 || gain <= 0.04) return;
+      if (crest) {
+        const [x, y] = pts[m], [prevX, prevY] = pts[m - 1];
+        const dx = x - prevX, dy = y - prevY, distance = Math.hypot(dx, dy);
+        if (distance < 0.001) return;
+        const half = 3.5 + 5 * speed;
+        const sideX = -dy * half / distance, sideY = dx * half / distance;
+        // The middle leads the tips, making the direction legible even in a still frame.
+        const backX = dx * half * 0.28 / distance, backY = dy * half * 0.28 / distance;
+        bands[Math.min(BANDS.length - 1, Math.floor(gain * BANDS.length))].push(
+          x - sideX - backX, y - sideY - backY, x + backX, y + backY, x + sideX - backX, y + sideY - backY,
+        );
+        return;
+      }
+      const elapsed = pts[m][2] - pts[0][2];
+      if (elapsed <= 0) return;
       for (let i = 0; i < m; i++) {
-        const level = gain * Math.pow((i + 1) / m, 1.45);
+        const level = gain * Math.pow((pts[i + 1][2] - pts[0][2]) / elapsed, 1.2);
         if (level <= 0.04) continue;
         bands[Math.min(BANDS.length - 1, Math.floor(level * BANDS.length))].push(pts[i][0], pts[i][1], pts[i + 1][0], pts[i + 1][1]);
       }
@@ -61,10 +72,15 @@ export function createTrails(style) {
         const q = bands[b];
         if (!q.length) continue;
         ctx.strokeStyle = b >= 6 ? (style.headColor || "#ffffff") : (style.color || "#ffffff");
-        ctx.lineWidth = style.width * BANDS[b].width;
+        ctx.lineWidth = style.width * (crest ? 1 : BANDS[b].width);
         ctx.globalAlpha = alpha * style.alpha * BANDS[b].alpha;
         ctx.beginPath();
-        for (let i = 0; i < q.length; i += 4) { ctx.moveTo(q[i], q[i + 1]); ctx.lineTo(q[i + 2], q[i + 3]); }
+        const stride = crest ? 6 : 4;
+        for (let i = 0; i < q.length; i += stride) {
+          ctx.moveTo(q[i], q[i + 1]);
+          if (crest) ctx.quadraticCurveTo(q[i + 2], q[i + 3], q[i + 4], q[i + 5]);
+          else ctx.lineTo(q[i + 2], q[i + 3]);
+        }
         ctx.stroke();
       }
       ctx.globalAlpha = 1;
@@ -117,6 +133,7 @@ export function createSeaMask(map, waterLayer, landLayer) {
       ctx.globalCompositeOperation = "destination-out";
       for (const path of land) ctx.fill(path, "evenodd");
       ctx.globalCompositeOperation = "source-over";
+      return true;
     },
     water(x, y) {
       const x1 = (x - ox) * scale, y1 = (y - oy) * scale;
@@ -127,11 +144,10 @@ export function createSeaMask(map, waterLayer, landLayer) {
 }
 
 /** Particles move on the ground with midpoint integration and keep a ring of screen points. When a
- * particle reaches a shore or the edge of the field, its head stops and its tail slides into the
- * shore while its life envelope fades out, so nothing pops or teleports. */
+ * particle reaches a shore or the edge of the field, its mark fades out in place, so nothing pops or teleports. */
 export function createParticles(map, trails, o) {
-  let P = [];
-  const len = o.trail || 24, canvas = () => map.getCanvas();
+  let P = [], spawnBounds, kx;
+  const canvas = () => map.getCanvas();
   const bounds = () => {
     const b = map.getBounds(), box = o.box ? o.box() : null;
     return [
@@ -150,9 +166,10 @@ export function createParticles(map, trails, o) {
     const lon1 = p.lon + (h1.east * v1) / kx, lat1 = p.lat + (h1.north * v1 * c0) / kx, q = map.project([lon1, lat1]);
     if (o.water && !o.water(q.x, q.y)) return false;
     p.lon = lon1; p.lat = lat1; p.speed = h1.speed;
-    p.weight = h1.weight === undefined ? 1 : h1.weight;
-    p.pts.push([q.x, q.y]);
-    if (p.pts.length > len) p.pts.shift();
+    p.weight = h1.weight ?? 1;
+    p.time += dt;
+    p.pts.push([q.x, q.y, p.time]);
+    while (p.pts.length > 2 && p.pts[1][2] <= p.time - o.trail) p.pts.shift();
     return true;
   }
   function spawn(b, kx, warm) {
@@ -163,8 +180,8 @@ export function createParticles(map, trails, o) {
       const q = map.project([lon, lat]);
       if (o.water && !o.water(q.x, q.y)) continue;
       const life = o.life[0] + Math.random() * (o.life[1] - o.life[0]);
-      const p = { lon, lat, age: 0, life, speed: hit.speed, weight: hit.weight === undefined ? 1 : hit.weight, dying: false, pts: [[q.x, q.y]] };
-      const pre = warm ? 8 + Math.floor(Math.random() * (len - 7)) : 2;
+      const p = { lon, lat, age: 0, time: 0, life, speed: hit.speed, weight: hit.weight ?? 1, dying: 0, pts: [[q.x, q.y, 0]] };
+      const pre = warm ? Math.ceil(o.trail) : 1;
       for (let s = 0; s < pre; s++) if (!advance(p, 1, kx)) break;
       if (p.pts.length >= 2) return p;
     }
@@ -172,29 +189,35 @@ export function createParticles(map, trails, o) {
   }
   return {
     reset() {
-      const b = bounds(), c = canvas(), kx = (512 * Math.pow(2, map.getZoom())) / 360;
-      const n = Math.min(o.max || 900, Math.max(160, Math.round((c.clientWidth * c.clientHeight) / o.density)));
-      P = Array.from({ length: n }, () => { const p = spawn(b, kx, true); if (p) p.age = Math.random() * p.life; return p; });
+      const c = canvas();
+      spawnBounds = bounds();
+      kx = (512 * Math.pow(2, map.getZoom())) / 360;
+      const n = Math.min(o.max || 900, Math.max(48, Math.round((c.clientWidth * c.clientHeight) / o.density)));
+      P = Array.from({ length: n }, () => { const p = spawn(spawnBounds, kx, true); if (p) p.age = Math.random() * p.life; return p; });
     },
-    shift(dx, dy) { for (const p of P) if (p) for (const q of p.pts) { q[0] += dx; q[1] += dy; } },
-    reproject() { for (const p of P) if (p) { const q = map.project([p.lon, p.lat]); p.pts = [[q.x, q.y]]; } },
-    step(dt, _fade, alpha) {
-      const b = bounds(), c = canvas(), kx = (512 * Math.pow(2, map.getZoom())) / 360;
+    shift(dx, dy) {
+      spawnBounds = bounds();
+      for (const p of P) if (p) for (const q of p.pts) { q[0] += dx; q[1] += dy; }
+    },
+    step(dt, alpha) {
+      const c = canvas();
       trails.begin();
       for (let i = 0; i < P.length; i++) {
         let p = P[i];
-        if (p) p.age += dt;
+        if (p) {
+          p.age += dt;
+          if (p.dying) p.dying += dt;
+        }
         const head = p && p.pts[p.pts.length - 1];
         const out = !head || head[0] < -40 || head[0] > c.clientWidth + 40 || head[1] < -40 || head[1] > c.clientHeight + 40;
-        if (!p || p.age >= p.life || out || (p.dying && p.pts.length < 2)) {
-          P[i] = p = spawn(b, kx, false);
+        if (!p || p.age >= p.life || out || p.dying >= 10) {
+          P[i] = p = spawn(spawnBounds, kx, false);
           if (!p) continue;
         } else if (p.dying || !advance(p, dt, kx)) {
-          p.dying = true; p.pts.shift();
-          if (p.pts.length < 2) continue;
+          p.dying ||= dt;
         }
         const env = Math.sin(Math.PI * Math.max(0, Math.min(1, p.age / p.life)));
-        trails.addPath(p.pts, env * p.weight * (0.72 + 0.28 * p.speed));
+        trails.addPath(p.pts, env * (1 - p.dying / 10) * p.weight * (0.72 + 0.28 * p.speed), p.speed);
       }
       trails.stroke(alpha);
     },
@@ -204,17 +227,19 @@ export function createParticles(map, trails, o) {
 /** The map moved: a pan carries the trails and the mask along, so they stay on their coast; a zoom,
  * a turn or a tilt starts them over. New tiles make the mask stale. Returns the unsubscription. */
 export function followView(map, parts) {
-  let anchor = null;
+  const view = () => [map.getZoom(), map.getBearing(), map.getPitch()];
+  let center = map.getCenter(), previous = view();
   const onMove = () => {
-    const p = parts(), c = map.project(map.getCenter()), view = [map.getZoom(), map.getBearing(), map.getPitch()];
-    if (anchor && view.every((v, i) => v === anchor.view[i])) {
-      for (const q of [p.trails, p.mask, p.particles]) if (q) q.shift(c.x - anchor.x, c.y - anchor.y);
+    const p = parts(), current = view(), next = map.getCenter();
+    if (current[2] === 0 && current.every((v, i) => v === previous[i])) {
+      const oldPoint = map.project(center), newPoint = map.project(next);
+      for (const q of [p.trails, p.mask, p.particles]) if (q) q.shift(oldPoint.x - newPoint.x, oldPoint.y - newPoint.y);
     } else {
       p.trails.clear();
-      if (p.particles) p.particles.reproject();
       p.reset();
     }
-    anchor = { x: c.x, y: c.y, view };
+    center = next;
+    previous = current;
     if (p.mask) p.mask.stale = true;
   };
   const onTiles = () => { if (parts().mask) parts().mask.stale = true; };

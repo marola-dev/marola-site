@@ -14,8 +14,8 @@ import { createCanvasTexture, createOverlay } from "./overlay_ffi.mjs";
 import { createParticles, createTrails, followView, pixelRatio, reducedMotion } from "./trails_ffi.mjs";
 
 const STYLE = {
-  px: 1.95, density: 640, max: 780, trail: 28, life: [55, 115],
-  trailStyle: { width: 1.4, alpha: 0.94, color: "#f2f8ff", headColor: "#ffffff" },
+  px: 2.35, density: 1080, max: 700, trail: 21, life: [85, 150],
+  trailStyle: { width: 0.92, alpha: 0.86, color: "#eef6ff", headColor: "#ffffff" },
 };
 const V = "#version 300 es\n";
 const FIELD_VS = V + "in vec2 a_pos; uniform mat4 u_matrix; uniform vec4 u_box; out vec2 v_uv;" +
@@ -174,18 +174,19 @@ export function createFlowLayer(id) {
     render(g, options) {
       if (!field || !gl) return;
       if (dirty) upload();
-      const m = options.defaultProjectionData.mainMatrix, now = Date.now(), c = map.getCanvas();
+      const m = options.defaultProjectionData.mainMatrix, now = performance.now(), c = map.getCanvas();
       if (trails.size(c.clientWidth, c.clientHeight, pixelRatio(c.clientWidth, c.clientHeight))) fresh = true;
       if (!particles) {
         particles = createParticles(map, trails, {
           px: STYLE.px, density: STYLE.density, max: STYLE.max, trail: STYLE.trail, life: STYLE.life,
           box: () => [lonOf(field.x0), latOf(field.y1), lonOf(field.x1), latOf(field.y0)], sample: at,
         });
-        particles.reset();
       }
+      const redraw = fresh;
+      if (redraw) { particles.reset(); fresh = false; }
       if (still) {
-        if (fresh) { particles.step(1, 1, 0.9); fresh = false; }
-      } else particles.step(Math.min(2.5, (now - last) / (1000 / 60) || 1), 1, 1);
+        if (redraw) particles.step(1, 0.9);
+      } else particles.step(Math.min(2.5, (now - last) / (1000 / 60) || 1), 1);
       last = now;
       trailTex.update();
       gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);

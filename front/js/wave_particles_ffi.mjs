@@ -1,12 +1,12 @@
 // Why this file exists: the travel of a wave field is an animation MapLibre has no layer for. Particles
-// follow the field's direction with a bright leading crest and a tapering wake (trails_ffi.mjs); one
+// carry short crests across the field's direction of travel (trails_ffi.mjs); one
 // custom layer draws the trails and the height grid under the labels (overlay_ffi.mjs), both cut to the
 // base map's water so neither crosses an island (MIP-0093 §5.3).
 import { createCanvasTexture, createOverlay } from "./overlay_ffi.mjs";
 import { createParticles, createSeaMask, createTrails, followView, pixelRatio, reducedMotion } from "./trails_ffi.mjs";
 import { rampPixels, texture } from "./flow_layer_ffi.mjs";
 
-const STYLE = { width: 1.55, alpha: 0.94, color: "#ebfaff", headColor: "#ffffff" };
+const STYLE = { crest: true, width: 1.2, alpha: 0.92, color: "#f0fbff" };
 const FLOOR = 20; // cm: below it there is no travel to show
 
 function valueAt(field, n) {
@@ -48,13 +48,16 @@ export function fieldPixels(field) {
 
 // Bilinear over the four cells around a point; a cell without a reading drops out of the mean.
 function sampler(field) {
-  const g = field.grid, w = g.nx, cells = field.hs_cm.length;
+  const g = field.grid, w = g.nx;
   const cell = (i, j) => {
+    if (i < 0 || i >= w || j < 0 || j >= g.ny) return null;
     const n = j * w + i;
-    return n < 0 || n >= cells || field.hs_cm[n] == null ? null : { hs: field.hs_cm[n], dir: field.dir_deg[n] };
+    return field.hs_cm[n] == null || !Number.isFinite(field.dir_deg[n]) ? null : { hs: field.hs_cm[n], dir: field.dir_deg[n] };
   };
   return (lon, lat) => {
-    const fx = (lon - g.lon0) / g.dx, fy = (lat - g.lat0) / g.dy, i = Math.floor(fx), j = Math.floor(fy), tx = fx - i, ty = fy - j;
+    const fx = (lon - g.lon0) / g.dx, fy = (lat - g.lat0) / g.dy;
+    if (fx < -0.5 || fx > w - 0.5 || fy < -0.5 || fy > g.ny - 0.5) return null;
+    const i = Math.floor(fx), j = Math.floor(fy), tx = fx - i, ty = fy - j;
     const corners = [[cell(i, j), (1 - tx) * (1 - ty)], [cell(i + 1, j), tx * (1 - ty)], [cell(i, j + 1), (1 - tx) * ty], [cell(i + 1, j + 1), tx * ty]];
     let weight = 0, hs = 0, east = 0, north = 0;
     for (const [c, k] of corners) {
@@ -63,8 +66,10 @@ function sampler(field) {
       weight += k; hs += c.hs * k; east += Math.sin(rad) * k; north += Math.cos(rad) * k;
     }
     if (weight < 0.02) return null;
-    const speed = Math.max(0, Math.min(1, (hs / weight - FLOOR) / (field.max_m * 100 - FLOOR))), norm = Math.hypot(east, north) || 1;
-    return { east: east / norm, north: north / norm, speed, bucket: speed < 0.34 ? 0 : speed < 0.67 ? 1 : 2 };
+    const norm = Math.hypot(east, north);
+    if (norm < weight * 0.1) return null;
+    const speed = Math.max(0, Math.min(1, (hs / weight - FLOOR) / Math.max(1, field.max_m * 100 - FLOOR)));
+    return { east: east / norm, north: north / norm, speed, weight: Math.min(1, weight * 1.5) };
   };
 }
 
@@ -105,10 +110,10 @@ export function createWaveFieldLayer(map, id) {
     },
     render(g, options) {
       if (!field || !field.w || !gl) return;
-      const c = map.getCanvas(), w = c.clientWidth, h = c.clientHeight, now = Date.now(), ratio = pixelRatio(w, h);
+      const c = map.getCanvas(), w = c.clientWidth, h = c.clientHeight, now = performance.now(), ratio = pixelRatio(w, h);
       if (trails.size(w, h, ratio)) fresh = true;
       if (mask.size(w, h, ratio)) fresh = true;
-      mask.refresh(now);
+      if (mask.refresh(now) && still) fresh = true;
       if (mask.changed) { maskTex.update(); mask.changed = false; }
       if (dirty) {
         if (gridTex) gl.deleteTexture(gridTex);
@@ -120,15 +125,16 @@ export function createWaveFieldLayer(map, id) {
       const travel = field.kind !== "wave-diff";
       if (travel && !particles) {
         particles = createParticles(map, trails, {
-          density: 820, max: 720, trail: 24, px: 1.5, life: [65, 130],
+          density: 4400, max: 260, trail: 1, px: 1.55, life: [115, 205],
           box: () => gridBox(field), sample: sampler(field), water: mask.water,
         });
-        particles.reset();
       }
       if (travel) {
+        const redraw = fresh;
+        if (redraw) { particles.reset(); fresh = false; }
         if (still) {
-          if (fresh) { particles.step(1, 1, 0.9); fresh = false; }
-        } else particles.step(Math.min(2.5, (now - last) / (1000 / 60) || 1), 1, 1);
+          if (redraw) particles.step(1, 0.9);
+        } else particles.step(Math.min(2.5, (now - last) / (1000 / 60) || 1), 1);
         trailTex.update();
       }
       last = now;

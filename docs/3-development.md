@@ -112,11 +112,11 @@ it to `dist/waves`. Until it lands, `just dist-build --fixtures` reads `site/fix
 
 The page draws the two fields with `front/src/WaveLayer.elm` and a MapLibre custom layer,
 `front/js/wave_particles_ffi.mjs`: the height grid as a grid texture and, on the forecast layers, the
-travel as particles that follow each cell's direction and leave fading trails (`trails_ffi.mjs`, drawn
-by `overlay_ffi.mjs`). Both are cut to the base map's water layer, so neither crosses an island, a
-lake or the sand, and the grid is drawn with the map's own projection, so a turned or tilted map keeps
-the colours on their cells. The wind layer keeps its own custom layer (`flow_layer_ffi.mjs`) and the
-same trails. The difference is computed in Elm (`WaveDiff.elm`) and the producer's scorecard is read
+travel as short, curved crests that move perpendicular to their span. The height grid and crests
+are clipped to the basemap's ocean mask, which excludes islands and inland water. The grid uses
+the map's projection, so the colours stay on their cells through turns and tilts. The wind layer
+(`flow_layer_ffi.mjs`) uses fine, tapered streamlines aligned with the wind. Both layers share
+advection and stroke batching in `trails_ffi.mjs` and display a still frame for reduced motion. The difference is computed in Elm (`WaveDiff.elm`) and the producer's scorecard is read
 from `WaveScores.elm`. None of it names a winner, and the popups say a forecast is not a swimming
 advisory. The layer rail names marola's own run "Marola Wave" and wears marola's badge; NOAA GFS-Wave
 wears NOAA's own logo, and both keys and popups say what each model is, with the ww3-gpu and NOAA

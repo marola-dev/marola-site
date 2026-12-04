@@ -47,7 +47,9 @@ function updateVectors(map, field) {
     addSource(map, TICK_LAYER, data, {
       id: TICK_LAYER, type: "line", source: TICK_LAYER,
       layout: { "line-cap": "round" },
-      paint: { "line-color": "#0B0D12", "line-width": 0.8, "line-opacity": 0.1 },
+      // Grid-sized ticks become long lines at local zooms, where the moving crests carry direction.
+      paint: { "line-color": "#0B0D12", "line-width": 0.8,
+        "line-opacity": ["interpolate", ["linear"], ["zoom"], 7, 0.12, 9, 0] },
     });
   }
   if (field.dots && field.dots.length) {
