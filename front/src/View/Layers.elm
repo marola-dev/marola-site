@@ -11,7 +11,7 @@ import Html.Keyed
 import Icu
 import Json.Decode as D
 import Layer exposing (Layer)
-import Model exposing (Model, Panel(..))
+import Model exposing (Model, Panel(..), WindState(..))
 import Msg exposing (Msg(..))
 import Raster
 import Ui exposing (attr, cls, idAttr)
@@ -297,6 +297,54 @@ waterFileKey model =
             []
 
 
+windKey : Model -> List (Html Msg)
+windKey model =
+    case model.wind of
+        WindReady forecast lead ->
+            let
+                option step =
+                    Html.option
+                        ([ attr "value" (String.fromInt step.leadH) ]
+                            ++ (if step.leadH == lead then
+                                    [ attr "selected" "selected" ]
+
+                                else
+                                    []
+                               )
+                        )
+                        [ Html.text (utcHour step.validTime) ]
+
+                label =
+                    Words.t model "flow.wind_valid"
+            in
+            [ ramp "wind"
+            , ends "0" "40 km/h"
+            , Html.span [] [ Html.text (Words.t model "flow.wind_gfs" ++ " · " ++ utcHour forecast.runInit) ]
+            , Html.label [ cls "wave-lead wind-valid" ]
+                [ Html.text label
+                , Html.select
+                    [ idAttr "wind-valid"
+                    , Html.Events.on "change"
+                        (D.at [ "target", "value" ] D.string
+                            |> D.map (String.toInt >> Maybe.withDefault lead >> WindLeadPicked)
+                        )
+                    ]
+                    (List.map option forecast.steps)
+                ]
+            ]
+
+        WindMissing ->
+            [ note model "flow.wind_gfs", note model "wave.key.no_run" ]
+
+        _ ->
+            [ note model "flow.wind_gfs", note model "wave.key.loading" ]
+
+
+utcHour : String -> String
+utcHour iso =
+    String.left 10 iso ++ " " ++ String.slice 11 16 iso ++ " UTC"
+
+
 {-| The key under the rail: what the colours mean, for the layer on show.
 -}
 key : Model -> Html Msg
@@ -311,7 +359,7 @@ key model =
                     View.Alerts.key model
 
                 Layer.Wind ->
-                    [ ramp "wind", ends "0" "40 km/h", note model "flow.key_wind" ]
+                    windKey model
 
                 Layer.Waves ->
                     [ ramp "waves", ends "0" "3 m", note model "flow.key_waves" ]

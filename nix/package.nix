@@ -14,6 +14,11 @@
   fetchurl,
   npmHooks,
   nodejs,
+  python3,
+  eccodes,
+  tzdata,
+  cacert,
+  makeWrapper,
 }:
 let
   root = ./..;
@@ -24,7 +29,7 @@ let
     let
       rel = lib.removePrefix (toString root + "/") (toString path);
     in
-    builtins.match "(front|site|nix)(/.*)?|scripts|scripts/(site_build.sh|front_build.sh)" rel != null
+    builtins.match "(front|site|nix)(/.*)?|scripts|scripts/(site_build.sh|front_build.sh|wind_refresh.py)" rel != null
     && builtins.match "front/(node_modules|dist|elm-stuff)(/.*)?" rel == null
     && builtins.match "site/dist(/.*)?" rel == null;
   src = lib.cleanSourceWith {
@@ -63,6 +68,14 @@ let
   pages = haskell.lib.compose.justStaticExecutables hs.marola-pages;
   server = haskell.lib.compose.justStaticExecutables hs.marola-server;
   tools = haskell.lib.compose.justStaticExecutables hs.marola-tools;
+  # Only the GRIB command-line tools and definitions are needed at runtime.
+  windEccodes = eccodes.overrideAttrs (old: {
+    nativeBuildInputs = builtins.filter (tool: lib.getName tool != "gfortran-wrapper") old.nativeBuildInputs;
+    cmakeFlags = old.cmakeFlags ++ [ "-DENABLE_FORTRAN=OFF" "-DENABLE_NETCDF=OFF" ];
+    postInstall = (old.postInstall or "") + ''
+      rm -rf "$out/include" "$out/lib/pkgconfig"
+    '';
+  });
 in
 stdenv.mkDerivation {
   pname = "marola-site";
@@ -79,6 +92,7 @@ stdenv.mkDerivation {
   nativeBuildInputs = [
     nodejs
     npmHooks.npmConfigHook
+    makeWrapper
     elmPackages.elm
   ];
 
@@ -118,11 +132,20 @@ stdenv.mkDerivation {
     mkdir -p $out/bin $out/share/marola
     ln -s ${server}/bin/marola-server $out/bin/marola-server
     ln -s ${tools}/bin/marola-tools $out/bin/marola-tools
+    install -Dm755 scripts/wind_refresh.py $out/libexec/marola-wind-refresh
+    makeWrapper ${lib.getExe python3} "$out/bin/marola-wind-refresh" \
+      --add-flags "$out/libexec/marola-wind-refresh" \
+      --prefix PATH : ${lib.makeBinPath [ windEccodes ]} \
+      --set-default SSL_CERT_FILE ${cacert}/etc/ssl/certs/ca-bundle.crt \
+      --set PYTHONTZPATH ${tzdata}/share/zoneinfo
     cp -r dist $out/share/marola/dist
     runHook postInstall
   '';
 
-  passthru = { inherit pages server; };
+  passthru = {
+    inherit pages server;
+    windRefresh = true;
+  };
 
   meta = {
     description = "marola.dev: the swim map, its static pages and its Haskell server";

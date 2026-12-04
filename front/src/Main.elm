@@ -29,6 +29,7 @@ import WaterFile
 import Waterways
 import WaveField
 import WaveScores
+import WindField
 import Wire exposing (Request(..))
 
 
@@ -151,6 +152,9 @@ run effect =
         FetchAlerts ->
             fetch AlertsFile
 
+        FetchWind ->
+            fetch WindFile
+
         FetchWaveLatest ->
             fetch WaveLatest
 
@@ -271,6 +275,9 @@ answered request result =
 
         AlertsFile ->
             AlertsLoaded (decode Alerts.decoder)
+
+        WindFile ->
+            WindLoaded (decode WindField.decoder)
 
         WaveLatest ->
             WaveLatestLoaded (decode WaveField.latestDecoder)
