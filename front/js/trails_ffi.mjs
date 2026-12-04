@@ -1,7 +1,8 @@
-// Why this file exists: the wind and the wave travel are one animation, the one every forecast map
-// runs: short-lived particles whose trails the browser fades frame by frame. MapLibre has no trail
-// layer, so the trails live in a canvas that overlay_ffi.mjs draws under the labels, and the wave
-// layer cuts them to the base map's water. Canvas 2D has no Elm binding (ADR 0007).
+// Why this file exists: the wind and the wave travel are the streamline animation every forecast
+// map runs: short-lived particles that trace the flow with a bright leading head and a tapering
+// tail, fading in at birth and dissolving at death or at a shore. Each particle keeps its own ring
+// of recent positions and the canvas clears every frame, so old tracks never linger as a static
+// hatch. Canvas 2D has no Elm binding (ADR 0007).
 
 export const reducedMotion = () => !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
 
@@ -16,7 +17,6 @@ function sizeCanvas(canvas, ctx, width, height, ratio) {
   return true;
 }
 
-// A canvas drawn over itself at an offset: what a pan does to pixels that belong to the map.
 function shiftCanvas(ctx, canvas, w, h, dx, dy) {
   if (!w || (!dx && !dy)) return;
   ctx.globalCompositeOperation = "copy";
@@ -24,37 +24,48 @@ function shiftCanvas(ctx, canvas, w, h, dx, dy) {
   ctx.globalCompositeOperation = "source-over";
 }
 
-/** The trail canvas: each frame fades what is there, then takes new segments, batched by stroke. */
+// Eight intensity bands from whisper-thin tail to bright leading head: one stroke call per band.
+const BANDS = [
+  { width: 0.65, alpha: 0.08 }, { width: 0.78, alpha: 0.16 }, { width: 0.90, alpha: 0.27 }, { width: 1.02, alpha: 0.40 },
+  { width: 1.15, alpha: 0.54 }, { width: 1.30, alpha: 0.69 }, { width: 1.46, alpha: 0.84 }, { width: 1.68, alpha: 0.98 },
+];
+
+/** The streamline canvas: cleared every frame, then painted in eight intensity bands so every
+ * particle tapers from a transparent tail to a bright head and fades smoothly over its life. */
 export function createTrails(style) {
-  const canvas = document.createElement("canvas"), ctx = canvas.getContext("2d");
-  const queued = style.widths.map(() => []);
+  const canvas = document.createElement("canvas"), ctx = canvas.getContext("2d"), bands = BANDS.map(() => []);
   let w = 0, h = 0;
   return {
     canvas,
     size(width, height, ratio) {
       if (!sizeCanvas(canvas, ctx, width, height, ratio)) return false;
       w = width; h = height;
-      ctx.lineCap = "round";
-      ctx.strokeStyle = "#fff";
+      ctx.lineCap = ctx.lineJoin = "round";
       return true;
     },
-    begin(fade) {
-      ctx.globalCompositeOperation = "destination-in";
-      ctx.fillStyle = "rgba(0,0,0," + fade + ")";
-      ctx.fillRect(0, 0, w, h);
-      ctx.globalCompositeOperation = "source-over";
+    begin() {
+      ctx.clearRect(0, 0, w, h);
+      for (const b of bands) b.length = 0;
     },
-    add(bucket, x0, y0, x1, y1) { queued[bucket].push(x0, y0, x1, y1); },
+    addPath(pts, gain) {
+      const m = pts.length - 1;
+      if (m < 1 || gain <= 0.04) return;
+      for (let i = 0; i < m; i++) {
+        const level = gain * Math.pow((i + 1) / m, 1.45);
+        if (level <= 0.04) continue;
+        bands[Math.min(BANDS.length - 1, Math.floor(level * BANDS.length))].push(pts[i][0], pts[i][1], pts[i + 1][0], pts[i + 1][1]);
+      }
+    },
     stroke(alpha) {
-      for (let b = 0; b < queued.length; b++) {
-        const q = queued[b];
+      for (let b = 0; b < BANDS.length; b++) {
+        const q = bands[b];
         if (!q.length) continue;
-        ctx.lineWidth = style.widths[b];
-        ctx.globalAlpha = alpha * style.alphas[b];
+        ctx.strokeStyle = b >= 6 ? (style.headColor || "#ffffff") : (style.color || "#ffffff");
+        ctx.lineWidth = style.width * BANDS[b].width;
+        ctx.globalAlpha = alpha * style.alpha * BANDS[b].alpha;
         ctx.beginPath();
         for (let i = 0; i < q.length; i += 4) { ctx.moveTo(q[i], q[i + 1]); ctx.lineTo(q[i + 2], q[i + 3]); }
         ctx.stroke();
-        q.length = 0;
       }
       ctx.globalAlpha = 1;
     },
@@ -66,45 +77,35 @@ export function createTrails(style) {
 // Water the open sea does not reach: a model cell that covers a lake or a river mouth is not a forecast for it.
 const INLAND = ["river", "stream", "canal", "ditch", "drain", "lake", "pond", "reservoir", "wetland"];
 
-// A polygon feature as Path2D rings in screen pixels, one path per polygon of the feature.
 function screenPaths(map, feature) {
-  const out = [];
   const polygons = feature.geometry.type === "Polygon" ? [feature.geometry.coordinates] : feature.geometry.coordinates;
-  for (const rings of polygons) {
+  return polygons.map((rings) => {
     const path = new Path2D();
     rings.forEach((ring) => ring.forEach(([lng, lat], i) => {
       const p = map.project([lng, lat]);
       if (i) path.lineTo(p.x, p.y); else path.moveTo(p.x, p.y);
     }));
     path.closePath();
-    out.push(path);
-  }
-  return out;
+    return path;
+  });
 }
 
 /** The sea as the base map draws it: its water polygons, minus its land polygons, painted white in
- * screen pixels and kept as paths, so a particle can ask whether a point is on water. The ocean
- * polygon alone is not enough: the small islands are separate land polygons, and a trail that
- * crossed one would read as a wave going under the island. `stale` says the view moved, `changed`
- * that the canvas differs from its texture. */
+ * screen pixels and kept as paths, so a particle can ask whether a point is on water. */
 export function createSeaMask(map, waterLayer, landLayer) {
   const canvas = document.createElement("canvas"), ctx = canvas.getContext("2d");
   let w = 0, h = 0, scale = 1, water = [], land = [], ox = 0, oy = 0, at = -1e9;
   const api = {
-    canvas,
-    stale: true,
-    changed: true,
+    canvas, stale: true, changed: true,
     size(width, height, ratio) {
       if (!sizeCanvas(canvas, ctx, width, height, ratio)) return false;
       w = width; h = height; scale = ratio;
-      api.stale = api.changed = true;
-      return true;
+      return (api.stale = api.changed = true);
     },
     shift(dx, dy) { shiftCanvas(ctx, canvas, w, h, dx, dy); ox += dx; oy += dy; api.changed = true; },
     refresh(now) {
       if (!api.stale || now - at < 120) return;
-      at = now; api.stale = false; api.changed = true;
-      ox = oy = 0;
+      at = now; api.stale = false; api.changed = true; ox = oy = 0;
       const on = (layer) => (map.getLayer(layer) ? map.queryRenderedFeatures({ layers: [layer] }) : []);
       water = on(waterLayer)
         .filter((f) => !INLAND.includes(f.properties.kind) && !INLAND.includes(f.properties.kind_detail))
@@ -113,66 +114,87 @@ export function createSeaMask(map, waterLayer, landLayer) {
       ctx.clearRect(0, 0, w, h);
       ctx.fillStyle = "#fff";
       for (const path of water) ctx.fill(path, "evenodd");
-      // A land polygon never reaches past its own coast, so this only takes the islands back out.
       ctx.globalCompositeOperation = "destination-out";
       for (const path of land) ctx.fill(path, "evenodd");
       ctx.globalCompositeOperation = "source-over";
     },
-    // isPointInPath takes canvas pixels while it transforms the path: the point is scaled back.
     water(x, y) {
       const x1 = (x - ox) * scale, y1 = (y - oy) * scale;
-      if (!water.some((path) => ctx.isPointInPath(path, x1, y1, "evenodd"))) return false;
-      return !land.some((path) => ctx.isPointInPath(path, x1, y1, "evenodd"));
+      return water.some((p) => ctx.isPointInPath(p, x1, y1, "evenodd")) && !land.some((p) => ctx.isPointInPath(p, x1, y1, "evenodd"));
     },
   };
   return api;
 }
 
-/** Particles move on the ground and are drawn in screen pixels, so the animation reads the same at
- * every zoom. `sample` gives the direction of travel (east, north), the speed as a share of 1 and
- * the stroke bucket, or null where nothing travels; `water` (optional) says where one may start. */
+/** Particles move on the ground with midpoint integration and keep a ring of screen points. When a
+ * particle reaches a shore or the edge of the field, its head stops and its tail slides into the
+ * shore while its life envelope fades out, so nothing pops or teleports. */
 export function createParticles(map, trails, o) {
   let P = [];
-  const canvas = () => map.getCanvas();
-  const bounds = () => { const b = map.getBounds(); return [b.getWest(), b.getSouth(), b.getEast(), b.getNorth()]; };
-  function spawn(b) {
-    for (let tries = 0; tries < 14; tries++) {
-      const lon = b[0] + Math.random() * (b[2] - b[0]), lat = b[1] + Math.random() * (b[3] - b[1]);
-      const hit = o.sample(lon, lat);
-      if (!hit) continue;
-      const p = map.project([lon, lat]);
-      if (o.water && !o.water(p.x, p.y)) continue;
-      return { lon, lat, x: p.x, y: p.y, age: 0, life: o.life[0] + Math.random() * (o.life[1] - o.life[0]), hit };
+  const len = o.trail || 24, canvas = () => map.getCanvas();
+  const bounds = () => {
+    const b = map.getBounds(), box = o.box ? o.box() : null;
+    return [
+      box ? Math.max(b.getWest(), box[0]) : b.getWest(),
+      box ? Math.max(b.getSouth(), box[1]) : b.getSouth(),
+      box ? Math.min(b.getEast(), box[2]) : b.getEast(),
+      box ? Math.min(b.getNorth(), box[3]) : b.getNorth(),
+    ];
+  };
+  function advance(p, dt, kx) {
+    const h0 = o.sample(p.lon, p.lat);
+    if (!h0) return false;
+    const v0 = o.px * (0.38 + 0.62 * h0.speed) * dt, c0 = Math.cos((p.lat * Math.PI) / 180);
+    const h1 = o.sample(p.lon + (h0.east * v0 * 0.5) / kx, p.lat + (h0.north * v0 * c0 * 0.5) / kx) || h0;
+    const v1 = o.px * (0.38 + 0.62 * h1.speed) * dt;
+    const lon1 = p.lon + (h1.east * v1) / kx, lat1 = p.lat + (h1.north * v1 * c0) / kx, q = map.project([lon1, lat1]);
+    if (o.water && !o.water(q.x, q.y)) return false;
+    p.lon = lon1; p.lat = lat1; p.speed = h1.speed;
+    p.weight = h1.weight === undefined ? 1 : h1.weight;
+    p.pts.push([q.x, q.y]);
+    if (p.pts.length > len) p.pts.shift();
+    return true;
+  }
+  function spawn(b, kx, warm) {
+    if (!(b[2] > b[0] && b[3] > b[1])) return null;
+    for (let tries = 0; tries < 18; tries++) {
+      const lon = b[0] + Math.random() * (b[2] - b[0]), lat = b[1] + Math.random() * (b[3] - b[1]), hit = o.sample(lon, lat);
+      if (!hit || (hit.weight !== undefined && Math.random() > hit.weight)) continue;
+      const q = map.project([lon, lat]);
+      if (o.water && !o.water(q.x, q.y)) continue;
+      const life = o.life[0] + Math.random() * (o.life[1] - o.life[0]);
+      const p = { lon, lat, age: 0, life, speed: hit.speed, weight: hit.weight === undefined ? 1 : hit.weight, dying: false, pts: [[q.x, q.y]] };
+      const pre = warm ? 8 + Math.floor(Math.random() * (len - 7)) : 2;
+      for (let s = 0; s < pre; s++) if (!advance(p, 1, kx)) break;
+      if (p.pts.length >= 2) return p;
     }
     return null;
   }
   return {
     reset() {
-      const b = bounds(), n = Math.round((canvas().clientWidth * canvas().clientHeight) / o.density);
-      P = Array.from({ length: n }, () => spawn(b));
-      for (const p of P) if (p) p.age = Math.random() * p.life;
-    },
-    shift(dx, dy) { for (const p of P) if (p) { p.x += dx; p.y += dy; } },
-    // A zoom, a turn or a tilt moves every particle on screen: each trail restarts where its particle is now.
-    reproject() { for (const p of P) if (p) { const q = map.project([p.lon, p.lat]); p.x = q.x; p.y = q.y; } },
-    step(dt, fade, alpha) {
       const b = bounds(), c = canvas(), kx = (512 * Math.pow(2, map.getZoom())) / 360;
-      trails.begin(fade);
+      const n = Math.min(o.max || 900, Math.max(160, Math.round((c.clientWidth * c.clientHeight) / o.density)));
+      P = Array.from({ length: n }, () => { const p = spawn(b, kx, true); if (p) p.age = Math.random() * p.life; return p; });
+    },
+    shift(dx, dy) { for (const p of P) if (p) for (const q of p.pts) { q[0] += dx; q[1] += dy; } },
+    reproject() { for (const p of P) if (p) { const q = map.project([p.lon, p.lat]); p.pts = [[q.x, q.y]]; } },
+    step(dt, _fade, alpha) {
+      const b = bounds(), c = canvas(), kx = (512 * Math.pow(2, map.getZoom())) / 360;
+      trails.begin();
       for (let i = 0; i < P.length; i++) {
         let p = P[i];
-        let hit = p && o.sample(p.lon, p.lat);
         if (p) p.age += dt;
-        if (!hit || p.age > p.life || p.x < -40 || p.x > c.clientWidth + 40 || p.y < -40 || p.y > c.clientHeight + 40) {
-          P[i] = p = spawn(b);
+        const head = p && p.pts[p.pts.length - 1];
+        const out = !head || head[0] < -40 || head[0] > c.clientWidth + 40 || head[1] < -40 || head[1] > c.clientHeight + 40;
+        if (!p || p.age >= p.life || out || (p.dying && p.pts.length < 2)) {
+          P[i] = p = spawn(b, kx, false);
           if (!p) continue;
-          hit = p.hit;
+        } else if (p.dying || !advance(p, dt, kx)) {
+          p.dying = true; p.pts.shift();
+          if (p.pts.length < 2) continue;
         }
-        const v = o.px * (0.3 + 0.7 * hit.speed) * dt;
-        p.lon += (hit.east * v) / kx;
-        p.lat += (hit.north * v * Math.cos((p.lat * Math.PI) / 180)) / kx;
-        const q = map.project([p.lon, p.lat]);
-        trails.add(hit.bucket, p.x, p.y, q.x, q.y);
-        p.x = q.x; p.y = q.y;
+        const env = Math.sin(Math.PI * Math.max(0, Math.min(1, p.age / p.life)));
+        trails.addPath(p.pts, env * p.weight * (0.72 + 0.28 * p.speed));
       }
       trails.stroke(alpha);
     },
@@ -186,8 +208,7 @@ export function followView(map, parts) {
   const onMove = () => {
     const p = parts(), c = map.project(map.getCenter()), view = [map.getZoom(), map.getBearing(), map.getPitch()];
     if (anchor && view.every((v, i) => v === anchor.view[i])) {
-      const dx = c.x - anchor.x, dy = c.y - anchor.y;
-      for (const q of [p.trails, p.mask, p.particles]) if (q) q.shift(dx, dy);
+      for (const q of [p.trails, p.mask, p.particles]) if (q) q.shift(c.x - anchor.x, c.y - anchor.y);
     } else {
       p.trails.clear();
       if (p.particles) p.particles.reproject();
@@ -197,8 +218,6 @@ export function followView(map, parts) {
     if (p.mask) p.mask.stale = true;
   };
   const onTiles = () => { if (parts().mask) parts().mask.stale = true; };
-  map.on("move", onMove);
-  map.on("idle", onTiles);
-  map.on("sourcedata", onTiles);
+  map.on("move", onMove); map.on("idle", onTiles); map.on("sourcedata", onTiles);
   return () => { map.off("move", onMove); map.off("idle", onTiles); map.off("sourcedata", onTiles); };
 }

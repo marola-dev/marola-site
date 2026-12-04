@@ -1,6 +1,6 @@
 // Why this file exists: MapLibre has no particle layer, so the wind animation (ported from
 // site/static/flow.js) is a raw WebGL CustomLayerInterface that maplibre_ffi.mjs adds. Elm builds the
-// field (FlowData.elm); this layer draws it, and its particles leave the trails trails_ffi.mjs keeps.
+// field (FlowData.elm); this layer draws it, and its particles trace tapered streamlines (trails_ffi.mjs).
 //
 // Matrix: render() uses options.defaultProjectionData.mainMatrix, which the d.ts documents as the
 // plain projection matrix for custom layers. Checked in vendored maplibre-gl.mjs: the mercator
@@ -13,7 +13,10 @@
 import { createCanvasTexture, createOverlay } from "./overlay_ffi.mjs";
 import { createParticles, createTrails, followView, pixelRatio, reducedMotion } from "./trails_ffi.mjs";
 
-const STYLE = { px: 2.0, density: 1500, life: [50, 130], trail: { fade: 0.9, widths: [1, 1.3, 1.6], alphas: [0.4, 0.5, 0.6] } };
+const STYLE = {
+  px: 1.95, density: 640, max: 780, trail: 28, life: [55, 115],
+  trailStyle: { width: 1.4, alpha: 0.94, color: "#f2f8ff", headColor: "#ffffff" },
+};
 const V = "#version 300 es\n";
 const FIELD_VS = V + "in vec2 a_pos; uniform mat4 u_matrix; uniform vec4 u_box; out vec2 v_uv;" +
   "void main() { v_uv = a_pos; gl_Position = u_matrix * vec4(mix(u_box.xy, u_box.zw, a_pos), 0.0, 1.0); }";
@@ -29,6 +32,8 @@ const mercY = (lat) => {
   const s = Math.sin((lat * Math.PI) / 180);
   return Math.min(1, Math.max(0, 0.5 - Math.log((1 + s) / (1 - s)) / (4 * Math.PI)));
 };
+const lonOf = (x) => x * 360 - 180;
+const latOf = (y) => (360 / Math.PI) * Math.atan(Math.exp((1 - 2 * y) * Math.PI)) - 90;
 
 // Bilinear sample at a mercator point: [u, v, m, a], or null outside the field.
 function sample(f, x, y) {
@@ -99,11 +104,11 @@ export function createFlowLayer(id) {
   const onVisible = () => { if (!document.hidden && map) map.triggerRepaint(); };
   const loc = (p, name) => gl.getUniformLocation(p, name);
 
-  // The wind at a point: where it blows to, its speed as a share of the top of the ramp, and its stroke.
+  // The wind at a point: where it blows to, its speed as a share of the top of the ramp, and its confidence weight.
   function at(lon, lat) {
     const s = sample(field, mercX(lon), mercY(lat)), mag = s ? Math.hypot(s[0], s[1]) : 0;
-    if (!s || s[3] < 0.12 || mag < 1e-3) return null;
-    return { east: s[0] / mag, north: s[1] / mag, speed: s[2], bucket: s[2] < 0.34 ? 0 : s[2] < 0.67 ? 1 : 2 };
+    if (!s || s[3] < 0.08 || mag < 1e-3) return null;
+    return { east: s[0] / mag, north: s[1] / mag, speed: s[2], weight: Math.min(1, s[3] * 1.35) };
   }
 
   function upload() {
@@ -141,7 +146,7 @@ export function createFlowLayer(id) {
       map = m; gl = g;
       fieldProg = program(gl, FIELD_VS, FIELD_FS);
       overlay = createOverlay(g);
-      trails = createTrails(STYLE.trail);
+      trails = createTrails(STYLE.trailStyle);
       trailTex = createCanvasTexture(g, trails.canvas);
       quad = gl.createBuffer();
       gl.bindBuffer(gl.ARRAY_BUFFER, quad);
@@ -163,7 +168,6 @@ export function createFlowLayer(id) {
     },
     setField(f) {
       field = f; dirty = true; particles = null;
-      // Another layer's trails would linger over the new field until they faded.
       if (trails) trails.clear();
       if (map) map.triggerRepaint();
     },
@@ -173,16 +177,15 @@ export function createFlowLayer(id) {
       const m = options.defaultProjectionData.mainMatrix, now = Date.now(), c = map.getCanvas();
       if (trails.size(c.clientWidth, c.clientHeight, pixelRatio(c.clientWidth, c.clientHeight))) fresh = true;
       if (!particles) {
-        particles = createParticles(map, trails, { px: STYLE.px, density: STYLE.density, life: STYLE.life, sample: at });
+        particles = createParticles(map, trails, {
+          px: STYLE.px, density: STYLE.density, max: STYLE.max, trail: STYLE.trail, life: STYLE.life,
+          box: () => [lonOf(field.x0), latOf(field.y1), lonOf(field.x1), latOf(field.y0)], sample: at,
+        });
         particles.reset();
       }
       if (still) {
-        if (fresh) {
-          trails.clear();
-          for (let i = 0; i < 24; i++) particles.step(1, 1, 0.45);
-          fresh = false;
-        }
-      } else particles.step(Math.min(3, (now - last) / (1000 / 60) || 1), STYLE.trail.fade, 1);
+        if (fresh) { particles.step(1, 1, 0.9); fresh = false; }
+      } else particles.step(Math.min(2.5, (now - last) / (1000 / 60) || 1), 1, 1);
       last = now;
       trailTex.update();
       gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);

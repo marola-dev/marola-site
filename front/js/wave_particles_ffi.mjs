@@ -1,12 +1,12 @@
 // Why this file exists: the travel of a wave field is an animation MapLibre has no layer for. Particles
-// follow the field's direction and leave fading trails (trails_ffi.mjs); one custom layer draws the trails
-// and the height grid under the labels (overlay_ffi.mjs), both cut to the base map's water so neither
-// crosses an island (MIP-0093 §5.3).
+// follow the field's direction with a bright leading crest and a tapering wake (trails_ffi.mjs); one
+// custom layer draws the trails and the height grid under the labels (overlay_ffi.mjs), both cut to the
+// base map's water so neither crosses an island (MIP-0093 §5.3).
 import { createCanvasTexture, createOverlay } from "./overlay_ffi.mjs";
 import { createParticles, createSeaMask, createTrails, followView, pixelRatio, reducedMotion } from "./trails_ffi.mjs";
 import { rampPixels, texture } from "./flow_layer_ffi.mjs";
 
-const STYLE = { fade: 0.965, widths: [1.4, 1.8, 2.2], alphas: [0.6, 0.72, 0.85] };
+const STYLE = { width: 1.55, alpha: 0.94, color: "#ebfaff", headColor: "#ffffff" };
 const FLOOR = 20; // cm: below it there is no travel to show
 
 function valueAt(field, n) {
@@ -68,6 +68,11 @@ function sampler(field) {
   };
 }
 
+function gridBox(field) {
+  const g = field.grid;
+  return [g.lon0 - g.dx / 2, g.lat0 - g.dy / 2, g.lon0 + (g.nx - 0.5) * g.dx, g.lat0 + (g.ny - 0.5) * g.dy];
+}
+
 /** The custom layer of a structured field: the height grid and its travel. */
 export function createWaveFieldLayer(map, id) {
   const still = reducedMotion();
@@ -96,7 +101,6 @@ export function createWaveFieldLayer(map, id) {
       field = next;
       dirty = fresh = true;
       particles = null;
-      // Another layer's trails would linger over the new field until they faded.
       if (trails) trails.clear();
     },
     render(g, options) {
@@ -115,24 +119,23 @@ export function createWaveFieldLayer(map, id) {
       // A difference has no travel of its own: only the two forecasts do.
       const travel = field.kind !== "wave-diff";
       if (travel && !particles) {
-        particles = createParticles(map, trails, { density: 1100, px: 1.9, life: [80, 190], sample: sampler(field), water: mask.water });
+        particles = createParticles(map, trails, {
+          density: 820, max: 720, trail: 24, px: 1.5, life: [65, 130],
+          box: () => gridBox(field), sample: sampler(field), water: mask.water,
+        });
         particles.reset();
       }
       if (travel) {
         if (still) {
-          if (fresh) {
-            trails.clear();
-            for (let i = 0; i < 36; i++) particles.step(1, 1, 0.45);
-            fresh = false;
-          }
-        } else particles.step(Math.min(3, (now - last) / (1000 / 60) || 1), STYLE.fade, 1);
+          if (fresh) { particles.step(1, 1, 0.9); fresh = false; }
+        } else particles.step(Math.min(2.5, (now - last) / (1000 / 60) || 1), 1, 1);
         trailTex.update();
       }
       last = now;
       const k = field.grid;
       overlay.draw({ tex: gridTex, matrix: options.defaultProjectionData.mainMatrix, box: [field.x0, field.y0, field.x1, field.y1],
         grid: [k.lon0 - k.dx / 2, k.lat0 + (k.ny - 0.5) * k.dy, k.dx * k.nx, k.dy * k.ny], edge: [1 / field.w, 1 / field.h],
-        opacity: field.kind === "wave-diff" ? 0.85 : 0.62, mask: maskTex, masked: true });
+        opacity: field.kind === "wave-diff" ? 0.85 : 0.64, mask: maskTex, masked: true });
       if (travel) overlay.draw({ tex: trailTex.tex, mask: maskTex, masked: true });
       if (travel && !still && !document.hidden) map.triggerRepaint();
     },
