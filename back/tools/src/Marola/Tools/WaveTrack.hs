@@ -27,7 +27,7 @@ data Model = Model {name :: Text, arm :: Text, indexPath :: Text}
 
 data Cycle = Cycle {initTime :: Text, models :: [Model], scoresPath :: Maybe Text}
 
-data Index = Index {initTime :: Text, model :: Text, arm :: Text, source :: Text, steps :: [Step]}
+data Index = Index {initTime :: Text, model :: Text, arm :: Text, source :: Text, grid :: A.Value, forcing :: A.Value, steps :: [Step]}
 
 data Step = Step {file :: Text, validTime :: Text, lead :: Int}
 
@@ -47,6 +47,8 @@ parseIndex = A.withObject "wave index" $ \o -> do
     <*> o A..: "model"
     <*> o A..: "arm"
     <*> o A..: "source"
+    <*> o A..: "grid"
+    <*> o A..: "forcing"
     <*> traverse (A.withObject "step" (\step -> Step <$> step A..: "file" <*> step A..: "valid_time" <*> step A..: "lead_h")) entries
 
 decode :: (A.Value -> Parser a) -> BL.ByteString -> IO a
@@ -180,6 +182,7 @@ loadCycle dir = do
     indexFile <- readArtifact root model.indexPath
     index <- decode parseIndex indexFile
     let stepFiles = map file index.steps
+        leads = map lead index.steps
     when
       ( index.initTime /= cycle.initTime
           || index.model /= model.name
@@ -187,14 +190,15 @@ loadCycle dir = do
           || null index.steps
           || any (not . safePart) stepFiles
           || nub stepFiles /= stepFiles
+          || nub leads /= leads
           || takeFileName (T.unpack model.indexPath) `elem` map T.unpack stepFiles
       )
       (die "wave-track: index disagrees with the manifest or has invalid steps")
     steps <- forM index.steps $ \step -> do
       let path = T.pack (takeDirectory (T.unpack model.indexPath)) <> "/" <> step.file
       bytes <- readArtifact root path
-      actual <- decode (A.withObject "forecast step" (\o -> (,) <$> o A..: "valid_time" <*> o A..: "lead_h")) bytes
-      unless (actual == (step.validTime, step.lead)) (die "wave-track: forecast step disagrees with its index")
+      actual <- decode (A.withObject "forecast step" (\o -> (,,) <$> o A..: "valid_time" <*> o A..: "lead_h" <*> o A..: "grid")) bytes
+      unless (actual == (step.validTime, step.lead, index.grid)) (die "wave-track: forecast step disagrees with its index")
       pure (path, bytes)
     pure (model, index, (model.indexPath, indexFile) : steps <> maybe [] pure scores)
   pure (cycle, manifest, inputs)
@@ -230,6 +234,19 @@ checkedFiles inputs =
       _ -> die "wave-sync: two artifacts disagree for the same path"
   where
     allFiles = concatMap (\(_, _, files) -> files) inputs
+
+-- The public difference layer pairs grid cells by index. Keep unmatched candidates private.
+requireComparable :: [Input] -> IO ()
+requireComparable inputs =
+  case (pick "ww3-gpu" "structured", pick "gfs-wave" "gsouth.0p25") of
+    ([own], [noaa]) ->
+      unless
+        (own.grid == noaa.grid && own.forcing == noaa.forcing && validSteps own == validSteps noaa)
+        (die "wave-sync: models disagree on the grid, GFS forcing or valid times")
+    _ -> die "wave-sync: the structured Marola and NOAA forecasts are required"
+  where
+    pick model arm = [index | (_, index, _) <- inputs, index.model == model, index.arm == arm]
+    validSteps index = map (\step -> (step.lead, step.validTime)) index.steps
 
 publish :: FilePath -> FilePath -> Cycle -> BL.ByteString -> [(Text, BL.ByteString)] -> IO ()
 publish staging public cycle manifest files = do
@@ -273,8 +290,7 @@ syncMain [repository, url, publicDir, workDir, experimentName] = do
           then putStrLn "wave-sync: deployed cycle is current"
           else do
             when (previous == Just newTime) (die "wave-sync: a candidate changes the current immutable cycle")
-            forM_ ["ww3-gpu", "gfs-wave"] $ \model ->
-              unless (any ((== model) . name) cycle.models) (die "wave-sync: a forecast model is missing")
+            requireComparable inputs
             files <- checkedFiles inputs
             trackCycle url (T.pack experimentName) cycle manifest inputs
             publish staging public cycle manifest files
