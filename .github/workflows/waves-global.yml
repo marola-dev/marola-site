@@ -77,6 +77,25 @@ jobs:
           if-no-files-found: error
           retention-days: 14
 
+      - name: Build the archive importer
+        if: vars.MAROLA_WAVE_SUPABASE == 'true'
+        run: |
+          importer=$(nix build .#marola-tools --no-link --print-out-paths)
+          echo "WAVE_IMPORTER=$importer/bin/marola-tools" >> "$GITHUB_ENV"
+
+      - name: Archive the completed forecast in Supabase
+        if: vars.MAROLA_WAVE_SUPABASE == 'true'
+        env:
+          ARCHIVE_SERVICE: ${{ secrets.MAROLA_WAVE_PGSERVICE }}
+        run: |
+          test -n "$ARCHIVE_SERVICE" || { echo '::error::Configure the MAROLA_WAVE_PGSERVICE secret'; exit 1; }
+          umask 077
+          export PGSERVICEFILE="$CASE_ROOT/pg_service.conf"
+          trap 'rm -f -- "$PGSERVICEFILE"' EXIT
+          printf '%s\n' "$ARCHIVE_SERVICE" > "$PGSERVICEFILE"
+          unset ARCHIVE_SERVICE
+          "$WAVE_IMPORTER" wave-import-existing 'service=marola-wave' global "$CASE_ROOT/feed"
+
       - name: Show forecast logs after failure
         if: failure() && env.CASE_ROOT != ''
         run: |
