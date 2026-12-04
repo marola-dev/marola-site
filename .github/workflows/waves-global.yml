@@ -34,7 +34,7 @@ jobs:
   forecast:
     needs: owner
     runs-on: [self-hosted, Linux, X64, piabrota3]
-    timeout-minutes: 240
+    timeout-minutes: 360
     steps:
       - uses: actions/checkout@v7
         with:
@@ -63,7 +63,7 @@ jobs:
           echo "CASE_ROOT=$CASE_ROOT" >> "$GITHUB_ENV"
           nix develop "path:$WW3_CHECKOUT/picasso/labs/pratico#ww3" --command bash -euo pipefail -s <<'WW3_JOB'
             ranks=$(nproc)
-            if (( ranks > 8 )); then ranks=8; fi
+            if (( ranks > 16 )); then ranks=16; fi
             WW3GPU_SWITCH=switch_lab_mpi WW3GPU_MPI_RANKS=$ranks \
               "$WW3_CHECKOUT/scripts/ww3-gpu.sh" --ww3-gpu smoke --cpu --build-only
             python3 "$GITHUB_WORKSPACE/scripts/global_wave_forecast.py" --cycle "$CYCLE" \
