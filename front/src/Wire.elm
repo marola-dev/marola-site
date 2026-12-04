@@ -24,6 +24,7 @@ type Request
     | WaterFile String
     | WaterwaysFile String
     | AlertsFile
+    | WindFile
     | WaveLatest
       -- A path under `waves/`, as `waves/latest.json` names it.
     | WaveFile String
@@ -57,6 +58,9 @@ requestUrl request =
 
         AlertsFile ->
             "./alerts.json"
+
+        WindFile ->
+            "./wind/latest.json"
 
         WaveLatest ->
             "./waves/latest.json"

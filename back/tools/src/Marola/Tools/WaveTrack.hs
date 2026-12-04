@@ -301,7 +301,7 @@ requireGlobal inputs =
         )
 
 syncForecast :: String -> Text -> FilePath -> FilePath -> FilePath -> ([Input] -> IO ()) -> IO ()
-syncForecast url experimentName staging remote public validate = do
+syncForecast url (T.pack experimentName) staging remote public validate = do
   (cycle, manifest, inputs) <- loadCycle remote
   newTime <- cycleTime cycle
   let publicManifest = public </> "latest.json"
@@ -325,7 +325,7 @@ syncMain [repository, url, publicDir, workDir, experimentName] = do
     let checkout = staging </> "candidate"
         remote = checkout </> "waves"
     callProcess "git" ["clone", "--quiet", "--depth=1", "--filter=blob:none", "--sparse", "--branch", "site-data", "--", repository, checkout]
-    syncForecast url experimentName staging remote public requireComparable
+    syncForecast url (T.pack experimentName) staging remote public requireComparable
 syncMain _ = die "usage: marola-tools wave-sync <site-data-git-url> <tracking-url> <public-wave-dir> <private-work-dir> <experiment-name>"
 
 data Feed = Regional | Global

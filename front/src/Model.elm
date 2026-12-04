@@ -1,4 +1,4 @@
-module Model exposing (AlertsState(..), DayEntry, MapState(..), Model, Panel(..), Status(..), TrailsFile(..), WaterFileState(..), WaterwaysState(..), WaveRun, WaveState(..), beaches, initial, lagoonWater, trails, waterways, waveState)
+module Model exposing (AlertsState(..), DayEntry, MapState(..), Model, Panel(..), Status(..), TrailsFile(..), WaterFileState(..), WaterwaysState(..), WaveRun, WaveState(..), WindState(..), beaches, initial, lagoonWater, trails, waterways, waveState)
 
 import Alerts
 import Area exposing (Area)
@@ -15,6 +15,7 @@ import WaterFile
 import Waterways
 import WaveField
 import WaveScores
+import WindField
 
 
 {-| What the map is doing. A failed map keeps the page usable through the list.
@@ -76,6 +77,12 @@ type WaveState
     | WavesReady WaveRun
 
 
+type WindState
+    = WindPending
+    | WindMissing
+    | WindReady WindField.Forecast Int
+
+
 type alias WaveRun =
     { latest : WaveField.Latest
     , ownIndex : Maybe WaveField.Index
@@ -127,6 +134,8 @@ type alias Model =
     , alerts : AlertsState
     , selectedAlert : Maybe String
     , waterways : WaterwaysState
+    , wind : WindState
+    , windRequest : Bool
     , waves : WaveState
     , globalWaves : WaveState
     , loreOpen : Bool
@@ -198,6 +207,8 @@ initial loc path query reducedMotion =
     , alerts = AlertsPending
     , selectedAlert = Nothing
     , waterways = WaterwaysPending
+    , wind = WindPending
+    , windRequest = False
     , waves = WavesPending
     , globalWaves = WavesPending
     , loreOpen = False

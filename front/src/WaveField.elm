@@ -11,6 +11,7 @@ module WaveField exposing
     , compassKey
     , decoder
     , encodeGrid
+    , gridDecoder
     , isGlobal
     , latestDecoder
     , meanDirection

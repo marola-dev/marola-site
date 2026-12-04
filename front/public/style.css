@@ -293,7 +293,7 @@ button[aria-pressed="true"] > .ic, button[aria-expanded="true"] > .ic { color: i
 .flowkey .dots .akey.low { background: var(--alert-low); }
 .flowkey .when { color: var(--glass-ink); font: 400 var(--fs-11)/1.4 var(--mono); letter-spacing: var(--tr-mono); }
 .flowkey a { color: var(--accent); }
-/* the wave key's lead selector: one row, the label and the forecast hour */
+/* the forecast-hour selectors share the rail key’s controls */
 .flowkey .wave-lead { display: flex; align-items: center; justify-content: space-between; gap: 6px; color: var(--glass-ink); }
 .flowkey .wave-dir { display: flex; align-items: center; gap: 6px; color: var(--glass-ink); }
 .flowkey .wave-dir .ic { width: 14px; height: 14px; color: var(--accent); }
@@ -308,6 +308,8 @@ button[aria-pressed="true"] > .ic, button[aria-expanded="true"] > .ic { color: i
 .wave-dir.dir-nw .ic { transform: rotate(270deg); }
 .flowkey .wave-lead select { min-height: 24px; padding: 2px 6px; border: 1px solid var(--glass-line); border-radius: var(--r-inner);
   background: var(--surface); color: var(--ink); font: 400 var(--fs-11)/1.2 var(--mono); letter-spacing: var(--tr-mono); }
+.flowkey .wind-valid { display: grid; justify-content: stretch; }
+.flowkey .wind-valid select { width: 100%; min-width: 0; }
 
 /* the fourth rail entry's scorecard: a table over the map, never a colour on it */
 .wave-scores { position: absolute; z-index: 1000; top: 50%; left: 50%; transform: translate(-50%, -50%);
@@ -979,6 +981,7 @@ html:lang(pt) .addr:empty::before { content: "ainda não publicado"; }
   .watermark svg { width: 18px; height: 18px; }
   .player { left: 8px; right: 8px; bottom: 44px; width: auto; height: 196px; }
   .flowkey { width: 7.5rem; padding: 6px 8px; font-size: var(--fs-11); letter-spacing: var(--tr-11); }
+  .flowkey:has(.wind-valid) { width: 12rem; }
   /* the caption under a ramp hides (the about page explains the field); a key that is only its caption keeps it */
   .flowkey > .ends ~ span:last-child { display: none; }
   /* the key keeps the model's one-line about; the popup drops the longer paragraph, which would run past the map */

@@ -3,6 +3,7 @@ module UpdateTests exposing (suite)
 {-| The state machine against the fixture board and catalogs: what a visitor's action changes, and which effects it asks for.
 -}
 
+import Array
 import Beach exposing (Selection(..))
 import Config
 import Dict
@@ -11,7 +12,7 @@ import Expect
 import I18n
 import Language
 import Layer
-import Model exposing (AlertsState(..), MapState(..), Panel(..), Status(..), TrailsFile(..))
+import Model exposing (AlertsState(..), MapState(..), Panel(..), Status(..), TrailsFile(..), WindState(..))
 import Msg exposing (FetchError(..), Fold(..), Loaded(..), Msg(..))
 import Params
 import Support exposing (alertsSample, areaNamed, browser, fixture, loaded, run, trailsSample)
@@ -53,6 +54,16 @@ syncs =
                 _ ->
                     Nothing
         )
+
+
+isFlow : Effect -> Bool
+isFlow effect =
+    case effect of
+        SetFlow payload ->
+            payload /= "null"
+
+        _ ->
+            False
 
 
 isFit : Effect -> Bool
@@ -115,6 +126,85 @@ suite =
                     , Expect.equal model.showTrails False
                     , Expect.equal model.loc.language Language.En
                     , Expect.equal effects [ FetchCatalog Language.PtBr, FetchCatalog Language.En, FetchCatalog Language.Ja, FetchCatalog Language.ZhHant, FetchAlerts, FetchWaveLatest, FetchWaterways "sao-francisco", FetchWaterways "amazonas" ]
+                    ]
+        , test "GFS is fetched when Wind is picked and a failed request can be retried" <|
+            \_ ->
+                let
+                    ( started, initialEffects ) =
+                        Update.init (browser "?layer=wind" [])
+
+                    ( failed, _ ) =
+                        Update.update (WindLoaded (Err NetworkError)) started
+
+                    ( off, _ ) =
+                        Update.update (LayerPressed Layer.Wind) failed
+
+                    ( retry, retryEffects ) =
+                        Update.update (LayerPressed Layer.Wind) off
+                in
+                all
+                    [ Expect.equal started.windRequest True
+                    , Expect.equal (has initialEffects FetchWind) True
+                    , Expect.equal failed.wind WindMissing
+                    , Expect.equal retry.windRequest True
+                    , Expect.equal (has retryEffects FetchWind) True
+                    ]
+        , test "an area opening on Wind fetches the GFS forecast" <|
+            \_ ->
+                let
+                    area =
+                        areaNamed "floripa"
+
+                    ( start, _ ) =
+                        Update.init (browser "" [])
+
+                    ( withArea, effects ) =
+                        Update.update (AreasLoaded (Ok [ { area | layer = Just "wind" } ])) start
+                in
+                all
+                    [ Expect.equal withArea.layer Layer.Wind
+                    , Expect.equal (has effects FetchWind) True
+                    ]
+        , test "a valid GFS lead switches the layer while an invalid lead keeps it" <|
+            \_ ->
+                let
+                    forecast =
+                        { runInit = "2026-12-04T00:00:00Z"
+                        , grid = WaveField.Structured { lon0 = -49, lat0 = -28, nx = 1, ny = 1, dx = 0.25, dy = 0.25 }
+                        , steps =
+                            [ { leadH = 9, validTime = "2026-12-04T09:00:00Z", east = Array.fromList [ 10 ], north = Array.fromList [ -20 ] }
+                            , { leadH = 10, validTime = "2026-12-04T10:00:00Z", east = Array.fromList [ 20 ], north = Array.fromList [ 20 ] }
+                            ]
+                        }
+
+                    ( ready, _ ) =
+                        Update.update (WindLoaded (Ok forecast)) (page "?layer=wind")
+
+                    ( next, effects ) =
+                        Update.update (WindLeadPicked 10) ready
+
+                    ( reopened, refreshEffects ) =
+                        run next [ LayerPressed Layer.Wind, LayerPressed Layer.Wind ]
+
+                    ( sameRun, _ ) =
+                        Update.update (WindLoaded (Ok forecast)) reopened
+
+                    tomorrow =
+                        { forecast | runInit = "2026-12-05T00:00:00Z" }
+
+                    ( newRun, _ ) =
+                        Update.update (WindLoaded (Ok tomorrow)) reopened
+                in
+                all
+                    [ Expect.equal ready.wind (WindReady forecast 9)
+                    , Expect.equal next.wind (WindReady forecast 10)
+                    , Expect.equal (Tuple.first (Update.update (WindLeadPicked 11) next)).wind next.wind
+                    , Expect.equal (List.any isFlow effects) True
+                    , Expect.equal (has refreshEffects FetchWind) True
+                    , Expect.equal reopened.wind next.wind
+                    , Expect.equal sameRun.wind next.wind
+                    , Expect.equal sameRun.windRequest False
+                    , Expect.equal newRun.wind (WindReady tomorrow 9)
                     ]
         , test "a river that fails to load leaves the ones already drawn" <|
             \_ ->
