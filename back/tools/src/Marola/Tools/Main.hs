@@ -33,6 +33,7 @@ usage =
       "  smoke-studies <base> <key> <pdf> <sha256> <studies-dir>",
       "  smoke-submit <base> <pdf> <sha256>",
       "  smoke-board <base> <id> <sha256> <studies-dir> hidden|purged",
+      "  wave-sync <repository> <tracking-url> <public-dir> <work-dir> <experiment-name>",
       "  wave-track <tracking-url> <wave-dir> <experiment-name>",
       "  package-smoke <base> <csp.txt> <pid>"
     ]
@@ -55,5 +56,6 @@ main =
     ("smoke-submit" : rest) -> SmokeSubmit.main rest
     ("smoke-board" : rest) -> SmokeBoard.main rest
     ("package-smoke" : rest) -> PackageSmoke.main rest
+    ("wave-sync" : rest) -> WaveTrack.syncMain rest
     ("wave-track" : rest) -> WaveTrack.main rest
     _ -> hPutStrLn stderr usage >> exitFailure

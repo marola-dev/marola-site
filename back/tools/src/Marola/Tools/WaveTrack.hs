@@ -1,5 +1,5 @@
 -- | Record the completed artifacts for each forecast model in an MLflow experiment.
-module Marola.Tools.WaveTrack (main) where
+module Marola.Tools.WaveTrack (main, syncMain) where
 
 import Control.Monad (forM, forM_, unless, when)
 import Data.Aeson qualified as A
@@ -13,12 +13,15 @@ import Data.Text (Text)
 import Data.Text qualified as T
 import Data.Text.Encoding (encodeUtf8)
 import Data.Text.IO qualified as TIO
+import Data.Time (UTCTime, defaultTimeLocale, formatTime, parseTimeM)
 import Data.Time.Clock.POSIX (getPOSIXTime)
 import Marola.Tools.Client qualified as C
 import Network.HTTP.Client qualified as H
-import System.Directory (canonicalizePath)
+import System.Directory (canonicalizePath, createDirectoryIfMissing, doesDirectoryExist, doesFileExist, renameDirectory, renameFile)
 import System.Exit (die)
 import System.FilePath (splitDirectories, takeDirectory, takeFileName, (</>))
+import System.IO.Temp (withTempDirectory)
+import System.Process (callProcess)
 
 data Model = Model {name :: Text, arm :: Text, indexPath :: Text}
 
@@ -157,10 +160,10 @@ track send experimentId cycle manifest (model, index, files) = do
       pure ()
   TIO.putStrLn (runKey <> " " <> runId)
 
-main :: [String] -> IO ()
-main [url, dir, experimentName] = do
-  let name = T.pack experimentName
-  unless (safePart name) (die "wave-track: invalid experiment name")
+type Input = (Model, Index, [(Text, BL.ByteString)])
+
+loadCycle :: FilePath -> IO (Cycle, BL.ByteString, [Input])
+loadCycle dir = do
   root <- canonicalizePath dir
   manifest <- readArtifact root "latest.json"
   cycle <- decode parseCycle manifest
@@ -169,7 +172,9 @@ main [url, dir, experimentName] = do
   unless
     (length (nub identities) == length identities && all (\(m, a) -> safePart m && safePart a) identities)
     (die "wave-track: invalid or duplicate model and arm")
-  scores <- forM cycle.scoresPath (\path -> (path,) <$> readArtifact root path)
+  scores <- forM cycle.scoresPath $ \path -> do
+    unless ((cycle.initTime <> "/") `T.isPrefixOf` path) (die "wave-track: scores outside the forecast cycle")
+    (path,) <$> readArtifact root path
   inputs <- forM cycle.models $ \model -> do
     unless ((cycle.initTime <> "/") `T.isPrefixOf` model.indexPath) (die "wave-track: index outside the forecast cycle")
     indexFile <- readArtifact root model.indexPath
@@ -192,8 +197,86 @@ main [url, dir, experimentName] = do
       unless (actual == (step.validTime, step.lead)) (die "wave-track: forecast step disagrees with its index")
       pure (path, bytes)
     pure (model, index, (model.indexPath, indexFile) : steps <> maybe [] pure scores)
+  pure (cycle, manifest, inputs)
+
+trackCycle :: String -> Text -> Cycle -> BL.ByteString -> [Input] -> IO ()
+trackCycle url name cycle manifest inputs = do
+  unless (safePart name) (die "wave-track: invalid experiment name")
   manager <- C.newManager
   let send = request manager url
   experimentId <- experiment send name
   forM_ inputs (track send experimentId cycle manifest)
+
+main :: [String] -> IO ()
+main [url, dir, experimentName] = do
+  (cycle, manifest, inputs) <- loadCycle dir
+  trackCycle url (T.pack experimentName) cycle manifest inputs
 main _ = die "usage: marola-tools wave-track <tracking-url> <wave-dir> <experiment-name>"
+
+cycleTime :: Cycle -> IO UTCTime
+cycleTime cycle = do
+  let format = "%Y-%m-%dT%HZ"
+      value = T.unpack cycle.initTime
+      parsed = parseTimeM True defaultTimeLocale format value
+  case parsed of
+    Just t | formatTime defaultTimeLocale format t == value -> pure t
+    _ -> die "wave-sync: invalid UTC forecast cycle"
+
+checkedFiles :: [Input] -> IO [(Text, BL.ByteString)]
+checkedFiles inputs =
+  forM (nub (map fst allFiles)) $ \path ->
+    case nub [bytes | (file, bytes) <- allFiles, path == file] of
+      [bytes] -> pure (path, bytes)
+      _ -> die "wave-sync: two artifacts disagree for the same path"
+  where
+    allFiles = concatMap (\(_, _, files) -> files) inputs
+
+publish :: FilePath -> FilePath -> Cycle -> BL.ByteString -> [(Text, BL.ByteString)] -> IO ()
+publish staging public cycle manifest files = do
+  let cycleDir = T.unpack cycle.initTime
+      target = public </> cycleDir
+      candidate = staging </> cycleDir
+      latest = staging </> "latest.json"
+  alreadyPresent <- doesDirectoryExist target
+  if alreadyPresent
+    then forM_ files $ \(path, bytes) -> do
+      onDisk <- readArtifact public path
+      unless (onDisk == bytes) (die "wave-sync: existing published cycle has different artifacts")
+    else do
+      forM_ files $ \(path, bytes) -> do
+        let out = staging </> T.unpack path
+        createDirectoryIfMissing True (takeDirectory out)
+        BL.writeFile out bytes
+      renameDirectory candidate target
+  BL.writeFile latest manifest
+  renameFile latest (public </> "latest.json")
+
+syncMain :: [String] -> IO ()
+syncMain [repository, url, publicDir, workDir, experimentName] = do
+  public <- canonicalizePath publicDir
+  withTempDirectory workDir "waves-" $ \staging -> do
+    let checkout = staging </> "candidate"
+        remote = checkout </> "waves"
+    callProcess "git" ["clone", "--quiet", "--depth=1", "--filter=blob:none", "--sparse", "--branch", "site-data", "--", repository, checkout]
+    callProcess "git" ["-C", checkout, "sparse-checkout", "set", "waves"]
+    available <- doesFileExist (remote </> "latest.json")
+    if not available
+      then putStrLn "wave-sync: no candidate manifest"
+      else do
+        (cycle, manifest, inputs) <- loadCycle remote
+        newTime <- cycleTime cycle
+        let latest = public </> "latest.json"
+        hasLive <- doesFileExist latest
+        live <- if hasLive then Just <$> readArtifact public "latest.json" else pure Nothing
+        previous <- traverse (\bytes -> decode parseCycle bytes >>= cycleTime) live
+        if maybe False (> newTime) previous || live == Just manifest
+          then putStrLn "wave-sync: deployed cycle is current"
+          else do
+            when (previous == Just newTime) (die "wave-sync: a candidate changes the current immutable cycle")
+            forM_ ["ww3-gpu", "gfs-wave"] $ \model ->
+              unless (any ((== model) . name) cycle.models) (die "wave-sync: a forecast model is missing")
+            files <- checkedFiles inputs
+            trackCycle url (T.pack experimentName) cycle manifest inputs
+            publish staging public cycle manifest files
+            TIO.putStrLn ("wave-sync: published " <> cycle.initTime)
+syncMain _ = die "usage: marola-tools wave-sync <repository> <tracking-url> <public-dir> <work-dir> <experiment-name>"
