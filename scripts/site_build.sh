@@ -41,6 +41,8 @@ scripts/front_build.sh "${front_args[@]}"
 dist="dist"
 rm -rf "$dist"
 cp -r front/dist "$dist"
+mkdir -p "$dist/data/water"
+cp front/public/data/water/*.json "$dist/data/water/"
 "$pages" site "$dist" >&2
 mkdir -p "$dist/i18n" "$dist/img"
 cp site/i18n/pt-BR.json site/i18n/en.json site/i18n/ja.json site/i18n/zh-Hant.json "$dist/i18n/"

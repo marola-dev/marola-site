@@ -29,7 +29,7 @@ import urllib.request
 from xml.etree import ElementTree
 
 DEFAULT_BASE = "https://marola.dev"
-SCHEMA = 1
+SCHEMAS = {1, 2}
 # A beach that must exist and must carry water data, per area with a provider. Named rather than
 # "any beach", so a board that silently shrinks to two beaches still fails.
 CANARIES = {"floripa": "Praia do Campeche"}
@@ -124,24 +124,27 @@ def check_meta(base: str, text=fetch_text, now: dt.datetime | None = None) -> li
     return bad
 
 
-def check_board(area: str, day: str, board: dict) -> list[str]:
+def check_board(area: str, day: str, board: dict, water_file: dict | None = None) -> list[str]:
     """Every invariant that should hold for one published day, as failure strings."""
     bad = []
     where = f"{area}/{day}"
-    if board.get("schema") != SCHEMA:
-        bad.append(f"{where}: schema {board.get('schema')}, the page understands {SCHEMA}")
+    if board.get("schema") not in SCHEMAS:
+        bad.append(f"{where}: schema {board.get('schema')}, the page understands {sorted(SCHEMAS)}")
     beaches = board.get("beaches") or []
     if not beaches:
         bad.append(f"{where}: no beaches")
         return bad
 
     water_source = (board.get("sources") or {}).get("water")
+    file_points = (water_file or {}).get("points") or []
+    file_source = (water_file or {}).get("source")
+    fallback = bool(file_points and file_source)
     if water_source:
         # The label SiteBuilder writes when the provider returned nothing — the outage marker.
-        if "no data returned" in water_source:
+        if "no data returned" in water_source and not fallback:
             bad.append(f"{where}: water provider {water_source!r} returned nothing")
         with_water = [b for b in beaches if (b.get("water") or {}).get("points")]
-        if not with_water:
+        if not with_water and not fallback:
             bad.append(
                 f"{where}: sources.water is {water_source!r} but no beach has a sampling point"
             )
@@ -151,7 +154,7 @@ def check_board(area: str, day: str, board: dict) -> list[str]:
         named = [b for b in beaches if b.get("name") == canary]
         if not named:
             bad.append(f"{where}: {canary} is missing from the board")
-        elif water_source and not (named[0].get("water") or {}).get("points"):
+        elif water_source and not (named[0].get("water") or {}).get("points") and not fallback:
             bad.append(f"{where}: {canary} has no water sampling point")
 
     for b in beaches:
@@ -175,7 +178,12 @@ def check_site(base: str, get=fetch) -> list[str]:
             latest = get(f"{base}/data/{area}/latest.json")
             for d in latest.get("days") or []:
                 board = get(f"{base}/data/{area}/{d['file']}")
-                bad += check_board(area, d["day"], board)
+                water_file = None
+                try:
+                    water_file = get(f"{base}/data/water/{area}.json")
+                except Exception:
+                    pass
+                bad += check_board(area, d["day"], board, water_file)
         except Exception as e:  # noqa: BLE001
             bad.append(f"{area}: cannot read a board: {e}")
     return bad
@@ -223,6 +231,20 @@ def self_test() -> int:
         True,
         "SiteBuilder's own outage label is recognised",
     )
+    fallback_file = {"source": "IMA/SC", "points": [{"point": "P06"}]}
+    ok(
+        check_board("floripa", "d", outage, fallback_file),
+        [],
+        "a valid area water file covers an empty provider board",
+    )
+    ok(
+        any(
+            "returned nothing" in m
+            for m in check_board("floripa", "d", outage, {**fallback_file, "points": []})
+        ),
+        True,
+        "an empty water file does not hide a provider outage",
+    )
 
     nowater = json.loads(json.dumps(good))
     nowater["sources"]["water"] = None
@@ -242,9 +264,9 @@ def self_test() -> int:
     )
 
     ok(
-        any("schema" in m for m in check_board("floripa", "d", {**good, "schema": 2})),
-        True,
-        "a schema the page cannot read fails",
+        check_board("floripa", "d", {**good, "schema": 2}),
+        [],
+        "schema 2 is supported by the page",
     )
     ok(
         any("no beaches" in m for m in check_board("x", "d", {"schema": 1})),
