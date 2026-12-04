@@ -56,19 +56,29 @@ app has no provider there): the footer still links the agency whose points the m
 sources : Model -> Board -> List (Html Msg)
 sources model board =
     let
+        boardHasPoints =
+            List.any (\beach -> not (List.isEmpty beach.water.points)) board.beaches
+
         fileSource =
-            if board.sources.water == Nothing then
-                case model.waterFile of
-                    Model.WaterFileLoaded file ->
+            case model.waterFile of
+                Model.WaterFileLoaded file ->
+                    if board.sources.water == Nothing || not boardHasPoints then
                         Just file.source
 
-                    _ ->
+                    else
                         Nothing
+
+                _ ->
+                    Nothing
+
+        boardWaterSource =
+            if boardHasPoints then
+                board.sources.water
 
             else
                 Nothing
     in
-    [ Just board.sources.beaches, Just board.sources.forecast, board.sources.water, fileSource ]
+    [ Just board.sources.beaches, Just board.sources.forecast, boardWaterSource, fileSource ]
         |> List.filterMap identity
         |> unique
         |> List.map source

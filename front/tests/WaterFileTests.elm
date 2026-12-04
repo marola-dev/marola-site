@@ -148,6 +148,35 @@ suite =
                     MapView.waterPoints doubled
                         |> List.map .point
                         |> Expect.equal [ "Ponto 33", "Ponto 12", "Ponto 04" ]
+            , test "the marker key keeps repeated agency codes at separate locations" <|
+                \_ ->
+                    let
+                        base =
+                            attached "floripa" decoded
+
+                        repeated =
+                            case base.waterFile of
+                                Model.WaterFileLoaded file ->
+                                    case List.head file.points of
+                                        Just point ->
+                                            { base
+                                                | waterFile =
+                                                    Model.WaterFileLoaded
+                                                        { file | points = point :: { point | location = "Outra lagoa", lat = point.lat + 0.1 } :: List.drop 1 file.points }
+                                                , layer = Layer.Water
+                                            }
+
+                                        Nothing ->
+                                            base
+
+                                _ ->
+                                    base
+
+                        keys =
+                            MapView.waterPoints repeated
+                                |> List.map (\point -> point.point ++ "-" ++ point.location)
+                    in
+                    Expect.equal 2 (List.length (List.filter (String.startsWith "Ponto 33-") keys))
             ]
         , describe "beaches"
             [ test "a board with no water for a beach takes the file's point for it" <|

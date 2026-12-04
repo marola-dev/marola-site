@@ -281,7 +281,7 @@ waterMarker model p =
         text =
             p.point ++ " (" ++ p.location ++ "): " ++ Water.conditionLabel p.condition model.loc ++ ", " ++ Water.sampledText p model.loc
     in
-    { key = p.point
+    { key = p.point ++ "-" ++ p.location
     , lon = p.lon
     , lat = p.lat
     , label = Just p.point

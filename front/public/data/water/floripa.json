@@ -1,0 +1,859 @@
+{
+ "schema": 1,
+ "area": "floripa",
+ "source": "IMA/SC",
+ "sampled_on": "2026-12-02",
+ "note": "Cópia dos pontos publicados no mapa oficial do IMA/SC em 4 de dezembro de 2026. Cada ponto mantém a data da última coleta informada pelo IMA. Pontos suspensos aparecem sem classificação; a página do IMA informa as condições atuais.",
+ "points": [
+  {
+   "point": "Ponto 95",
+   "location": "Beira-Mar Norte",
+   "lat": -27.583927,
+   "lon": -48.5470533,
+   "condition": "improper",
+   "sampled_on": "2026-11-30",
+   "enterococci_per_100ml": null,
+   "rain": null
+  },
+  {
+   "point": "Ponto 11",
+   "location": "Beira-Mar Norte",
+   "lat": -27.584685,
+   "lon": -48.5489775,
+   "condition": "improper",
+   "sampled_on": "2026-11-30",
+   "enterococci_per_100ml": null,
+   "rain": null
+  },
+  {
+   "point": "Ponto 41",
+   "location": "Lagoa da Conceição",
+   "lat": -27.6159144,
+   "lon": -48.4839737,
+   "condition": "improper",
+   "sampled_on": "2026-12-01",
+   "enterococci_per_100ml": null,
+   "rain": null
+  },
+  {
+   "point": "Ponto 72",
+   "location": "Lagoa da Conceição",
+   "lat": -27.6259911,
+   "lon": -48.476899,
+   "condition": "improper",
+   "sampled_on": "2026-12-01",
+   "enterococci_per_100ml": null,
+   "rain": null
+  },
+  {
+   "point": "Ponto 39",
+   "location": "Lagoa da Conceição",
+   "lat": -27.6088745,
+   "lon": -48.4421261,
+   "condition": "improper",
+   "sampled_on": "2026-12-01",
+   "enterococci_per_100ml": null,
+   "rain": null
+  },
+  {
+   "point": "Ponto 37",
+   "location": "Lagoa da Conceição",
+   "lat": -27.6093828,
+   "lon": -48.4443871,
+   "condition": "improper",
+   "sampled_on": "2026-12-01",
+   "enterococci_per_100ml": null,
+   "rain": null
+  },
+  {
+   "point": "Ponto 97",
+   "location": "Lagoa da Conceição",
+   "lat": -27.6234161,
+   "lon": -48.4657276,
+   "condition": "improper",
+   "sampled_on": "2026-12-01",
+   "enterococci_per_100ml": null,
+   "rain": null
+  },
+  {
+   "point": "Ponto 38",
+   "location": "Lagoa da Conceição",
+   "lat": -27.6046216,
+   "lon": -48.4629515,
+   "condition": "improper",
+   "sampled_on": "2026-12-01",
+   "enterococci_per_100ml": null,
+   "rain": null
+  },
+  {
+   "point": "Ponto 69",
+   "location": "Praia Brava",
+   "lat": -27.4059031,
+   "lon": -48.4116518,
+   "condition": "improper",
+   "sampled_on": "2026-12-02",
+   "enterococci_per_100ml": null,
+   "rain": null
+  },
+  {
+   "point": "Ponto 64",
+   "location": "Praia da Armação  do Pântano do Sul",
+   "lat": -27.7512962,
+   "lon": -48.5017933,
+   "condition": "improper",
+   "sampled_on": "2026-12-01",
+   "enterococci_per_100ml": null,
+   "rain": null
+  },
+  {
+   "point": "Ponto 49",
+   "location": "Praia da Base Aérea",
+   "lat": -27.676627,
+   "lon": -48.5680442,
+   "condition": "improper",
+   "sampled_on": "2026-11-30",
+   "enterococci_per_100ml": null,
+   "rain": null
+  },
+  {
+   "point": "Ponto 63",
+   "location": "Praia da Caiacangaçú",
+   "lat": -27.7600322,
+   "lon": -48.572674,
+   "condition": "improper",
+   "sampled_on": "2026-11-30",
+   "enterococci_per_100ml": null,
+   "rain": null
+  },
+  {
+   "point": "Ponto 04",
+   "location": "Praia da Saudade",
+   "lat": -27.6107708,
+   "lon": -48.5793685,
+   "condition": "improper",
+   "sampled_on": "2026-11-30",
+   "enterococci_per_100ml": null,
+   "rain": null
+  },
+  {
+   "point": "Ponto 48",
+   "location": "Praia da Tapera",
+   "lat": -27.6886181,
+   "lon": -48.5682742,
+   "condition": "improper",
+   "sampled_on": "2026-11-30",
+   "enterococci_per_100ml": null,
+   "rain": null
+  },
+  {
+   "point": "Ponto 07",
+   "location": "Praia das Palmeiras",
+   "lat": -27.61601,
+   "lon": -48.5947428,
+   "condition": "improper",
+   "sampled_on": "2026-11-30",
+   "enterococci_per_100ml": null,
+   "rain": null
+  },
+  {
+   "point": "Ponto 55",
+   "location": "Praia de Canasvieiras",
+   "lat": -27.4274907,
+   "lon": -48.4688435,
+   "condition": "improper",
+   "sampled_on": "2026-12-02",
+   "enterococci_per_100ml": null,
+   "rain": null
+  },
+  {
+   "point": "Ponto 54",
+   "location": "Praia de Jurerê",
+   "lat": -27.437422,
+   "lon": -48.4827705,
+   "condition": "improper",
+   "sampled_on": "2026-12-02",
+   "enterococci_per_100ml": null,
+   "rain": null
+  },
+  {
+   "point": "Ponto 02",
+   "location": "Praia do Balneário",
+   "lat": -27.5778913,
+   "lon": -48.5786527,
+   "condition": "improper",
+   "sampled_on": "2026-11-30",
+   "enterococci_per_100ml": null,
+   "rain": null
+  },
+  {
+   "point": "Ponto 08",
+   "location": "Praia do Bom Abrigo",
+   "lat": -27.6121472,
+   "lon": -48.596807,
+   "condition": "improper",
+   "sampled_on": "2026-11-30",
+   "enterococci_per_100ml": null,
+   "rain": null
+  },
+  {
+   "point": "Ponto 09",
+   "location": "Praia do Cacupé",
+   "lat": -27.5325607,
+   "lon": -48.5252399,
+   "condition": "improper",
+   "sampled_on": "2026-11-30",
+   "enterococci_per_100ml": null,
+   "rain": null
+  },
+  {
+   "point": "Ponto 10",
+   "location": "Praia do Cacupé",
+   "lat": -27.5428031,
+   "lon": -48.5241159,
+   "condition": "improper",
+   "sampled_on": "2026-11-30",
+   "enterococci_per_100ml": null,
+   "rain": null
+  },
+  {
+   "point": "Ponto 01",
+   "location": "Praia do Jardim Atlântico",
+   "lat": -27.5739648,
+   "lon": -48.5974106,
+   "condition": "improper",
+   "sampled_on": "2026-11-30",
+   "enterococci_per_100ml": null,
+   "rain": null
+  },
+  {
+   "point": "Ponto 52",
+   "location": "Praia do José Mendes",
+   "lat": -27.6130814,
+   "lon": -48.5469877,
+   "condition": "improper",
+   "sampled_on": "2026-11-30",
+   "enterococci_per_100ml": null,
+   "rain": null
+  },
+  {
+   "point": "Ponto 03",
+   "location": "Praia do Matadouro",
+   "lat": -27.586032,
+   "lon": -48.5772233,
+   "condition": "improper",
+   "sampled_on": "2026-11-30",
+   "enterococci_per_100ml": null,
+   "rain": null
+  },
+  {
+   "point": "Ponto 05",
+   "location": "Praia do Meio",
+   "lat": -27.6136025,
+   "lon": -48.5854263,
+   "condition": "improper",
+   "sampled_on": "2026-11-30",
+   "enterococci_per_100ml": null,
+   "rain": null
+  },
+  {
+   "point": "Ponto 14",
+   "location": "Praia do Sambaqui",
+   "lat": -27.4944366,
+   "lon": -48.5253454,
+   "condition": "improper",
+   "sampled_on": "2026-11-30",
+   "enterococci_per_100ml": null,
+   "rain": null
+  },
+  {
+   "point": "Ponto 98",
+   "location": "Praia dos Ingleses",
+   "lat": -27.4261029,
+   "lon": -48.3996518,
+   "condition": "improper",
+   "sampled_on": "2026-12-02",
+   "enterococci_per_100ml": null,
+   "rain": null
+  },
+  {
+   "point": "Ponto 94",
+   "location": "Beira-Mar Norte",
+   "lat": -27.5864808,
+   "lon": -48.553494,
+   "condition": "unknown",
+   "sampled_on": "2026-10-19",
+   "enterococci_per_100ml": null,
+   "rain": null
+  },
+  {
+   "point": "Ponto 96",
+   "location": "Lagoa da Conceição",
+   "lat": -27.6061674,
+   "lon": -48.4662974,
+   "condition": "unknown",
+   "sampled_on": "2026-05-26",
+   "enterococci_per_100ml": null,
+   "rain": null
+  },
+  {
+   "point": "Ponto 61",
+   "location": "Lagoa da Conceição",
+   "lat": -27.6091209,
+   "lon": -48.4494922,
+   "condition": "proper",
+   "sampled_on": "2026-12-01",
+   "enterococci_per_100ml": null,
+   "rain": null
+  },
+  {
+   "point": "Ponto 43",
+   "location": "Lagoa da Conceição",
+   "lat": -27.6067365,
+   "lon": -48.4619899,
+   "condition": "proper",
+   "sampled_on": "2026-12-01",
+   "enterococci_per_100ml": null,
+   "rain": null
+  },
+  {
+   "point": "Ponto 74",
+   "location": "Lagoa do Peri",
+   "lat": -27.7265273,
+   "lon": -48.5089763,
+   "condition": "proper",
+   "sampled_on": "2026-12-01",
+   "enterococci_per_100ml": null,
+   "rain": null
+  },
+  {
+   "point": "Ponto 24",
+   "location": "Praia Brava",
+   "lat": -27.4050356,
+   "lon": -48.4119853,
+   "condition": "proper",
+   "sampled_on": "2026-12-02",
+   "enterococci_per_100ml": null,
+   "rain": null
+  },
+  {
+   "point": "Ponto 25",
+   "location": "Praia Brava",
+   "lat": -27.3977424,
+   "lon": -48.4142833,
+   "condition": "proper",
+   "sampled_on": "2026-12-02",
+   "enterococci_per_100ml": null,
+   "rain": null
+  },
+  {
+   "point": "Ponto 79",
+   "location": "Praia Brava",
+   "lat": -27.3931218,
+   "lon": -48.4149547,
+   "condition": "proper",
+   "sampled_on": "2026-12-02",
+   "enterococci_per_100ml": null,
+   "rain": null
+  },
+  {
+   "point": "Ponto 44",
+   "location": "Praia da Armação do Pântano do Sul",
+   "lat": -27.7501458,
+   "lon": -48.5028229,
+   "condition": "proper",
+   "sampled_on": "2026-12-01",
+   "enterococci_per_100ml": null,
+   "rain": null
+  },
+  {
+   "point": "Ponto 92",
+   "location": "Praia da Armação do Pântano do Sul",
+   "lat": -27.7268321,
+   "lon": -48.5068055,
+   "condition": "proper",
+   "sampled_on": "2026-12-01",
+   "enterococci_per_100ml": null,
+   "rain": null
+  },
+  {
+   "point": "Ponto 32",
+   "location": "Praia da Barra da Lagoa",
+   "lat": -27.5742388,
+   "lon": -48.4235078,
+   "condition": "proper",
+   "sampled_on": "2026-12-01",
+   "enterococci_per_100ml": null,
+   "rain": null
+  },
+  {
+   "point": "Ponto 88",
+   "location": "Praia da Barra da Lagoa",
+   "lat": -27.5716143,
+   "lon": -48.4269638,
+   "condition": "proper",
+   "sampled_on": "2026-12-01",
+   "enterococci_per_100ml": null,
+   "rain": null
+  },
+  {
+   "point": "Ponto 80",
+   "location": "Praia da Cachoeira do Bom Jesus",
+   "lat": -27.4238973,
+   "lon": -48.4418185,
+   "condition": "proper",
+   "sampled_on": "2026-12-02",
+   "enterococci_per_100ml": null,
+   "rain": null
+  },
+  {
+   "point": "Ponto 84",
+   "location": "Praia da Daniela",
+   "lat": -27.447748,
+   "lon": -48.5355778,
+   "condition": "proper",
+   "sampled_on": "2026-12-02",
+   "enterococci_per_100ml": null,
+   "rain": null
+  },
+  {
+   "point": "Ponto 16",
+   "location": "Praia da Daniela",
+   "lat": -27.4445991,
+   "lon": -48.5240579,
+   "condition": "proper",
+   "sampled_on": "2026-12-02",
+   "enterococci_per_100ml": null,
+   "rain": null
+  },
+  {
+   "point": "Ponto 33",
+   "location": "Praia da Joaquina",
+   "lat": -27.6286305,
+   "lon": -48.4482998,
+   "condition": "proper",
+   "sampled_on": "2026-12-01",
+   "enterococci_per_100ml": null,
+   "rain": null
+  },
+  {
+   "point": "Ponto 86",
+   "location": "Praia da Lagoinha do Norte",
+   "lat": -27.3888044,
+   "lon": -48.4283194,
+   "condition": "proper",
+   "sampled_on": "2026-12-02",
+   "enterococci_per_100ml": null,
+   "rain": null
+  },
+  {
+   "point": "Ponto 26",
+   "location": "Praia da Lagoinha do Norte",
+   "lat": -27.3897164,
+   "lon": -48.4209797,
+   "condition": "proper",
+   "sampled_on": "2026-12-02",
+   "enterococci_per_100ml": null,
+   "rain": null
+  },
+  {
+   "point": "Ponto 65",
+   "location": "Praia da Solidão",
+   "lat": -27.7949416,
+   "lon": -48.534708,
+   "condition": "proper",
+   "sampled_on": "2026-12-01",
+   "enterococci_per_100ml": null,
+   "rain": null
+  },
+  {
+   "point": "Ponto 68",
+   "location": "Praia de Canajurê",
+   "lat": -27.4316912,
+   "lon": -48.4789046,
+   "condition": "proper",
+   "sampled_on": "2026-12-02",
+   "enterococci_per_100ml": null,
+   "rain": null
+  },
+  {
+   "point": "Ponto 81",
+   "location": "Praia de Canasvieiras",
+   "lat": -27.4270608,
+   "lon": -48.4550107,
+   "condition": "proper",
+   "sampled_on": "2026-12-02",
+   "enterococci_per_100ml": null,
+   "rain": null
+  },
+  {
+   "point": "Ponto 82",
+   "location": "Praia de Canasvieiras",
+   "lat": -27.4274593,
+   "lon": -48.4614491,
+   "condition": "proper",
+   "sampled_on": "2026-12-02",
+   "enterococci_per_100ml": null,
+   "rain": null
+  },
+  {
+   "point": "Ponto 59",
+   "location": "Praia de Canasvieiras",
+   "lat": -27.4277555,
+   "lon": -48.4672706,
+   "condition": "proper",
+   "sampled_on": "2026-12-02",
+   "enterococci_per_100ml": null,
+   "rain": null
+  },
+  {
+   "point": "Ponto 60",
+   "location": "Praia de Canasvieiras",
+   "lat": -27.4268005,
+   "lon": -48.4723144,
+   "condition": "proper",
+   "sampled_on": "2026-12-02",
+   "enterococci_per_100ml": null,
+   "rain": null
+  },
+  {
+   "point": "Ponto 22",
+   "location": "Praia de Canasvieiras",
+   "lat": -27.4263172,
+   "lon": -48.4500519,
+   "condition": "proper",
+   "sampled_on": "2026-12-02",
+   "enterococci_per_100ml": null,
+   "rain": null
+  },
+  {
+   "point": "Ponto 20",
+   "location": "Praia de Canasvieiras",
+   "lat": -27.4277109,
+   "lon": -48.4651065,
+   "condition": "proper",
+   "sampled_on": "2026-12-02",
+   "enterococci_per_100ml": null,
+   "rain": null
+  },
+  {
+   "point": "Ponto 21",
+   "location": "Praia de Canasvieiras",
+   "lat": -27.4273642,
+   "lon": -48.4583903,
+   "condition": "proper",
+   "sampled_on": "2026-12-02",
+   "enterococci_per_100ml": null,
+   "rain": null
+  },
+  {
+   "point": "Ponto 18",
+   "location": "Praia de Jurerê",
+   "lat": -27.437989,
+   "lon": -48.4910669,
+   "condition": "proper",
+   "sampled_on": "2026-12-02",
+   "enterococci_per_100ml": null,
+   "rain": null
+  },
+  {
+   "point": "Ponto 19",
+   "location": "Praia de Jurerê",
+   "lat": -27.4381747,
+   "lon": -48.4863825,
+   "condition": "proper",
+   "sampled_on": "2026-12-02",
+   "enterococci_per_100ml": null,
+   "rain": null
+  },
+  {
+   "point": "Ponto 76",
+   "location": "Praia de Jurerê",
+   "lat": -27.4327528,
+   "lon": -48.5131555,
+   "condition": "proper",
+   "sampled_on": "2026-12-02",
+   "enterococci_per_100ml": null,
+   "rain": null
+  },
+  {
+   "point": "Ponto 53",
+   "location": "Praia de Jurerê Internacional",
+   "lat": -27.4368042,
+   "lon": -48.501953,
+   "condition": "proper",
+   "sampled_on": "2026-12-02",
+   "enterococci_per_100ml": null,
+   "rain": null
+  },
+  {
+   "point": "Ponto 85",
+   "location": "Praia de Jurerê Internacional",
+   "lat": -27.4347207,
+   "lon": -48.508918,
+   "condition": "proper",
+   "sampled_on": "2026-12-02",
+   "enterococci_per_100ml": null,
+   "rain": null
+  },
+  {
+   "point": "Ponto 70",
+   "location": "Praia de Ponta das Canas",
+   "lat": -27.4136577,
+   "lon": -48.4281449,
+   "condition": "proper",
+   "sampled_on": "2026-12-02",
+   "enterococci_per_100ml": null,
+   "rain": null
+  },
+  {
+   "point": "Ponto 23",
+   "location": "Praia de Ponta das Canas",
+   "lat": -27.3953059,
+   "lon": -48.4334595,
+   "condition": "proper",
+   "sampled_on": "2026-12-02",
+   "enterococci_per_100ml": null,
+   "rain": null
+  },
+  {
+   "point": "Ponto 13",
+   "location": "Praia de Santo Antônio de Lisboa",
+   "lat": -27.5052721,
+   "lon": -48.5226246,
+   "condition": "proper",
+   "sampled_on": "2026-11-30",
+   "enterococci_per_100ml": null,
+   "rain": null
+  },
+  {
+   "point": "Ponto 12",
+   "location": "Praia de Santo Antônio de Lisboa",
+   "lat": -27.5075802,
+   "lon": -48.5200527,
+   "condition": "proper",
+   "sampled_on": "2026-11-30",
+   "enterococci_per_100ml": null,
+   "rain": null
+  },
+  {
+   "point": "Ponto 56",
+   "location": "Praia do Cachoeira do Bom Jesus",
+   "lat": -27.4205655,
+   "lon": -48.4347702,
+   "condition": "proper",
+   "sampled_on": "2026-12-02",
+   "enterococci_per_100ml": null,
+   "rain": null
+  },
+  {
+   "point": "Ponto 35",
+   "location": "Campeche",
+   "lat": -27.6898635,
+   "lon": -48.4818292,
+   "condition": "proper",
+   "sampled_on": "2026-12-01",
+   "enterococci_per_100ml": null,
+   "rain": null
+  },
+  {
+   "point": "Ponto 90",
+   "location": "Campeche",
+   "lat": -27.6976085,
+   "lon": -48.4898874,
+   "condition": "proper",
+   "sampled_on": "2026-12-01",
+   "enterococci_per_100ml": null,
+   "rain": null
+  },
+  {
+   "point": "Ponto 89",
+   "location": "Campeche",
+   "lat": -27.6661915,
+   "lon": -48.4756481,
+   "condition": "proper",
+   "sampled_on": "2026-12-01",
+   "enterococci_per_100ml": null,
+   "rain": null
+  },
+  {
+   "point": "Ponto 75",
+   "location": "Campeche",
+   "lat": -27.686247,
+   "lon": -48.480933,
+   "condition": "proper",
+   "sampled_on": "2026-12-01",
+   "enterococci_per_100ml": null,
+   "rain": null
+  },
+  {
+   "point": "Ponto 17",
+   "location": "Praia do Forte",
+   "lat": -27.4342578,
+   "lon": -48.5196849,
+   "condition": "proper",
+   "sampled_on": "2026-12-02",
+   "enterococci_per_100ml": null,
+   "rain": null
+  },
+  {
+   "point": "Ponto 06",
+   "location": "Praia do Itaguaçu",
+   "lat": -27.6166011,
+   "lon": -48.5910994,
+   "condition": "proper",
+   "sampled_on": "2026-11-30",
+   "enterococci_per_100ml": null,
+   "rain": null
+  },
+  {
+   "point": "Ponto 87",
+   "location": "Praia do Moçambique",
+   "lat": -27.5230492,
+   "lon": -48.4170192,
+   "condition": "proper",
+   "sampled_on": "2026-12-01",
+   "enterococci_per_100ml": null,
+   "rain": null
+  },
+  {
+   "point": "Ponto 91",
+   "location": "Praia do Morro das Pedras",
+   "lat": -27.7178082,
+   "lon": -48.5038093,
+   "condition": "proper",
+   "sampled_on": "2026-12-01",
+   "enterococci_per_100ml": null,
+   "rain": null
+  },
+  {
+   "point": "Ponto 93",
+   "location": "Praia do Pântano  do Sul",
+   "lat": -27.7847209,
+   "lon": -48.5255377,
+   "condition": "proper",
+   "sampled_on": "2026-12-01",
+   "enterococci_per_100ml": null,
+   "rain": null
+  },
+  {
+   "point": "Ponto 45",
+   "location": "Praia do Pântano do Sul",
+   "lat": -27.7819668,
+   "lon": -48.5080568,
+   "condition": "proper",
+   "sampled_on": "2026-12-01",
+   "enterococci_per_100ml": null,
+   "rain": null
+  },
+  {
+   "point": "Ponto 47",
+   "location": "Praia do Ribeirão da Ilha",
+   "lat": -27.7193935,
+   "lon": -48.5642308,
+   "condition": "proper",
+   "sampled_on": "2026-11-30",
+   "enterococci_per_100ml": null,
+   "rain": null
+  },
+  {
+   "point": "Ponto 15",
+   "location": "Praia do Sambaqui",
+   "lat": -27.4892714,
+   "lon": -48.5378492,
+   "condition": "proper",
+   "sampled_on": "2026-11-30",
+   "enterococci_per_100ml": null,
+   "rain": null
+  },
+  {
+   "point": "Ponto 31",
+   "location": "Praia do Santinho",
+   "lat": -27.4629981,
+   "lon": -48.376851,
+   "condition": "proper",
+   "sampled_on": "2026-12-02",
+   "enterococci_per_100ml": null,
+   "rain": null
+  },
+  {
+   "point": "Ponto 78",
+   "location": "Praia dos Ingleses",
+   "lat": -27.4357871,
+   "lon": -48.3911559,
+   "condition": "proper",
+   "sampled_on": "2026-12-02",
+   "enterococci_per_100ml": null,
+   "rain": null
+  },
+  {
+   "point": "Ponto 27",
+   "location": "Praia dos Ingleses",
+   "lat": -27.4250663,
+   "lon": -48.3999077,
+   "condition": "proper",
+   "sampled_on": "2026-12-02",
+   "enterococci_per_100ml": null,
+   "rain": null
+  },
+  {
+   "point": "Ponto 77",
+   "location": "Praia dos Ingleses",
+   "lat": -27.4201506,
+   "lon": -48.402121,
+   "condition": "proper",
+   "sampled_on": "2026-12-02",
+   "enterococci_per_100ml": null,
+   "rain": null
+  },
+  {
+   "point": "Ponto 58",
+   "location": "Praia dos Ingleses",
+   "lat": -27.4336727,
+   "lon": -48.3931816,
+   "condition": "proper",
+   "sampled_on": "2026-12-02",
+   "enterococci_per_100ml": null,
+   "rain": null
+  },
+  {
+   "point": "Ponto 29",
+   "location": "Praia dos Ingleses",
+   "lat": -27.4435824,
+   "lon": -48.3768117,
+   "condition": "proper",
+   "sampled_on": "2026-12-02",
+   "enterococci_per_100ml": null,
+   "rain": null
+  },
+  {
+   "point": "Ponto 57",
+   "location": "Praia dos Ingleses",
+   "lat": -27.4394396,
+   "lon": -48.3864365,
+   "condition": "proper",
+   "sampled_on": "2026-12-02",
+   "enterococci_per_100ml": null,
+   "rain": null
+  },
+  {
+   "point": "Ponto 28",
+   "location": "Praia dos Ingleses",
+   "lat": -27.4365077,
+   "lon": -48.3904063,
+   "condition": "proper",
+   "sampled_on": "2026-12-02",
+   "enterococci_per_100ml": null,
+   "rain": null
+  },
+  {
+   "point": "Ponto 71",
+   "location": "Praia Mole",
+   "lat": -27.6020862,
+   "lon": -48.4328442,
+   "condition": "proper",
+   "sampled_on": "2026-12-01",
+   "enterococci_per_100ml": null,
+   "rain": null
+  }
+ ]
+}

@@ -116,26 +116,27 @@ distance matters: IMA/SC reuses `Ponto 04` for different lagoons, and the code a
 them. The board's own list is deduplicated too, so a sample the app attaches to two beaches is one
 dot. A beach whose board carries no water point takes the file's point for it — by the agency's
 place name, else within about a kilometre — so its card and its marker's band read the agency's
-verdict, not "no data"; the board's own points always win. The Complexo Lagunar has one file;
-Paraná has another:
+verdict, not "no data"; the board's own points always win. Florianópolis and the Complexo Lagunar
+have IMA/SC files; Paraná has an IAT/PR file:
 
 | Field | Notes |
 |---|---|
 | `schema` | The number 1 |
 | `area` | The area id |
 | `source` | The agency: `IMA/SC` or `IAT/PR` |
-| `sampled_on` | The bulletin's day. The key's line under the rail prints it, so a dot never reads as today's |
+| `sampled_on` | The snapshot's latest collection day. The key's line under the rail prints it, so a dot never reads as today's |
 | `season` | Optional. The season the bulletin belongs to (`2025/2026` for Paraná); the key prints it before the day, so an off-season file reads as the season's last bulletin |
 | `next_bulletin` | Optional. The next bulletin's day, when the agency has announced it (Paraná's is 18 December 2026). The key prints it under the sampling day, so an old file reads as old, not as today's |
-| `note` | Text for whoever refreshes it |
-| `points` | `{point, location, lat, lon, condition, sampled_on, enterococci_per_100ml, rain}`, the board's own point shape (`proper`, `improper`, `unknown`) |
+| `note` | Source and context for whoever refreshes it |
+| `points` | `{point, location, lat, lon, condition, sampled_on, enterococci_per_100ml, rain}`, the board's own point shape (`proper`, `improper`, `unknown`); `unknown` means IMA has suspended that point |
 
-The Complexo Lagunar file is a copy of IMA/SC's bulletin of 19 November 2026: 31 points, the beaches
-and the lagoons of Garopaba, Imbituba, Laguna, Jaguaruna, Paulo Lopes and Palhoça, two of them
-`improper`. The IMA publishes no enterococci count in that bulletin. **The next bulletin replaces the
-file**; it is a copy, not live data, and no job refreshes it. The agency's site is
-<https://balneabilidade.ima.sc.gov.br/> (`/municipio/getMunicipios` and the two POSTs its page
-makes).
+The Florianópolis and Complexo Lagunar files are copies of IMA/SC's official map data, refreshed
+from `https://balneabilidade.ima.sc.gov.br/relatorio/mapa`. The December 4, 2026 snapshot has 85
+Florianópolis points and 32 points from Garopaba, Imbituba, Laguna, Jaguaruna, Paulo Lopes and
+Palhoça. Every point retains the last collection date supplied by IMA; suspended points are
+unclassified. This map endpoint does not publish enterococci counts. These files are snapshots, not
+live data, and no job refreshes them. Refresh them from IMA's map and review the conditions before
+committing an update.
 
 The Paraná file is a copy of IAT/PR's *Balneabilidade Atual* service
 (<https://geopr.iat.pr.gov.br/server/rest/services/Geoprocessamento/balneabilidade/FeatureServer/0>,

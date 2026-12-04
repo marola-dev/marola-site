@@ -99,8 +99,10 @@ development flow at `/develop-flow`; `just figures` regenerates them.
   to distance for an inland name, so a lagoon point reaches no beach. The page draws the file's
   points on the water layer, once per sample: the same agency code near the same place, or the same
   coordinates, is one dot. A beach the board leaves without water takes the file's point, so its
-  card and marker carry the agency's verdict. The Complexo Lagunar (IMA/SC, beaches and lagoons) and
-  Paraná (IAT/PR, the coast, the Costa Oeste and the Norte) have one. See
+  card and marker carry the agency's verdict. Florianópolis (IMA/SC, 85 coastal and lagoon points),
+  the Complexo Lagunar (IMA/SC, beaches and lagoons) and Paraná (IAT/PR, the coast, the Costa Oeste
+  and the Norte) have one. The IMA files are dated snapshots of its official map; each point keeps
+  the collection date. See
   [the reference](docs/4-reference.md#the-areas-own-water-file).
 - **Studies.** The server keeps the accounts, the API keys, the study rows and the reports in SQLite
   (`MAROLA_DB`) and the PDFs in a folder (`MAROLA_STUDIES`). The study pages and the Atom feed are
