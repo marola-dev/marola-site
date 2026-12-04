@@ -34,7 +34,7 @@ jobs:
   forecast:
     needs: owner
     runs-on: [self-hosted, Linux, X64, piabrota3]
-    timeout-minutes: 360
+    timeout-minutes: 720
     steps:
       - uses: actions/checkout@v7
         with:
