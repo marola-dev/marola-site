@@ -115,14 +115,17 @@ point lists.
 ### Produce, archive and publish
 
 Dispatch the **Global Marola Wave forecast** workflow on the default branch with
-a NOAA 00 UTC cycle such as `2026-12-04T00Z`. Its WW3 computation runs on the
-`piabrota3` runner, using pinned ww3-gpu source and real GFS winds. The first
-24 hours spin up the model. The workflow exports forecast leads 24 through 48
+a NOAA 00 UTC cycle such as `2026-12-05T00Z`. The owner confirms supervision
+with the dispatch input `supervise_cuda`. The forecast runs on `piabrota3` using
+the pinned ww3-gpu CUDA build and the resident Kokkos preset. Export requires
+positive counters for resident source terms, propagation and field output.
+The first 24 hours spin up the model with NOAA GFS winds. The workflow exports forecast leads 24 through 48
 hours at three-hour intervals and saves the `marola-global-wave` artifact.
 
-When `MAROLA_WAVE_SUPABASE` is set to `true` in the repository's Actions
-variables, the workflow also imports the completed forecast into Supabase.
-The artifact remains available for retrying an interrupted import.
+Set `MAROLA_WAVE_SUPABASE=true` in Actions and install the writer
+credential before dispatch. The workflow checks both before allocating the GPU
+runner and imports the completed forecast into Supabase. The artifact remains
+available for retrying an interrupted import.
 
 ### Set up the Supabase archive
 
