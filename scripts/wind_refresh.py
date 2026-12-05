@@ -9,21 +9,21 @@ import time
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from urllib.error import HTTPError
-from urllib.parse import quote, urlencode
+from urllib.parse import quote
 from urllib.request import Request, urlopen
 from zoneinfo import ZoneInfo
 
-NOAA = "https://nomads.ncep.noaa.gov/cgi-bin/filter_gfs_0p25.pl"
+NOAA = "https://noaa-gfs-bdp-pds.s3.amazonaws.com"
 EXPERIMENT = "marola-wind"
-# 0.25° grid covering the Brazilian coast and the adjacent Atlantic.
+# NOAA's public 1° product covers every longitude and latitude.
 GRID = {
     "type": "structured",
-    "nx": 133,
-    "ny": 165,
-    "lon0": -62,
-    "lat0": -36,
-    "dx": 0.25,
-    "dy": 0.25,
+    "nx": 360,
+    "ny": 181,
+    "lon0": 0,
+    "lat0": -90,
+    "dx": 1,
+    "dy": 1,
 }
 
 
@@ -37,21 +37,9 @@ def request(url, method="GET", data=None):
 
 
 def download(cycle, lead, destination):
-    params = urlencode(
-        {
-            "file": f"gfs.t00z.pgrb2.0p25.f{lead:03d}",
-            "lev_10_m_above_ground": "on",
-            "var_UGRD": "on",
-            "var_VGRD": "on",
-            "subregion": "",
-            "leftlon": GRID["lon0"] + 360,
-            "rightlon": GRID["lon0"] + 360 + (GRID["nx"] - 1) * GRID["dx"],
-            "bottomlat": GRID["lat0"],
-            "toplat": GRID["lat0"] + (GRID["ny"] - 1) * GRID["dy"],
-            "dir": f"/gfs.{cycle:%Y%m%d}/00/atmos",
-        }
-    )
-    with urlopen(f"{NOAA}?{params}", timeout=45) as response:
+    filename = f"gfs.t00z.pgrb2.1p00.f{lead:03d}"
+    url = f"{NOAA}/gfs.{cycle:%Y%m%d}/00/atmos/{filename}"
+    with urlopen(url, timeout=180) as response:
         destination.write_bytes(response.read())
 
 
@@ -80,7 +68,7 @@ def decode(destination, cycle, lead):
         for index, row in enumerate(rows):
             lat, lon, value = map(float, row.split())
             y, x = divmod(index, GRID["nx"])
-            if lat != GRID["lat0"] + y * GRID["dy"] or lon != GRID["lon0"] + 360 + x * GRID["dx"]:
+            if lat != GRID["lat0"] + y * GRID["dy"] or lon != GRID["lon0"] + x * GRID["dx"]:
                 raise ValueError(f"unexpected {field} grid coordinates for f{lead:03d}")
             values.append(round(value * 100))
         components[key] = values
@@ -125,7 +113,8 @@ def publish(tracking, output, document):
             "run_name": f"NOAA GFS 10 m wind {document['run_init']}",
             "start_time": time.time_ns() // 1_000_000,
             "tags": [
-                {"key": "forecast.source", "value": "NOAA GFS 0.25°"},
+                {"key": "forecast.source", "value": "NOAA GFS 1°"},
+                {"key": "forecast.grid", "value": "global 1°"},
                 {"key": "forecast.run_init", "value": document["run_init"]},
                 {"key": "forecast.valid_from", "value": document["steps"][0]["valid_time"]},
             ],
