@@ -15,6 +15,7 @@ import View.Footer
 import View.Layers
 import View.List
 import View.Nav
+import View.Platforms
 import View.Sos
 import View.Trails
 import View.Watermark
@@ -46,6 +47,9 @@ mainClass model =
             else if model.layer == Layer.Alerts then
                 " layer-alerts"
 
+            else if model.layer == Layer.Platforms then
+                " layer-platforms"
+
             else
                 ""
            )
@@ -59,14 +63,17 @@ mainClass model =
 
 cardSlot : Model -> Html Msg
 cardSlot model =
-    case ( View.Trails.picked model, View.Alerts.picked model ) of
-        ( Just route, _ ) ->
+    case ( View.Trails.picked model, View.Alerts.picked model, View.Platforms.picked model ) of
+        ( Just route, _, _ ) ->
             View.Trails.card model route
 
-        ( Nothing, Just alert ) ->
+        ( Nothing, Just alert, _ ) ->
             View.Alerts.card model alert
 
-        ( Nothing, Nothing ) ->
+        ( Nothing, Nothing, Just platform ) ->
+            View.Platforms.card model platform
+
+        ( Nothing, Nothing, Nothing ) ->
             View.Card.view model
 
 

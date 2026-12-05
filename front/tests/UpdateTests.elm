@@ -15,7 +15,7 @@ import Layer
 import Model exposing (AlertsState(..), MapState(..), Panel(..), Status(..), TrailsFile(..), WindState(..))
 import Msg exposing (FetchError(..), Fold(..), Loaded(..), Msg(..))
 import Params
-import Support exposing (alertsSample, areaNamed, browser, fixture, loaded, run, trailsSample)
+import Support exposing (alertsSample, areaNamed, browser, fixture, loaded, platformsSample, run, trailsSample)
 import Test exposing (Test, describe, test)
 import Update
 import Waterways
@@ -481,11 +481,12 @@ suite =
                     , \_ -> Expect.equal ( off.scuba, Params.get off.query "scuba" ) ( False, Just "0" )
                     ]
                     ()
-        , test "the rail ships alerts, water, clouds, wind and the four wave entries" <|
+        , test "the rail ships alerts, water, clouds, wind, the four wave entries and platforms" <|
             \_ ->
                 all
-                    [ Expect.equal Layer.all [ Layer.Alerts, Layer.Water, Layer.Clouds, Layer.Wind, Layer.WavesOwn, Layer.WavesGfs, Layer.WavesDiff, Layer.WavesScores ]
+                    [ Expect.equal Layer.all [ Layer.Alerts, Layer.Water, Layer.Clouds, Layer.Wind, Layer.WavesOwn, Layer.WavesGfs, Layer.WavesDiff, Layer.WavesScores, Layer.Platforms ]
                     , Expect.equal (Layer.enabled Layer.Alerts) True
+                    , Expect.equal (Layer.enabled Layer.Platforms) True
                     , Expect.equal (Layer.enabled Layer.Wind) True
                     , Expect.equal (Layer.enabled Layer.WavesDiff) True
                     , Expect.equal (Layer.ofKey "wind") (Just Layer.Wind)
@@ -822,4 +823,71 @@ suite =
                         Update.update (WaveLatestLoaded (Ok latest)) opened
                 in
                 Expect.equal (has effects (FetchWaveFile "2026-12-02T00Z/scores.json")) True
+        , test "the platforms layer fetches lazily, fits the offshore bounds, picks a unit and restores beaches on exit" <|
+            \_ ->
+                let
+                    model =
+                        page ""
+
+                    ( pressed, pressEffects ) =
+                        Update.update (LayerPressed Layer.Platforms) model
+
+                    ( ready, loadEffects ) =
+                        Update.update (PlatformsLoaded (Ok platformsSample)) pressed
+
+                    ( picked, pickEffects ) =
+                        Update.update (PlatformPicked "fpadg" True) ready
+
+                    ( viaMap, mapEffects ) =
+                        Update.update (MapEvent "platform" "pce-1") ready
+
+                    ( closed, closeEffects ) =
+                        Update.update CardClosed picked
+
+                    ( left, leaveEffects ) =
+                        Update.update (LayerPressed Layer.Platforms) picked
+
+                    hasFit effs =
+                        List.any
+                            (\e ->
+                                case e of
+                                    MoveCamera (Fit _ _ _ _ _ _ _) ->
+                                        True
+
+                                    _ ->
+                                        False
+                            )
+                            effs
+
+                    hasPan effs =
+                        List.any
+                            (\e ->
+                                case e of
+                                    MoveCamera (Pan _ _) ->
+                                        True
+
+                                    _ ->
+                                        False
+                            )
+                            effs
+                in
+                all
+                    [ Expect.equal pressed.layer Layer.Platforms
+                    , Expect.equal (has pressEffects FetchPlatforms) True
+                    , Expect.equal (Params.get pressed.query "layer") (Just "platforms")
+                    , Expect.equal ready.platformsFitted True
+                    , Expect.equal (hasFit loadEffects) True
+                    , Expect.equal picked.selectedPlatform (Just "fpadg")
+                    , Expect.equal (Params.get picked.query "platform") (Just "fpadg")
+                    , Expect.equal (hasPan pickEffects) True
+                    , Expect.equal viaMap.selectedPlatform (Just "pce-1")
+                    , Expect.equal (hasPan mapEffects) False
+                    , Expect.equal closed.selectedPlatform Nothing
+                    , Expect.equal (Params.get closed.query "platform") Nothing
+                    , Expect.notEqual (syncs closeEffects) []
+                    , Expect.equal left.layer Layer.Off
+                    , Expect.equal left.selectedPlatform Nothing
+                    , Expect.equal (Params.get left.query "platform") Nothing
+                    , Expect.equal (hasFit leaveEffects) True
+                    ]
         ]

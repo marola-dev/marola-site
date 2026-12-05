@@ -17,10 +17,11 @@ import I18n
 import Language exposing (Language)
 import Layer exposing (Layer)
 import MapView
-import Model exposing (AlertsState(..), DayEntry, MapState(..), Model, Panel(..), Status(..), TrailsFile(..), WaterwaysState(..), WaveRun, WaveState(..), WindState(..))
+import Model exposing (AlertsState(..), DayEntry, MapState(..), Model, Panel(..), PlatformsState(..), Status(..), TrailsFile(..), WaterwaysState(..), WaveRun, WaveState(..), WindState(..))
 import Msg exposing (FetchError(..), Fold(..), Loaded(..), Msg(..))
 import Params exposing (Query)
 import Parse
+import Platforms
 import TrailGeo
 import Trails exposing (Route, Trails)
 import Tuple
@@ -377,7 +378,18 @@ selectArea model area =
                     , status = Loading area.name
                     , trailsFile = TrailsPending
                     , waterFile = Model.WaterFilePending
-                    , selectedAlert = Nothing
+                    , selectedAlert =
+                        if model.area == Nothing then
+                            model.selectedAlert
+
+                        else
+                            Nothing
+                    , selectedPlatform =
+                        if model.area == Nothing then
+                            model.selectedPlatform
+
+                        else
+                            Nothing
                     , trailSelected = Nothing
                     , map =
                         if firstMap then
@@ -389,29 +401,36 @@ selectArea model area =
                 "area"
                 area.id
 
-        -- A ?alert= link belongs to the map, not to an area: the first area keeps it, a change clears it.
+        -- A ?alert= or ?platform= link belongs to the map, not to an area: the first area keeps it, a change clears it.
         withArea =
             if model.area == Nothing then
                 next0
 
             else
-                deleteParam next0 "alert"
+                deleteParam (deleteParam next0 "alert") "platform"
 
-        ( next, wind ) =
+        ( withWind, wind ) =
             if layer /= model.layer then
                 windFetch withArea
 
             else
                 ( withArea, [] )
 
+        ( next, platformsEff ) =
+            if layer /= model.layer then
+                platformsFetch withWind
+
+            else
+                ( withWind, [] )
+
         zoom =
             area.zoom
                 |> Maybe.map toFloat
                 |> Maybe.withDefault Config.areaZoom
 
-        -- The alert points are national: changing the area must not take the camera away from them.
+        -- National layers (alerts, platforms, global waves) keep their own camera across area switches.
         keepCamera =
-            layer == Layer.Alerts || layer == Layer.WavesOwn
+            layer == Layer.Alerts || layer == Layer.Platforms || layer == Layer.WavesOwn
 
         mapEffect =
             if firstMap then
@@ -435,7 +454,7 @@ selectArea model area =
                     Nothing ->
                         []
     in
-    ( next, [ url next ] ++ mapEffect ++ boundsEffect ++ wind ++ [ FetchLatest area.id, FetchTrails area.id, FetchWater area.id ] )
+    ( next, [ url next ] ++ mapEffect ++ boundsEffect ++ wind ++ platformsEff ++ [ FetchLatest area.id, FetchTrails area.id, FetchWater area.id ] )
 
 
 areasLoaded : Model -> List Area -> ( Model, List Effect )
@@ -472,10 +491,13 @@ areaPicked model id =
                 reset =
                     deleteParam
                         (deleteParam
-                            (deleteParam { model | fitted = False, selected = Nothing, selectedAlert = Nothing, board = Nothing, day = Nothing } "beach")
-                            "day"
+                            (deleteParam
+                                (deleteParam { model | fitted = False, selected = Nothing, selectedAlert = Nothing, selectedPlatform = Nothing, board = Nothing, day = Nothing } "beach")
+                                "day"
+                            )
+                            "alert"
                         )
-                        "alert"
+                        "platform"
 
                 ( next, effects ) =
                     selectArea reset area
@@ -550,7 +572,7 @@ fit : Model -> ( Bool, List Effect )
 fit model =
     case model.board of
         Just board ->
-            if pinned model || model.layer == Layer.Alerts then
+            if pinned model || model.layer == Layer.Alerts || model.layer == Layer.Platforms then
                 ( model.fitted, [] )
 
             else if not (model.fitted || model.zoomedOut || not (active model)) then
@@ -700,7 +722,10 @@ beachPicked : Model -> String -> Bool -> ( Model, List Effect )
 beachPicked model name pan =
     let
         next =
-            setParam (deleteParam { model | selected = Just name, selectedAlert = Nothing, trailSelected = Nothing } "alert") "beach" name
+            setParam
+                (deleteParam (deleteParam { model | selected = Just name, selectedAlert = Nothing, selectedPlatform = Nothing, trailSelected = Nothing } "alert") "platform")
+                "beach"
+                name
 
         camera =
             case ( pan, active next, findBeach next name ) of
@@ -717,15 +742,18 @@ beachPicked model name pan =
 -}
 closeCards : Model -> ( Model, List Effect )
 closeCards model =
-    if model.selected == Nothing && model.trailSelected == Nothing && model.selectedAlert == Nothing then
+    if model.selected == Nothing && model.trailSelected == Nothing && model.selectedAlert == Nothing && model.selectedPlatform == Nothing then
         ( model, [] )
 
     else
         let
             next =
                 deleteParam
-                    (deleteParam { model | selected = Nothing, selectedAlert = Nothing, trailSelected = Nothing } "beach")
-                    "alert"
+                    (deleteParam
+                        (deleteParam { model | selected = Nothing, selectedAlert = Nothing, selectedPlatform = Nothing, trailSelected = Nothing } "beach")
+                        "alert"
+                    )
+                    "platform"
         in
         sync next [ url next ]
 
@@ -945,7 +973,7 @@ alertPicked model id pan =
                     let
                         next =
                             setParam
-                                (deleteParam { model | selectedAlert = Just id, selected = Nothing, trailSelected = Nothing } "beach")
+                                (deleteParam (deleteParam { model | selectedAlert = Just id, selected = Nothing, selectedPlatform = Nothing, trailSelected = Nothing } "beach") "platform")
                                 "alert"
                                 id
 
@@ -983,8 +1011,106 @@ fitAlerts model =
                 ( model, [] )
 
 
-{-| El Niño and Marola Wave use wider views below the area's minimum zoom. Alerts frame the
-country. Returning from a wider layer hands the view back to the beaches.
+platformsFetch : Model -> ( Model, List Effect )
+platformsFetch model =
+    let
+        ready =
+            case model.platforms of
+                PlatformsReady _ ->
+                    True
+
+                _ ->
+                    False
+    in
+    if model.layer == Layer.Platforms && not ready && not model.platformsRequest then
+        ( { model | platformsRequest = True }, [ FetchPlatforms ] )
+
+    else
+        ( model, [] )
+
+
+platformsLoaded : Model -> Result FetchError Platforms.Platforms -> ( Model, List Effect )
+platformsLoaded model result =
+    case result of
+        Err _ ->
+            ( { model | platforms = PlatformsFailed, platformsRequest = False }, [] )
+
+        Ok found ->
+            let
+                wanted =
+                    Params.get model.query "platform"
+
+                selected =
+                    wanted
+                        |> Maybe.andThen (\id -> Platforms.byId id found)
+                        |> Maybe.map .id
+
+                next =
+                    { model | platforms = PlatformsReady found, platformsRequest = False, selectedPlatform = selected }
+            in
+            if model.layer == Layer.Platforms then
+                let
+                    ( fitted, effects ) =
+                        fitPlatforms next
+                in
+                sync fitted effects
+
+            else
+                ( next, [] )
+
+
+platformPicked : Model -> String -> Bool -> ( Model, List Effect )
+platformPicked model id pan =
+    case model.platforms of
+        PlatformsReady found ->
+            case Platforms.byId id found of
+                Nothing ->
+                    ( model, [] )
+
+                Just p ->
+                    let
+                        next =
+                            setParam
+                                (deleteParam (deleteParam { model | selectedPlatform = Just id, selected = Nothing, selectedAlert = Nothing, trailSelected = Nothing } "beach") "alert")
+                                "platform"
+                                id
+
+                        camera =
+                            if pan && active next then
+                                [ MoveCamera (Pan p.lon p.lat) ]
+
+                            else
+                                []
+                    in
+                    sync next (url next :: camera)
+
+        _ ->
+            ( model, [] )
+
+
+{-| The offshore platforms span Brazil's Atlantic basins, so their fit frames the registry.
+-}
+fitPlatforms : Model -> ( Model, List Effect )
+fitPlatforms model =
+    if model.platformsFitted then
+        ( model, [] )
+
+    else
+        case model.platforms of
+            PlatformsReady found ->
+                case Platforms.bounds found of
+                    Just ( ( w, s ), ( e, n ) ) ->
+                        ( { model | platformsFitted = True }, [ MoveCamera (Fit w s e n 40 6 model.reducedMotion) ] )
+
+                    Nothing ->
+                        ( model, [] )
+
+            _ ->
+                ( model, [] )
+
+
+{-| El Niño and Marola Wave use wider views below the area's minimum zoom. Alerts and platforms
+frame the country. Returning from a wider layer hands the view back to the beaches.
 -}
 zoomForLayer : Model -> ( Model, List Effect )
 zoomForLayer model =
@@ -1001,8 +1127,15 @@ zoomForLayer model =
         leavingAlerts =
             model.alertsFitted && model.layer /= Layer.Alerts
 
+        leavingPlatforms =
+            model.platformsFitted && model.layer /= Layer.Platforms
+
         base =
-            { model | zoomedOut = wide, alertsFitted = model.alertsFitted && not leavingAlerts }
+            { model
+                | zoomedOut = wide
+                , alertsFitted = model.alertsFitted && not leavingAlerts
+                , platformsFitted = model.platformsFitted && not leavingPlatforms
+            }
 
         minZoom =
             if global || (not wide && not model.zoomedOut) then
@@ -1034,11 +1167,14 @@ zoomForLayer model =
             if model.layer == Layer.Alerts then
                 fitAlerts base
 
+            else if model.layer == Layer.Platforms then
+                fitPlatforms base
+
             else
                 ( base, [] )
 
         beachView =
-            if not wide && (leavingAlerts || model.zoomedOut) then
+            if not wide && (leavingAlerts || leavingPlatforms || model.zoomedOut) then
                 case Maybe.andThen MapView.beachBounds afterAlerts.board of
                     Just ( ( w, s ), ( e, n ) ) ->
                         [ MoveCamera (Fit w s e n 40 13 afterAlerts.reducedMotion) ]
@@ -1082,20 +1218,33 @@ layerPressed model layer =
                 else
                     []
 
-            base =
+            base0 =
                 if picked == Layer.Alerts then
                     { model | alertsFitted = False }
+
+                else if picked == Layer.Platforms then
+                    { model | platformsFitted = False }
 
                 else
                     model
 
+            base =
+                if picked /= Layer.Platforms && base0.selectedPlatform /= Nothing then
+                    deleteParam { base0 | selectedPlatform = Nothing } "platform"
+
+                else
+                    base0
+
             ( withLayer, camera ) =
                 zoomForLayer (setParam { base | layer = picked } "layer" (Layer.key picked))
 
-            ( next, wind ) =
+            ( withWind, wind ) =
                 windFetch withLayer
+
+            ( next, platformsEff ) =
+                platformsFetch withWind
         in
-        sync next (fetch ++ wind ++ waveFetch next ++ camera ++ flowEffects next ++ [ url next ])
+        sync next (fetch ++ wind ++ platformsEff ++ waveFetch next ++ camera ++ flowEffects next ++ [ url next ])
 
 
 toggled : Model -> String -> Bool -> ( Model, List Effect )
@@ -1159,8 +1308,11 @@ trailChosen model id fitIt =
             let
                 next =
                     deleteParam
-                        (deleteParam { model | trailSelected = Just id, selected = Nothing, selectedAlert = Nothing } "beach")
-                        "alert"
+                        (deleteParam
+                            (deleteParam { model | trailSelected = Just id, selected = Nothing, selectedAlert = Nothing, selectedPlatform = Nothing } "beach")
+                            "alert"
+                        )
+                        "platform"
 
                 camera =
                     case ( fitIt, active next, routeBounds route ) of
@@ -1237,7 +1389,7 @@ mapEvent model kind arg =
                     { model | map = MapReady }
 
                 ( next, effects ) =
-                    if model.layer == Layer.Alerts || model.layer == Layer.WavesOwn then
+                    if model.layer == Layer.Alerts || model.layer == Layer.Platforms || model.layer == Layer.WavesOwn then
                         zoomForLayer ready
 
                     else
@@ -1262,6 +1414,9 @@ mapEvent model kind arg =
 
         "alert" ->
             alertPicked model arg False
+
+        "platform" ->
+            platformPicked model arg False
 
         "trail" ->
             case Parse.tryInt arg of
@@ -1301,8 +1456,11 @@ init env =
                     )
                 |> Maybe.withDefault Layer.Off
 
-        ( withLayer, wind ) =
+        ( withWind, wind ) =
             windFetch { base | layer = layer }
+
+        ( withLayer, platformsEff ) =
+            platformsFetch withWind
     in
     ( { withLayer
         | showBeaches = Params.get env.query "beaches" /= Just "0"
@@ -1320,6 +1478,7 @@ init env =
                 []
            )
         ++ wind
+        ++ platformsEff
     )
 
 
@@ -1378,6 +1537,9 @@ update message model =
 
         AlertsLoaded result ->
             alertsLoaded model result
+
+        PlatformsLoaded result ->
+            platformsLoaded model result
 
         WindLoaded result ->
             let
@@ -1465,6 +1627,9 @@ update message model =
 
         AlertPicked id pan ->
             alertPicked model id pan
+
+        PlatformPicked id pan ->
+            platformPicked model id pan
 
         CardClosed ->
             closeCards model

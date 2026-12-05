@@ -1,0 +1,76 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://marola.dev/platforms.schema.json",
+  "title": "marola offshore platforms snapshot, ANP operating maritime units",
+  "type": "object",
+  "required": ["schema_version", "generated_at", "registry", "source", "platforms"],
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": { "const": 1 },
+    "generated_at": { "type": "string", "format": "date-time" },
+    "registry": {
+      "type": "object",
+      "required": ["updated_at", "csv_url", "page_url", "datum"],
+      "additionalProperties": false,
+      "properties": {
+        "updated_at": { "type": ["string", "null"], "format": "date" },
+        "csv_url": { "type": "string", "pattern": "^https://" },
+        "page_url": { "type": "string", "pattern": "^https://" },
+        "datum": { "type": "string" }
+      }
+    },
+    "source": {
+      "type": "object",
+      "required": ["name", "full_name", "url", "licence", "licence_url"],
+      "additionalProperties": false,
+      "properties": {
+        "name": { "const": "ANP" },
+        "full_name": { "type": "string" },
+        "url": { "type": "string", "pattern": "^https://" },
+        "licence": { "type": "string" },
+        "licence_url": { "type": "string", "pattern": "^https://" }
+      }
+    },
+    "platforms": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "code",
+          "name",
+          "kind",
+          "classification",
+          "basin",
+          "fields",
+          "operator",
+          "water_depth_m",
+          "offloading",
+          "start_year",
+          "lat",
+          "lon",
+          "oil_capacity_bpd",
+          "gas_capacity_km3d"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "id": { "type": "string", "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$" },
+          "code": { "type": "string" },
+          "name": { "type": "string" },
+          "kind": { "enum": ["fixed", "fpso", "semi_sub", "tlp", "other"] },
+          "classification": { "type": "string" },
+          "basin": { "type": "string" },
+          "fields": { "type": "string" },
+          "operator": { "type": "string" },
+          "water_depth_m": { "type": ["integer", "null"] },
+          "offloading": { "type": "string" },
+          "start_year": { "type": ["integer", "null"] },
+          "lat": { "type": "number" },
+          "lon": { "type": "number" },
+          "oil_capacity_bpd": { "type": ["number", "null"] },
+          "gas_capacity_km3d": { "type": ["number", "null"] }
+        }
+      }
+    }
+  }
+}

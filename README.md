@@ -94,6 +94,11 @@ development flow at `/develop-flow`; `just figures` regenerates them.
   national points and links out to CEMADEN; [`ALERTS.md`](ALERTS.md) records the source and its
   CC BY-ND licence. A failed refresh keeps the committed snapshot. The workflow is alerts-only: the
   boards and the bathing-water data keep their own build cadence.
+- **Platforms.** [`site/platforms/latest.json`](site/platforms/latest.json) is the ANP open-data
+  registry of operating offshore petroleum platforms and FPSOs (copied to `dist/platforms.json`),
+  with [`site/platforms.schema.json`](site/platforms.schema.json) as its contract and
+  [`PLATFORMS.md`](PLATFORMS.md) as the source note. `just platforms` refreshes it from ANP's CSV
+  and `marola-tools platforms --check` validates it.
 - **Water points.** `front/public/data/water/<area>.json` holds an area's official sampling points
   when the board cannot draw them: the app matches a point to a beach by name and never falls back
   to distance for an inland name, so a lagoon point reaches no beach. The page draws the file's
@@ -249,6 +254,7 @@ one). `404.html` forwards `marola.dev/docs/*` to [docs.marola.dev](https://docs.
 | The legacy page | [`site/static/`](site/static) |
 | The areas | [`site/areas.json`](site/areas.json) |
 | The alerts data | [`site/alerts/latest.json`](site/alerts/latest.json), [`site/alerts/regions.json`](site/alerts/regions.json), [`site/alerts.schema.json`](site/alerts.schema.json), the fixture [`site/fixtures/alerts.json`](site/fixtures/alerts.json); the source note is [`ALERTS.md`](ALERTS.md) |
+| The platforms data | [`site/platforms/latest.json`](site/platforms/latest.json), [`site/platforms.schema.json`](site/platforms.schema.json), the fixture [`site/fixtures/platforms.json`](site/fixtures/platforms.json); the source note is [`PLATFORMS.md`](PLATFORMS.md) |
 | The board contract | the image's `board.schema.json`, vendored as [`site/board.schema.json`](site/board.schema.json) |
 | The members list | [`site/members/MEMBERS.md`](site/members/MEMBERS.md), pinned by [`site/members.version`](site/members.version) |
 | The legacy build and deploy (on piabrota2, INEA and INEMA) | [`docs/3-development.md`](docs/3-development.md#the-build-and-deploy-on-piabrota2-not-github-actions) |

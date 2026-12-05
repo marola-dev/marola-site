@@ -91,7 +91,7 @@ names the buttons the rail ships; adding one here and to that list turns it on.
 -}
 enabledLayers : List String
 enabledLayers =
-    [ "alerts", "water", "clouds", "wind", "waves-ww3", "waves-gfs", "waves-diff", "waves-scores" ]
+    [ "alerts", "water", "clouds", "wind", "waves-ww3", "waves-gfs", "waves-diff", "waves-scores", "platforms" ]
 
 
 {-| The named waterways' line and the halo under it: the accent reads over NASA's imagery, the dark

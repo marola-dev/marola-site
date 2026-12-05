@@ -1,4 +1,4 @@
-module Model exposing (AlertsState(..), DayEntry, MapState(..), Model, Panel(..), Status(..), TrailsFile(..), WaterFileState(..), WaterwaysState(..), WaveRun, WaveState(..), WindState(..), beaches, initial, lagoonWater, trails, waterways, waveState)
+module Model exposing (AlertsState(..), DayEntry, MapState(..), Model, Panel(..), PlatformsState(..), Status(..), TrailsFile(..), WaterFileState(..), WaterwaysState(..), WaveRun, WaveState(..), WindState(..), beaches, initial, lagoonWater, trails, waterways, waveState)
 
 import Alerts
 import Area exposing (Area)
@@ -9,6 +9,7 @@ import I18n exposing (Locale)
 import Language exposing (Language)
 import Layer exposing (Layer)
 import Params exposing (Query)
+import Platforms
 import Trails exposing (Trails)
 import Water exposing (Condition(..), Water, WaterPoint)
 import WaterFile
@@ -58,6 +59,14 @@ type AlertsState
     = AlertsPending
     | AlertsReady Alerts.Alerts
     | AlertsFailed
+
+
+{-| The ANP offshore platforms snapshot (`platforms.json`): national operating units.
+-}
+type PlatformsState
+    = PlatformsPending
+    | PlatformsReady Platforms.Platforms
+    | PlatformsFailed
 
 
 {-| The named waterways (`data/waterways/<name>.json`): one national file per river, not the area's.
@@ -133,6 +142,9 @@ type alias Model =
     , waterFile : WaterFileState
     , alerts : AlertsState
     , selectedAlert : Maybe String
+    , platforms : PlatformsState
+    , platformsRequest : Bool
+    , selectedPlatform : Maybe String
     , waterways : WaterwaysState
     , wind : WindState
     , windRequest : Bool
@@ -149,6 +161,7 @@ type alias Model =
     , zoomedOut : Bool
     , fitted : Bool
     , alertsFitted : Bool
+    , platformsFitted : Bool
     , reducedMotion : Bool
     , embed : Bool
     }
@@ -206,6 +219,9 @@ initial loc path query reducedMotion =
     , waterFile = WaterFilePending
     , alerts = AlertsPending
     , selectedAlert = Nothing
+    , platforms = PlatformsPending
+    , platformsRequest = False
+    , selectedPlatform = Nothing
     , waterways = WaterwaysPending
     , wind = WindPending
     , windRequest = False
@@ -222,6 +238,7 @@ initial loc path query reducedMotion =
     , zoomedOut = False
     , fitted = False
     , alertsFitted = False
+    , platformsFitted = False
     , reducedMotion = reducedMotion
     , embed = False
     }

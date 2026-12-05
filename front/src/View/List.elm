@@ -11,6 +11,7 @@ import Msg exposing (Msg(..))
 import Rank
 import Ui exposing (attr, cls, idAttr)
 import View.Alerts
+import View.Platforms
 import Water
 import Words
 
@@ -84,6 +85,9 @@ view : Model -> Html Msg
 view model =
     if model.layer == Layer.Alerts then
         View.Alerts.list model
+
+    else if model.layer == Layer.Platforms then
+        View.Platforms.list model
 
     else
         Html.aside

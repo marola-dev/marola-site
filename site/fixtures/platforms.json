@@ -1,0 +1,70 @@
+{
+  "schema_version": 1,
+  "generated_at": "2026-12-04T23:25:00-03:00",
+  "registry": {
+    "updated_at": "2026-12-02",
+    "csv_url": "https://www.gov.br/anp/pt-br/centrais-de-conteudo/dados-abertos/arquivos/arquivos-fase-de-desenvolvimento-e-producao/lpo/dados-abertos-plataformas-operacao.csv",
+    "page_url": "https://www.gov.br/anp/pt-br/centrais-de-conteudo/dados-abertos/fase-de-desenvolvimento-e-producao",
+    "datum": "SIRGAS2000"
+  },
+  "source": {
+    "name": "ANP",
+    "full_name": "Agência Nacional do Petróleo, Gás Natural e Biocombustíveis",
+    "url": "https://www.gov.br/anp/pt-br/centrais-de-conteudo/dados-abertos/fase-de-desenvolvimento-e-producao",
+    "licence": "CC BY-ND 3.0",
+    "licence_url": "https://creativecommons.org/licenses/by-nd/3.0/br/"
+  },
+  "platforms": [
+    {
+      "id": "p-25",
+      "code": "P-25",
+      "name": "PETROBRAS 25",
+      "kind": "semi_sub",
+      "classification": "Semissubmersível - SS",
+      "basin": "Campos",
+      "fields": "ALBACORA",
+      "operator": "PETRÓLEO BRASILEIRO S.A. - PETROBRAS",
+      "water_depth_m": 570,
+      "offloading": "Duto",
+      "start_year": 1996,
+      "lat": -22.10946389,
+      "lon": -39.91692611,
+      "oil_capacity_bpd": 120768,
+      "gas_capacity_km3d": 3250
+    },
+    {
+      "id": "pce-1",
+      "code": "PCE-1",
+      "name": "PLATAFORMA DE ENCHOVA",
+      "kind": "fixed",
+      "classification": "Plataforma Fixa - Jaqueta",
+      "basin": "Campos",
+      "fields": "BONITO / ENCHOVA / ENCHOVA OESTE",
+      "operator": "TRIDENT ENERGY DO BRASIL LTDA.",
+      "water_depth_m": 116,
+      "offloading": "Duto",
+      "start_year": 1983,
+      "lat": -22.70836167,
+      "lon": -40.693215,
+      "oil_capacity_bpd": 98121,
+      "gas_capacity_km3d": 3895
+    },
+    {
+      "id": "fpadg",
+      "code": "FPADG",
+      "name": "FPSO ALEXANDRE DE GUSMÃO",
+      "kind": "fpso",
+      "classification": "Floating Production Storage Offloading - FPSO",
+      "basin": "Santos",
+      "fields": "AnC_MERO / MERO",
+      "operator": "PETRÓLEO BRASILEIRO S.A. - PETROBRAS",
+      "water_depth_m": 1890,
+      "offloading": "Navio Aliviador",
+      "start_year": 2025,
+      "lat": -24.55964917,
+      "lon": -42.18826083,
+      "oil_capacity_bpd": 225000,
+      "gas_capacity_km3d": 15000
+    }
+  ]
+}
