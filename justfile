@@ -67,6 +67,19 @@ alerts *args:
       rm -f "$tmp"
     fi
 
+# The ANP offshore platforms snapshot: --check validates site/platforms/latest.json; no flags refreshes it from ANP open data (network; a person reviews the diff).
+platforms *args:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    if [ -n "{{ args }}" ]; then
+      cabal run -v0 exe:marola-tools -- platforms {{ args }}
+    else
+      tmp="$(mktemp)"
+      cabal run -v0 exe:marola-tools -- platforms --out "$tmp"
+      python3 -m json.tool "$tmp" > site/platforms/latest.json
+      rm -f "$tmp"
+    fi
+
 # npm packages of front/ with a known vulnerability. By hand, needs network (it asks the npm registry); not in `quality`.
 audit:
     cd front && npm audit
@@ -91,6 +104,7 @@ quality:
     node scripts/golden.js --check
     just design-check
     cabal run -v0 exe:marola-tools -- alerts --check
+    cabal run -v0 exe:marola-tools -- platforms --check
     just js-check
     just front-fmt
     just back-fmt

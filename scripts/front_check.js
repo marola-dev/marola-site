@@ -429,9 +429,9 @@ async function floripa() {
   ok(!shown($('#card')), 'a click on the empty map closes the card');
 
   const layers = $$('button[data-layer]');
-  ok(layers.length === 8, 'eight layer buttons: alerts, water, clouds, wind and the four wave entries', layers.length);
+  ok(layers.length === 9, 'nine layer buttons: alerts, water, clouds, wind, the four wave entries and platforms', layers.length);
   const enabled = layers.filter((b) => !b.hasAttribute('disabled'));
-  ok(enabled.length === 8 && enabled.map((b) => b.getAttribute('data-layer')).join() === 'alerts,water,clouds,wind,waves-ww3,waves-gfs,waves-diff,waves-scores', 'the eight layers are enabled; scuba is its own toggle');
+  ok(enabled.length === 9 && enabled.map((b) => b.getAttribute('data-layer')).join() === 'alerts,water,clouds,wind,waves-ww3,waves-gfs,waves-diff,waves-scores,platforms', 'the nine layers are enabled; scuba is its own toggle');
   ok(layers.every((b) => b.getAttribute('aria-pressed') === 'false'), 'no layer starts pressed');
   const before = live().length;
   await click(enabled[1]);
@@ -629,7 +629,7 @@ async function nearDenied() {
 async function embed() {
   ok(!$('.top') && !$('.bar') && !$('.footer'), 'an embed has no nav, tool row or footer');
   ok($('.embed') && $('.embedbar') && $('.embedbar button[lang=pt-BR]'), 'the embed strip carries the language switch');
-  ok($('#map') && $('#watermark') && $('#sos') && $$('button[data-layer]').length === 8, 'the map, the watermark, the layer rail and the emergency button stay');
+  ok($('#map') && $('#watermark') && $('#sos') && $$('button[data-layer]').length === 9, 'the map, the watermark, the layer rail and the emergency button stay');
   ok($$('a[href=news.html]').length === 0, 'no site navigation leaks into the embed');
 }
 
@@ -850,11 +850,31 @@ async function alarmsLayer() {
   ok($('#card').textContent.includes('Uruguaiana'), 'a list row opens its own card');
 }
 
+async function platformsLayer() {
+  const points = live().filter((m) => cls(m.el).includes('ppoint'));
+  const units = distJson('platforms.json').platforms;
+  const fpso = points.find((m) => (m.el.getAttribute('aria-label') || '').includes('FPSO ALEXANDRE DE GUSMÃO'));
+  ok($('button[data-layer=platforms]').getAttribute('aria-pressed') === 'true', '?layer=platforms starts pressed');
+  ok(cls($('main')).includes('layer-platforms'), 'main gets class layer-platforms');
+  ok(points.length === units.length, 'one point per operating unit in the snapshot', points.length);
+  ok(points.some((m) => cls(m.el).includes('fpso')) && points.some((m) => cls(m.el).includes('fixed')), 'FPSO and fixed platforms carry their kind classes');
+  ok($('#flowkeys').textContent.includes('FPSO') && $('#flowkeys').textContent.includes('fixa') && $('#flowkeys').textContent.includes('ANP'), 'the platforms key names FPSO, fixed platforms and ANP');
+  await click(fpso.el);
+  const card = $('#card');
+  ok(shown(card) && card.textContent.includes('FPSO ALEXANDRE DE GUSMÃO') && card.textContent.includes('Santos') && card.textContent.includes('SIRGAS 2000'), 'the card renders ANP registry fields verbatim', card && card.textContent.slice(0, 140));
+  ok(card.textContent.includes('lido em') && card.textContent.includes('não rastreamento AIS'), 'the card carries the read date and the non-AIS limit');
+  await click($('#toggle-list'));
+  ok($$('li[data-platform]').length === units.length, 'the list shows one row per unit', $$('li[data-platform]').length);
+  await click($$('li[data-platform]')[1]);
+  ok($('#card').textContent.includes('PLATAFORMA DE ENCHOVA'), 'a platform list row opens its own card');
+}
+
 const SCENARIOS = {
   floripa: { search: '?area=floripa', run: floripa },
   english: { search: '?lang=en', run: english },
   'layer-water': { search: '?layer=water', run: layerWater },
   'layer-alerts': { search: '?area=floripa&layer=alerts', run: alarmsLayer },
+  'layer-platforms': { search: '?area=floripa&layer=platforms', run: platformsLayer },
   'layer-wind': { search: '?layer=wind', run: layerWind },
   'wind-missing': { search: '?layer=wind', run: windMissing, overrides: () => ({ 'wind/latest.json': 404 }) },
   'layer-clouds': { search: '?layer=clouds', run: layerClouds },
@@ -901,7 +921,7 @@ async function child(name) {
     // Every request starts with "./", so the page works from any path; the stub resolves it against the page.
     ok(fetched.length > 0 && raw.every((u) => u.startsWith('./')), 'the page makes its requests, and every URL starts with ./', raw.join());
     if (ml.mode === 'error') await until(() => shown($('#map-note')), '#map-note');
-    else await until(() => ml.maps[0] && ml.maps[0].loaded && ($('li[data-name]') || $('li[data-alert]') || $('.alert-empty')), 'the board and the map');
+    else await until(() => ml.maps[0] && ml.maps[0].loaded && ($('li[data-name]') || $('li[data-alert]') || $('.alert-empty') || $('li[data-platform]') || $('.platform-empty')), 'the board and the map');
     await sleep(60);
     await sc.run();
   } catch (e) { ok(false, name + ' ran to the end', e && e.stack ? e.stack.split('\n').slice(0, 4).join(' | ') : e); }

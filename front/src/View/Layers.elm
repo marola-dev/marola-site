@@ -16,6 +16,7 @@ import Msg exposing (Msg(..))
 import Raster
 import Ui exposing (attr, cls, idAttr)
 import View.Alerts
+import View.Platforms
 import View.WaveKey
 import Words
 
@@ -93,6 +94,9 @@ iconOf layer =
 
         Layer.WavesScores ->
             "list"
+
+        Layer.Platforms ->
+            "rig"
 
         Layer.Off ->
             "list"
@@ -390,6 +394,9 @@ key model =
 
                 Layer.WavesScores ->
                     View.WaveKey.key model
+
+                Layer.Platforms ->
+                    View.Platforms.key model
 
         parts =
             shown

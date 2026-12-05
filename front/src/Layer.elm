@@ -19,6 +19,7 @@ type Layer
     | WavesGfs
     | WavesDiff
     | WavesScores
+    | Platforms
 
 
 {-| The layers of the rail, in order. The four wave entries are MIP-0093's: the two forecast
@@ -26,7 +27,7 @@ fields, their difference, and the scorecard button that paints nothing.
 -}
 all : List Layer
 all =
-    [ Alerts, Water, Clouds, Wind, WavesOwn, WavesGfs, WavesDiff, WavesScores ]
+    [ Alerts, Water, Clouds, Wind, WavesOwn, WavesGfs, WavesDiff, WavesScores, Platforms ]
 
 
 key : Layer -> String
@@ -70,6 +71,9 @@ key layer =
 
         WavesScores ->
             "waves-scores"
+
+        Platforms ->
+            "platforms"
 
 
 ofKey : String -> Maybe Layer

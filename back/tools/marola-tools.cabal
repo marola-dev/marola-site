@@ -19,6 +19,7 @@ library
   hs-source-dirs:  src
   exposed-modules:
     Marola.Tools.Alerts
+    Marola.Tools.Platforms
     Marola.Tools.DesignCheck
     Marola.Tools.ElmFixtures
     Marola.Tools.JsCheck

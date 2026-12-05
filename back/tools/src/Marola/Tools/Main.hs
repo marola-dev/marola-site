@@ -9,6 +9,7 @@ import Marola.Tools.FakeGithub qualified as FakeGithub
 import Marola.Tools.JsCheck qualified as JsCheck
 import Marola.Tools.Net (freePort, waitHttp)
 import Marola.Tools.PackageSmoke qualified as PackageSmoke
+import Marola.Tools.Platforms qualified as Platforms
 import Marola.Tools.Smoke qualified as Smoke
 import Marola.Tools.SmokeBoard qualified as SmokeBoard
 import Marola.Tools.SmokeStudies qualified as SmokeStudies
@@ -24,6 +25,7 @@ usage =
     [ "usage: marola-tools <command> [args]",
       "  design-check [--self-test]   DESIGN.md against front/public/style.css",
       "  alerts [--check|--self-test] the CEMADEN bulletin snapshot (site/alerts/latest.json)",
+      "  platforms [--check|--self-test] the ANP offshore platforms snapshot (site/platforms/latest.json)",
       "  js-check                     every JavaScript file is on scripts/js-allowlist.tsv",
       "  elm-fixtures                 write front/tests/Fixtures.elm for elm-test",
       "  free-port                    print a free port on 127.0.0.1",
@@ -47,6 +49,7 @@ main =
   getArgs >>= \case
     ("design-check" : rest) -> DesignCheck.main rest
     ("alerts" : rest) -> Alerts.main rest
+    ("platforms" : rest) -> Platforms.main rest
     ["js-check"] -> JsCheck.main
     ["elm-fixtures"] -> ElmFixtures.main
     ["free-port"] -> freePort >>= print

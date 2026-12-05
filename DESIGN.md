@@ -82,6 +82,9 @@ these rows. Do not change a row without the same change in `:root`.
 | `--alert-high` | `#FF6B5E` | CEMADEN's ALTA alert points, their grade chips and card labels; data, never decoration |
 | `--alert-moderate` | `#E3B341` | CEMADEN's MODERADA alert points, their grade chips and card labels; data |
 | `--alert-low` | `#9AA3B2` | CEMADEN's BAIXA alert points, when a bulletin names one; data |
+| `--platform-fpso` | `#C084FC` | ANP FPSO markers, badges and card labels; data, never decoration |
+| `--platform-fixed` | `#E2E8F0` | ANP fixed platform markers, badges and card labels; data |
+| `--platform-other` | `#9AA3B2` | ANP semi-submersible and TLP markers, badges and card labels; data |
 
 ### Glass
 
