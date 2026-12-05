@@ -115,24 +115,80 @@ point lists.
 ### Produce, archive and publish
 
 Dispatch the **Global Marola Wave forecast** workflow on the default branch with
-a NOAA 00 UTC cycle such as `2026-12-04T00Z`. Its WW3 computation runs on the
-`piabrota3` runner, using pinned ww3-gpu source and real GFS winds. The first
-24 hours spin up the model. The workflow exports forecast leads 24 through 48
+a NOAA 00 UTC cycle such as `2026-12-05T00Z`. The owner confirms supervision
+with the dispatch input `supervise_cuda`. The forecast runs on `piabrota3` using
+the pinned ww3-gpu CUDA build and the resident Kokkos preset. Export requires
+positive counters for resident source terms, propagation and field output.
+The first 24 hours spin up the model with NOAA GFS winds. The workflow exports forecast leads 24 through 48
 hours at three-hour intervals and saves the `marola-global-wave` artifact.
 
-Download the artifact and copy its extracted directory to piabrota2 so the
-`marola` service account can read it. After deploying the PostgreSQL publisher,
-run the following as the host operator with the packaged `marola-tools` on PATH.
+Set `MAROLA_WAVE_SUPABASE=true` in Actions and install the writer
+credential before dispatch. The workflow checks both before allocating the GPU
+runner and imports the completed forecast into Supabase. The artifact remains
+available for retrying an interrupted import.
 
-```sh
-sudo -u marola marola-tools wave-import 'host=/run/postgresql dbname=marola' global /path/to/extracted-feed
-sudo systemctl start marola-wave-sync.service
+### Set up the Supabase archive
+
+Use a private schema that is outside the Supabase Data API's exposed schemas.
+Connect with an administrator and create the schema and two database login
+roles. Set separate passwords through `psql` with `\password`.
+
+```sql
+CREATE SCHEMA marola_wave;
+REVOKE ALL ON SCHEMA marola_wave FROM PUBLIC;
+CREATE ROLE marola_wave_writer LOGIN;
+CREATE ROLE marola_wave_reader LOGIN;
+ALTER ROLE marola_wave_writer SET search_path TO marola_wave, pg_catalog;
+ALTER ROLE marola_wave_reader SET search_path TO marola_wave, pg_catalog;
 ```
 
-For migration, import the already published regional cycle with the same command,
-using `regional /var/lib/marola-waves` in place of `global /path/to/extracted-feed`.
-Import future regional products with the `regional` feed name. The site fixtures
-are bundled for local checks.
+In the same admin `psql` connection, use `\password marola_wave_writer` and
+`\password marola_wave_reader`. Initialize the schema with the packaged tool
+and an administrator service definition, using a direct TLS connection.
+
+```sh
+PGOPTIONS='-c search_path=marola_wave,pg_catalog' marola-tools wave-init 'service=marola-wave-admin'
+```
+
+Grant the writer the reads needed to verify immutable imports and the inserts
+needed to archive a new cycle. The publisher only needs reads.
+
+```sql
+GRANT USAGE ON SCHEMA marola_wave TO marola_wave_writer, marola_wave_reader;
+GRANT SELECT, INSERT ON marola_wave.marola_wave_cycles, marola_wave.marola_wave_artifacts TO marola_wave_writer;
+GRANT SELECT ON marola_wave.marola_wave_cycles, marola_wave.marola_wave_artifacts TO marola_wave_reader;
+```
+
+Configure two libpq service files with a `[marola-wave]` entry. Use the
+connection values from Supabase **Connect**. With the session pooler on port
+5432, append the project ref to the role in the user field.
+
+```ini
+[marola-wave]
+host=POOLER_HOST
+port=5432
+dbname=postgres
+user=marola_wave_writer.PROJECT_REF
+password=WRITER_PASSWORD
+sslmode=verify-full
+sslrootcert=system
+connect_timeout=10
+```
+
+Use the writer file as the Actions secret `MAROLA_WAVE_PGSERVICE`. Install the
+reader file, with the reader's username and password, on piabrota2 at
+`/etc/marola/wave-pg-service.conf` with root ownership and mode `0600`. When
+both connections work, enable `MAROLA_WAVE_SUPABASE=true`. Do not commit
+either service file.
+
+To seed the regional archive, copy the currently served regional feed rooted
+at `/var/lib/marola-waves` to a trusted machine. With the writer service file
+selected through `PGSERVICEFILE`, import that directory. The same command
+can import a downloaded global artifact by passing `global` and its directory.
+
+```sh
+marola-tools wave-import-existing 'service=marola-wave' regional /path/to/regional-feed
+```
 
 PostgreSQL stores every imported cycle, including its manifest and every plotted
 field. Rows are immutable per feed and cycle. The publisher loads each feed's
@@ -148,7 +204,7 @@ cycles as well as the current one.
 ```sql
 SELECT run_init, field->>'valid_time' AS valid_time, field->'grid' AS grid,
        field->'hs_cm'->0 AS first_cell_height_cm
-FROM marola_wave_steps
+FROM marola_wave.marola_wave_steps
 WHERE feed = 'global'
 ORDER BY run_init DESC, path
 LIMIT 10;

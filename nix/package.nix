@@ -143,7 +143,8 @@ stdenv.mkDerivation {
   '';
 
   passthru = {
-    inherit pages server;
+    inherit pages server tools;
+    waveSupabase = true;
     windRefresh = true;
     wavePostgres = true;
   };
