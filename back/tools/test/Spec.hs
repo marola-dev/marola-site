@@ -5,6 +5,7 @@ import Marola.Tools.Alerts qualified as Alerts
 import Marola.Tools.DesignCheck qualified as DesignCheck
 import Marola.Tools.ElmFixtures (elmString)
 import Marola.Tools.JsCheck (Entry (..), check, parse)
+import Marola.Tools.Platforms qualified as Platforms
 import Test.Hspec
 
 main :: IO ()
@@ -15,6 +16,9 @@ main = hspec $ do
   describe "alerts" $
     it "parses a bulletin, joins the region table and round-trips the snapshot" $
       Alerts.selfTest `shouldReturn` True
+  describe "platforms" $
+    it "parses the ANP CSV, extracts the update date and round-trips the snapshot" $
+      Platforms.selfTest `shouldReturn` True
   describe "elm-fixtures" $ do
     it "escapes what an Elm string literal cannot hold" $
       elmString "a\"b\\c\nd\te\r\x01" `shouldBe` "\"a\\\"b\\\\c\\nd\\te\\r\\u{0001}\""

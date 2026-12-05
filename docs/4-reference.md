@@ -342,3 +342,23 @@ green. `marola-tools alerts --check` validates
 the committed file, and `marola-tools alerts --self-test` exercises the parser. A failed fetch keeps
 the committed snapshot, so the layer always has the last-known points. The workflow is alerts-only:
 it does not build the boards or fetch the bathing-water data, which keep their own cadence.
+
+## Platform registry files
+
+`site/platforms/latest.json` is the ANP/SDP open-data registry of operating offshore production
+units in Brazil (fixed platforms, FPSOs, semi-submersibles and TLPs), with
+`site/platforms.schema.json` as its contract and `site/fixtures/platforms.json` as the test
+fixture. `scripts/site_build.sh` copies the snapshot to `dist/platforms.json`; the map fetches it
+when the visitor opens the platforms layer (`?layer=platforms`).
+
+| Field | Notes |
+|---|---|
+| `schema_version` | The number 1 |
+| `generated_at` | ISO-8601 timestamp when `marola-tools platforms` built the snapshot |
+| `registry` | `updated_at` (YYYY-MM-DD from the ANP portal, or null), `csv_url`, `page_url`, `datum` (`SIRGAS2000`) |
+| `source` | `name` (`ANP`), `full_name`, `url`, `licence`, `licence_url` |
+| `platforms[]` | One object per operating unit: `id`, `code`, `name`, `kind` (`fixed`, `fpso`, `semi_sub`, `tlp`, `other`), verbatim `classification`, `basin`, `fields`, `operator`, `water_depth_m`, `offloading`, `start_year`, `lat`, `lon`, `oil_capacity_bpd`, `gas_capacity_km3d` |
+
+`just platforms` runs `marola-tools platforms` to fetch ANP's CSV and rewrite the snapshot; a
+person reviews the diff before committing. `PLATFORMS.md` records the source, monthly update
+cadence and limits.

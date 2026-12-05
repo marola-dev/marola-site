@@ -60,6 +60,7 @@ app image (`marola-image`); this repo never builds the app.
   as one Nix package that builds with no network, for piabrota/nix-os (`just nix-build`, `just package-smoke`;
   [docs/5-hosting.md](docs/5-hosting.md#build-with-nix)). `flake.nix` exposes it as `packages.default`.
 - `site/alerts/`: `latest.json`, the CEMADEN daily bulletin as one point per IBGE intermediate region (the snapshot the build copies to `dist/alerts.json`), and `regions.json`, the region-to-centroid table. `site/alerts.schema.json` and `site/fixtures/alerts.json` are the contract and the fixture; `ALERTS.md` records the source, its freshness and its CC BY-ND licence.
+- `site/platforms/`: `latest.json`, the ANP operating offshore platforms and FPSO registry (the snapshot the build copies to `dist/platforms.json`). `site/platforms.schema.json` and `site/fixtures/platforms.json` are the contract and the fixture; `PLATFORMS.md` records the source, its monthly cadence, SIRGAS 2000 datum and limits.
 - `.github/workflows/alerts.yml`: daily at 06:00 America/Sao_Paulo, reads the CEMADEN bulletin with `marola-tools alerts` and opens or updates one PR for `site/alerts/latest.json`; a failed fetch leaves the committed snapshot (the page keeps its last alerts). The PR enables auto-merge and merges once `ci-ok` is green, the owner's one standing exception to "automation opens PRs, a person merges". It never builds the boards or fetches water quality.
 - `site/areas.json`: the areas the boards are built for. `site/fixtures/board.json`: the board the
   harness renders. `site/board.schema.json`: the board contract, vendored from the pinned image.
@@ -86,7 +87,7 @@ app image (`marola-image`); this repo never builds the app.
   never the HTML; the pages carry no script and no inline style. The Python builders and the old `site/static`
   files stay until the cutover.
 - `back/tools` (`marola-tools`): the repo's own checks and test harnesses, in Haskell (ADR 0007): `design-check`
-  (DESIGN.md against `style.css`; `just design-check`), `js-check`, `alerts` (refresh or check `site/alerts/latest.json` from CEMADEN's bulletin), `elm-fixtures` (`front/tests/Fixtures.elm`
+  (DESIGN.md against `style.css`; `just design-check`), `js-check`, `alerts` (refresh or check `site/alerts/latest.json` from CEMADEN's bulletin), `platforms` (refresh or check `site/platforms/latest.json` from ANP's open-data CSV), `elm-fixtures` (`front/tests/Fixtures.elm`
   for elm-test), the server smoke checks and the fake GitHub. `marola-pages fixtures` writes `data/areas.json` and
   a board per area for an offline preview.
 - `dist/` (not in git): what the server serves, assembled by `scripts/site_build.sh` (`just dist-build`), which also copies the alerts snapshot to `dist/alerts.json`.
@@ -153,6 +154,7 @@ just front-fmt            # elm-format --validate (`just front-fmt write` format
 just server-smoke         # the built server on a free port, end to end
 just design-check         # DESIGN.md against style.css
 just alerts               # refresh the CEMADEN alerts snapshot (a person reviews the diff)
+just platforms            # refresh the ANP offshore platforms snapshot (a person reviews the diff)
 just js-check             # every JavaScript file is on scripts/js-allowlist.tsv with its reason (ADR 0007)
 just audit                # npm vulnerabilities of front/ (by hand, needs network; not in `just quality`)
 just nix-build            # nix build .#default: the whole site as one package
@@ -192,6 +194,7 @@ with the version in a comment.
 |---|---|
 | `front/tests/golden.json` | `just golden` (runs the old JavaScript; `--check` is in `just quality`) |
 | `site/alerts/latest.json` | `just alerts` (`marola-tools alerts`; a person reviews the diff before committing) |
+| `site/platforms/latest.json` | `just platforms` (`marola-tools platforms`; a person reviews the diff before committing) |
 | `front/public/map/style.json`, `front/public/map/fonts/` | `just basemap-style` (`node scripts/basemap_style.mjs`; the colours and the layer choices are in that script; needs the network once) |
 | `site/fixtures/basemap.pmtiles` | `just basemap-extract --fixture site/fixtures/basemap.pmtiles` (pmtiles, tile-join, network) |
 | `front/public/vendor/pmtiles/pmtiles.mjs` | the command in its `INTEGRITY.txt` |

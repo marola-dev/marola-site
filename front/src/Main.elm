@@ -21,6 +21,7 @@ import Language
 import MapJson
 import Model exposing (Model)
 import Msg exposing (Msg(..))
+import Platforms
 import Task
 import Trails
 import Update
@@ -152,6 +153,9 @@ run effect =
         FetchAlerts ->
             fetch AlertsFile
 
+        FetchPlatforms ->
+            fetch PlatformsFile
+
         FetchWind ->
             fetch WindFile
 
@@ -278,6 +282,9 @@ answered request result =
 
         AlertsFile ->
             AlertsLoaded (decode Alerts.decoder)
+
+        PlatformsFile ->
+            PlatformsLoaded (decode Platforms.decoder)
 
         WindFile ->
             WindLoaded (decode WindField.decoder)

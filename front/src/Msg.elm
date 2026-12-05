@@ -8,6 +8,7 @@ import Geo exposing (Point)
 import Language exposing (Language)
 import Layer exposing (Layer)
 import Model exposing (DayEntry)
+import Platforms
 import Trails exposing (Trails)
 import WaterFile exposing (WaterFile)
 import Waterways exposing (Waterways)
@@ -46,6 +47,7 @@ type Msg
     | WaterFileLoaded String (Result FetchError WaterFile)
     | WaterwaysLoaded String (Result FetchError Waterways)
     | AlertsLoaded (Result FetchError Alerts.Alerts)
+    | PlatformsLoaded (Result FetchError Platforms.Platforms)
     | WindLoaded (Result FetchError WindField.Forecast)
     | WindLeadPicked Int
     | WaveLatestLoaded (Result FetchError WaveField.Latest)
@@ -63,6 +65,7 @@ type Msg
       -- `pan` is true from the list and false from the map, where the beach is already in view.
     | BeachPicked String Bool
     | AlertPicked String Bool
+    | PlatformPicked String Bool
     | CardClosed
     | LayerPressed Layer
     | BeachesToggled

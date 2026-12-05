@@ -12,13 +12,16 @@ import AspectsView
 import Band
 import Beach exposing (Beach)
 import Board exposing (Board)
+import Fmt
 import I18n
 import Json.Encode as E
 import Layer
-import Model exposing (AlertsState(..), Model)
+import Model exposing (AlertsState(..), Model, PlatformsState(..))
+import Platforms
 import Raster
 import Tree exposing (Tree)
 import View.Alerts
+import View.Platforms
 import Water exposing (WaterPoint)
 import WaterFile
 import Words
@@ -255,6 +258,96 @@ alertMarkers model =
     case ( model.layer, model.alerts ) of
         ( Layer.Alerts, AlertsReady found ) ->
             List.map (alertMarker model) found.alerts
+
+        _ ->
+            []
+
+
+{-| Distinct offshore platform shapes so fixed structures, FPSOs and floaters never read as beach
+dots: square for fixed jackets/caissons, diamond for FPSOs, hexagon for SS/TLP.
+-}
+platformIcon : Platforms.Kind -> Tree
+platformIcon kind =
+    let
+        shapes =
+            case kind of
+                Platforms.Fixed ->
+                    [ Tree.svg "rect" [ ( "class", "shape" ), ( "x", "4" ), ( "y", "4" ), ( "width", "16" ), ( "height", "16" ), ( "rx", "2" ) ] []
+                    , Tree.svg "path" [ ( "class", "mark" ), ( "d", "M12 8v8M8 12h8" ) ] []
+                    ]
+
+                Platforms.Fpso ->
+                    [ Tree.svg "path" [ ( "class", "shape" ), ( "d", "M12 2.5 21.5 12 12 21.5 2.5 12 Z" ) ] []
+                    , Tree.svg "path" [ ( "class", "mark" ), ( "d", "M8.5 12h7" ) ] []
+                    ]
+
+                _ ->
+                    [ Tree.svg "path" [ ( "class", "shape" ), ( "d", "M12 2.5 20.5 7.25v9.5L12 21.5 3.5 16.75v-9.5 Z" ) ] []
+                    , Tree.svg "circle" [ ( "class", "mark" ), ( "cx", "12" ), ( "cy", "12" ), ( "r", "2.5" ) ] []
+                    ]
+    in
+    Tree.svg "svg"
+        [ ( "viewBox", "0 0 24 24" ), ( "aria-hidden", "true" ), ( "focusable", "false" ) ]
+        shapes
+
+
+platformTip : Model -> Platforms.Platform -> Tree
+platformTip model p =
+    let
+        depth =
+            case p.waterDepthM of
+                Just m ->
+                    " · " ++ Fmt.num model.loc (toFloat m) 0 ++ "\u{00A0}m"
+
+                Nothing ->
+                    ""
+    in
+    Tree.el "div"
+        []
+        [ Tree.el "div" [ ( "class", "head" ) ] [ Tree.text p.name ]
+        , Tree.el "div"
+            [ ( "class", "platform-meta" ) ]
+            [ Tree.el "span" [ ( "class", "platform-kind " ++ Platforms.kindClass p.kind ) ] [ Tree.text p.code ]
+            , Tree.text (" · " ++ p.basin ++ depth)
+            ]
+        , Tree.el "div" [ ( "class", "platform-sub" ) ] [ Tree.text (p.fields ++ " · " ++ p.operator) ]
+        ]
+
+
+platformMarker : Model -> Platforms.Platform -> Marker
+platformMarker model p =
+    let
+        selected =
+            model.selectedPlatform == Just p.id
+
+        nodeClass =
+            "ppoint "
+                ++ Platforms.kindClass p.kind
+                ++ (if selected then
+                        " selected"
+
+                    else
+                        ""
+                   )
+    in
+    { key = p.id
+    , lon = p.lon
+    , lat = p.lat
+    , label = Just (View.Platforms.headline model p)
+    , node = Tree.el "div" [ ( "class", nodeClass ) ] [ platformIcon p.kind ]
+    , tip = platformTip model p
+    , tipClass = "platform"
+    , tipAnchor = ""
+    , offset = 12
+    , click = Just "platform"
+    }
+
+
+platformMarkers : Model -> List Marker
+platformMarkers model =
+    case ( model.layer, model.platforms ) of
+        ( Layer.Platforms, PlatformsReady found ) ->
+            List.map (platformMarker model) found.platforms
 
         _ ->
             []
@@ -646,7 +739,7 @@ ninoJson model =
 syncJson : Model -> String
 syncJson model =
     E.object
-        [ ( "markers", E.list markerJson (List.map (beachMarker model) (Model.beaches model) ++ alertMarkers model ++ pinMarker model) )
+        [ ( "markers", E.list markerJson (List.map (beachMarker model) (Model.beaches model) ++ alertMarkers model ++ platformMarkers model ++ pinMarker model) )
         , ( "points", E.list (waterMarker model >> markerJson) (waterPoints model) )
         , ( "here", E.list markerJson (hereMarker model) )
         , ( "raster", rasterJson model )

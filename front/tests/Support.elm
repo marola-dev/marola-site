@@ -1,4 +1,4 @@
-module Support exposing (alertsSample, allClose, areaNamed, beachNamed, browser, catalog, check, close, emptyMessages, fixture, golden, goldenOne, langDecoder, loaded, locale, run, selection, trailsSample)
+module Support exposing (alertsSample, allClose, areaNamed, beachNamed, browser, catalog, check, close, emptyMessages, fixture, golden, goldenOne, langDecoder, loaded, locale, platformsSample, run, selection, trailsSample)
 
 import Alerts
 import Area exposing (Area)
@@ -14,6 +14,7 @@ import Language exposing (Language)
 import Model exposing (Model)
 import Msg exposing (Loaded(..), Msg(..))
 import Params
+import Platforms
 import Trails exposing (Trails)
 import Update exposing (Env)
 
@@ -163,6 +164,13 @@ loaded search =
 alertsSample : Alerts.Alerts
 alertsSample =
     decodeOrCrash Alerts.decoder Fixtures.alerts
+
+
+{-| The ANP platforms fixture: one FPSO, one fixed jacket platform and one semi-submersible.
+-}
+platformsSample : Platforms.Platforms
+platformsSample =
+    decodeOrCrash Platforms.decoder Fixtures.platforms
 
 
 {-| A trails file of two bairros and three routes, the second with no drawable line.
