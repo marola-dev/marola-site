@@ -81,10 +81,11 @@ jobs:
           CASE_ROOT=$(mktemp -d "$RUNNER_TEMP/marola-wave.XXXXXXXX")
           echo "CASE_ROOT=$CASE_ROOT" >> "$GITHUB_ENV"
           nix develop "path:$WW3_CHECKOUT/picasso/labs/pratico#cuda" --command bash -euo pipefail -s <<'WW3_JOB'
+            grid_data=$(nix build "path:$WW3_CHECKOUT/picasso/labs/pratico#ww3-regtest-data" --no-link --print-out-paths)
             WW3GPU_SWITCH=switch_lab_ompg \
               "$WW3_CHECKOUT/scripts/ww3-gpu.sh" --ww3-gpu smoke --gpu --kokkos resident --build-only
             python3 "$GITHUB_WORKSPACE/scripts/global_wave_forecast.py" --cycle "$CYCLE" \
-              --ww3 "$WW3_CHECKOUT" --work-dir "$CASE_ROOT/run" --output "$CASE_ROOT/feed" --supervised
+              --ww3 "$WW3_CHECKOUT" --work-dir "$CASE_ROOT/run" --output "$CASE_ROOT/feed" --grid-data "$grid_data" --supervised
           WW3_JOB
 
       - uses: actions/upload-artifact@v7

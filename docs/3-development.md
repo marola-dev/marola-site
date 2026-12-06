@@ -95,9 +95,9 @@ a missing branch means none of the three.
 ## Wave forecasts (MIP-0093)
 
 `waves/global/latest.json` is the Marola Wave feed. It points to a genuine global
-WW3 forecast exported under `waves/global/<run_init>/ww3-gpu/global-1deg/`. Each
+WW3 forecast exported under `waves/global/<run_init>/ww3-gpu/global-0p25/`. Each
 step holds significant wave height, period and incoming direction on a periodic
-1° structured grid spanning both hemispheres and all longitudes. The global feed
+0.25° structured grid spanning both hemispheres and all longitudes. The global feed
 can advance independently of the regional comparison.
 
 `waves/latest.json` is the regional comparison feed for NOAA GFS-Wave, the
@@ -119,7 +119,12 @@ a NOAA 00 UTC cycle such as `2026-12-05T00Z`. The owner confirms supervision
 with the dispatch input `supervise_cuda`. The forecast runs on `piabrota3` using
 the pinned ww3-gpu CUDA build and the resident Kokkos preset. Export requires
 positive counters for resident source terms, propagation and field output.
-The first 24 hours spin up the model with NOAA GFS winds. The workflow exports forecast leads 24 through 48
+The first 24 hours spin up the model with NOAA's native 0.25° GFS winds.
+The model uses the pinned WW3 quarter-degree global bathymetry, mask and obstruction
+files. Each cycle archives the exact U/V GRIB fields in the run's private
+`forcing-input/` artifacts. Decode each JSON artifact's `grib2` field from base64
+and compare its SHA-256 with the recorded value to recover the two original GRIB
+messages. PostgreSQL and MLflow retain these inputs with the cycle. The workflow exports forecast leads 24 through 48
 hours at three-hour intervals and saves the `marola-global-wave` artifact.
 
 Set `MAROLA_WAVE_SUPABASE=true` in Actions and install the writer
@@ -194,7 +199,7 @@ PostgreSQL stores every imported cycle, including its manifest and every plotted
 field. Rows are immutable per feed and cycle. The publisher loads each feed's
 latest cycle, registers its artifacts in the `marola-wave` MLflow experiment and
 atomically updates the served files. Inspect a global MLflow run by its
-`<run_init>/ww3-gpu/global-1deg` name.
+`<run_init>/ww3-gpu/global-0p25` name.
 
 The `marola_wave_steps` view exposes each archived field as JSONB. For a
 structured grid, the zero-based row and column give the cell index

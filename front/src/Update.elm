@@ -786,7 +786,7 @@ waveLatestLoaded global model result =
             let
                 models =
                     if global then
-                        List.filter (\entry -> entry.model == "ww3-gpu" && entry.arm == "global-1deg") latest.models
+                        List.filter (\entry -> entry.model == "ww3-gpu" && entry.arm == "global-0p25") latest.models
 
                     else
                         latest.models
@@ -843,7 +843,7 @@ waveIndexLoaded model arm result =
             Result.toMaybe result
 
         next =
-            if global && not (Maybe.withDefault False (Maybe.map (\index -> index.model == "ww3-gpu" && index.arm == "global-1deg" && WaveField.isGlobal index.grid) loaded)) then
+            if global && not (Maybe.withDefault False (Maybe.map (\index -> index.model == "ww3-gpu" && index.arm == "global-0p25" && WaveField.isGlobal index.grid) loaded)) then
                 setWaveState True WavesNoRun model
 
             else

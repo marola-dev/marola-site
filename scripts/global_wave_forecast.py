@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
-"""Run and export a global 1-degree Marola Wave cycle with the ww3-gpu CUDA resident runtime."""
+"""Run and export a global quarter-degree Marola Wave cycle with the ww3-gpu CUDA resident runtime."""
 
 import argparse
+import base64
 import hashlib
 import json
 import os
@@ -17,17 +18,28 @@ import netCDF4 as nc
 import numpy as np
 
 MODEL = "ww3-gpu"
-ARM = "global-1deg"
-GRID_LABEL = "global · 1°"
-GRID = {"type": "structured", "nx": 360, "ny": 171, "lon0": -180, "lat0": -85, "dx": 1, "dy": 1}
+ARM = "global-0p25"
+GRID_LABEL = "global · 0.25°"
+GRID = {
+    "type": "structured",
+    "nx": 1440,
+    "ny": 721,
+    "lon0": -180,
+    "lat0": -90,
+    "dx": 0.25,
+    "dy": 0.25,
+}
 LEADS = range(0, 49, 3)
 SPINUP_HOURS = 24
-GRID_INPUTS = ("glo_1deg.depth", "glo_1deg.mask", "glo_1deg.obst", "namelists_glo_1deg.nml")
+GRID_CASE = Path("ww3_ufs1.1/input")
+GRID_NAMELIST = "ww3_grid_glo_15mxt.nml"
+GRID_PARAMETERS = "namelists_glo_15mxt.nml"
+GRID_DATA = ("glo_15mxt.bot", "glo_15mxt.mask", "glo_15mxt.obs")
 NOAA = "https://noaa-gfs-bdp-pds.s3.amazonaws.com"
 
 
 def wind_name(init, lead):
-    return f"gfs.t{init:%H}z.pgrb2.1p00.f{lead:03d}"
+    return f"gfs.t{init:%H}z.pgrb2.0p25.f{lead:03d}"
 
 
 def download_wind(init, lead, work):
@@ -64,10 +76,10 @@ def normalize_winds(init, work):
         calendar = getattr(clock, "calendar", "standard")
         dates = nc.num2date(clock[:], clock.units, calendar)
         units = f"hours since {init:%Y-%m-%d %H:%M:%S}"
-        if not np.array_equal(lat[::-1], np.arange(-90, 91)) or not np.array_equal(
-            lon, np.arange(360)
+        if not np.array_equal(lat[::-1], np.arange(-360, 361) / 4) or not np.array_equal(
+            lon, np.arange(1440) / 4
         ):
-            raise ValueError("GFS winds do not have the expected global 1-degree grid")
+            raise ValueError("GFS winds do not have the expected global quarter-degree grid")
         if not np.array_equal(nc.date2num(dates, units, calendar), list(LEADS)):
             raise ValueError("GFS wind times do not match the requested forecast cycle")
         with nc.Dataset(work / "gfs_winds.nc", "w") as target:
@@ -119,12 +131,13 @@ def resident_evidence(work):
     return evidence
 
 
-def run_model(init, work, repo, binaries):
+def run_model(init, work, repo, binaries, grid_data):
     work.mkdir(parents=True, exist_ok=False)
-    inputs = repo / "WW3/regtests/ww3_ufs1.1/input"
-    for name in GRID_INPUTS:
-        shutil.copyfile(inputs / name, work / name)
-    grid = (inputs / "ww3_grid_glo_1deg.nml").read_text()
+    inputs = repo / "WW3/regtests" / GRID_CASE
+    for name in GRID_DATA:
+        shutil.copyfile(grid_data / "data_regtests" / GRID_CASE / name, work / name)
+    shutil.copyfile(inputs / GRID_PARAMETERS, work / GRID_PARAMETERS)
+    grid = (inputs / GRID_NAMELIST).read_text()
     (work / "ww3_grid.nml").write_text(grid.replace("../input/", ""))
 
     with ThreadPoolExecutor(max_workers=8) as pool:
@@ -247,7 +260,7 @@ def export(init, work, output, repo, binaries):
     forcing = {
         "source": "NOAA GFS",
         "cycle": cycle,
-        "dataset": f"gfs.t{init:%H}z.pgrb2.1p00",
+        "dataset": f"gfs.t{init:%H}z.pgrb2.0p25",
         "wind_level": "10 m",
     }
     revision = subprocess.check_output(["git", "-C", repo, "rev-parse", "HEAD"], text=True).strip()
@@ -262,9 +275,9 @@ def export(init, work, output, repo, binaries):
         "spinup_hours": SPINUP_HOURS,
         "wind_archive": NOAA,
         "wind_grib_sha256": {str(lead): sha256(work / wind_name(init, lead)) for lead in LEADS},
-        "grid_source": "WW3/regtests/ww3_ufs1.1/input/ww3_grid_glo_1deg.nml",
+        "grid_source": f"WW3/regtests/{GRID_CASE}/{GRID_NAMELIST}",
         "grid_inputs_sha256": {
-            name: sha256(work / name) for name in ("ww3_grid.nml", *GRID_INPUTS)
+            name: sha256(work / name) for name in ("ww3_grid.nml", GRID_PARAMETERS, *GRID_DATA)
         },
     }
 
@@ -272,18 +285,19 @@ def export(init, work, output, repo, binaries):
     with nc.Dataset(work / "ww3.field.nc") as field:
         lon = np.asarray(field["longitude"][:])
         lat = np.asarray(field["latitude"][:])
-        # NetCDF's single-precision coordinates can differ from the native centres by a few ulps.
-        if not np.allclose(lon, np.rint(lon), atol=1e-4, rtol=0) or not np.allclose(
-            lat, np.rint(lat), atol=1e-4, rtol=0
+        # Recover the exact native coordinate lattice after NetCDF float32 export.
+        lon_ticks, lat_ticks = np.rint(lon * 4), np.rint(lat * 4)
+        if not np.allclose(lon * 4, lon_ticks, atol=1e-3, rtol=0) or not np.allclose(
+            lat * 4, lat_ticks, atol=1e-3, rtol=0
         ):
-            raise ValueError("WW3 output is not centred on integer degrees")
-        lon = (np.rint(lon) + 180) % 360 - 180
-        lat = np.rint(lat)
-        x_order, y_order = np.argsort(lon), np.argsort(lat)
-        if not np.array_equal(lon[x_order], np.arange(-180, 180)) or not np.array_equal(
-            lat[y_order], np.arange(-85, 86)
+            raise ValueError("WW3 output is not on the native 0.25-degree grid")
+        lon_ticks = (lon_ticks + 720) % 1440 - 720
+        x_order, y_order = np.argsort(lon_ticks), np.argsort(lat_ticks)
+        if not np.array_equal(lon_ticks[x_order], np.arange(-720, 720)) or not np.array_equal(
+            lat_ticks[y_order], np.arange(-360, 361)
         ):
-            raise ValueError("WW3 output does not have the expected global 1-degree grid")
+            raise ValueError("WW3 output does not have the expected global quarter-degree coverage")
+        lon, lat = lon_ticks / 4, lat_ticks / 4
         clock = field["time"]
         units = f"hours since {init:%Y-%m-%d %H:%M:%S}"
         dates = nc.num2date(clock[:], clock.units, getattr(clock, "calendar", "standard"))
@@ -335,6 +349,23 @@ def export(init, work, output, repo, binaries):
             )
             steps.append({"lead_h": lead, "valid_time": valid_time, "file": name})
 
+    input_dir = target / "forcing-input"
+    input_dir.mkdir()
+    forcing_inputs = []
+    for lead in LEADS:
+        source = work / wind_name(init, lead)
+        name = f"f{lead:03d}.json"
+        forcing_inputs.append(name)
+        write_json(
+            input_dir / name,
+            {
+                "file": source.name,
+                "sha256": provenance["wind_grib_sha256"][str(lead)],
+                "encoding": "base64",
+                "grib2": base64.b64encode(source.read_bytes()).decode("ascii"),
+            },
+        )
+
     write_json(
         target / "index.json",
         {
@@ -347,9 +378,10 @@ def export(init, work, output, repo, binaries):
             "grid_label": GRID_LABEL,
             "steps": steps,
             "forcing": forcing,
+            "forcing_inputs": forcing_inputs,
             "source": f"https://github.com/h0ffmann/ww3-gpu/tree/{revision}",
             "licence": "MIT + LGPL-3.0",
-            "note": "WW3 global 1° wind-forced run with a 24 h calm spinup. Sea ice and currents are excluded.",
+            "note": "WW3 global 0.25° wind-forced run with a 24 h calm spinup. Sea ice and currents are excluded.",
             "provenance": provenance,
         },
     )
@@ -380,6 +412,7 @@ def main():
         "--ww3", required=True, type=Path, help="ww3-gpu checkout with WW3 initialized"
     )
     parser.add_argument("--ww3-bin", type=Path, help="compiled WW3 CUDA executables")
+    parser.add_argument("--grid-data", type=Path, help="pinned ww3-regtest-data package")
     parser.add_argument("--work-dir", required=True, type=Path)
     parser.add_argument("--output", required=True, type=Path, help="global wave feed directory")
     parser.add_argument(
@@ -392,6 +425,8 @@ def main():
     init = datetime.strptime(args.cycle, "%Y-%m-%dT%HZ").replace(tzinfo=UTC)
     if init.hour not in {0, 6, 12, 18}:
         parser.error("use a NOAA cycle hour of 00, 06, 12 or 18")
+    if not args.export_only and args.grid_data is None:
+        parser.error("--grid-data is required for a new model run")
     if not args.export_only and not args.supervised:
         parser.error("CUDA forecasting requires owner supervision")
     repo = args.ww3.resolve()
@@ -399,7 +434,7 @@ def main():
     work = args.work_dir.resolve()
     if not args.export_only:
         subprocess.run(["nvidia-smi", "-L"], check=True)
-        run_model(init, work, repo, binaries)
+        run_model(init, work, repo, binaries, args.grid_data.resolve())
     export(init, work, args.output.resolve(), repo, binaries)
 
 
