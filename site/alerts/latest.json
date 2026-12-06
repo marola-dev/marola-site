@@ -1,24 +1,6 @@
 {
     "alerts": [
         {
-            "id": "3107",
-            "lat": -21.0244,
-            "level": "moderate",
-            "level_label": "MODERADA",
-            "lon": -43.9737,
-            "region": "Barbacena",
-            "region_code": "3107",
-            "risks": [
-                {
-                    "kind": "geological",
-                    "level": "moderate",
-                    "level_label": "MODERADA",
-                    "text": "Considera-se MODERADA a possibilidade de ocorr\u00eancia de eventos de movimentos de massa nas Regi\u00f5es Geogr\u00e1ficas Intermedi\u00e1rias de Juiz de Fora e Barbacena (MG); Bauru e Campinas (SP), devido \u00e0 presen\u00e7a de \u00e1reas com suscetibilidade a deslizamentos, aos acumulados registrados nas \u00faltimas 96h e \u00e0 previs\u00e3o de pancadas de chuva, que podem ter intensidade moderada a forte e gerar altos acumulados de forma localizada, deflagrando deslizamentos pontuais."
-                }
-            ],
-            "uf": "MG"
-        },
-        {
             "id": "3106",
             "lat": -20.9981,
             "level": "moderate",
@@ -28,55 +10,31 @@
             "region_code": "3106",
             "risks": [
                 {
-                    "kind": "hydrological",
-                    "level": "moderate",
-                    "level_label": "MODERADA",
-                    "text": "Considera-se MODERADA a possibilidade de ocorr\u00eancia de eventos hidrol\u00f3gicos nas Regi\u00f5es Geogr\u00e1ficas Intermedi\u00e1rias de Juiz de Fora, Pouso Alegre e Varginha (MG); Bauru, Campinas e S\u00e3o Jos\u00e9 dos Campos (SP), devido \u00e0 previs\u00e3o de pancadas de chuva isoladas, que podem ter intensidade moderada a forte, favorecendo a ocorr\u00eancia de enxurradas urbanas, alagamentos em \u00e1reas rebaixadas e extravasamentos pontuais de c\u00f3rregos em locais com baixa efici\u00eancia do sistema de drenagem."
-                },
-                {
                     "kind": "geological",
                     "level": "moderate",
                     "level_label": "MODERADA",
-                    "text": "Considera-se MODERADA a possibilidade de ocorr\u00eancia de eventos de movimentos de massa nas Regi\u00f5es Geogr\u00e1ficas Intermedi\u00e1rias de Juiz de Fora e Barbacena (MG); Bauru e Campinas (SP), devido \u00e0 presen\u00e7a de \u00e1reas com suscetibilidade a deslizamentos, aos acumulados registrados nas \u00faltimas 96h e \u00e0 previs\u00e3o de pancadas de chuva, que podem ter intensidade moderada a forte e gerar altos acumulados de forma localizada, deflagrando deslizamentos pontuais."
+                    "text": "Considera-se MODERADA a possibilidade de ocorr\u00eancia de eventos de movimentos de massa nas Regi\u00f5es Geogr\u00e1ficas Intermedi\u00e1rias de S\u00e3o Paulo, Sorocaba, S\u00e3o Jos\u00e9 dos Campos e Campinas (SP); Juiz de Fora (MG), devid o \u00e0 previs\u00e3o de chuva, que pode ter intensidade moderada a forte, que poder\u00e1 gerar acumulados de forma localizada e de flagrar deslizamentos pontuais em encostas com suscetibilidade a estes processos."
                 }
             ],
             "uf": "MG"
         },
         {
-            "id": "3109",
-            "lat": -22.2001,
+            "id": "3509",
+            "lat": -21.7933,
             "level": "moderate",
             "level_label": "MODERADA",
-            "lon": -45.685,
-            "region": "Pouso Alegre",
-            "region_code": "3109",
+            "lon": -48.1947,
+            "region": "Araraquara",
+            "region_code": "3509",
             "risks": [
                 {
                     "kind": "hydrological",
                     "level": "moderate",
                     "level_label": "MODERADA",
-                    "text": "Considera-se MODERADA a possibilidade de ocorr\u00eancia de eventos hidrol\u00f3gicos nas Regi\u00f5es Geogr\u00e1ficas Intermedi\u00e1rias de Juiz de Fora, Pouso Alegre e Varginha (MG); Bauru, Campinas e S\u00e3o Jos\u00e9 dos Campos (SP), devido \u00e0 previs\u00e3o de pancadas de chuva isoladas, que podem ter intensidade moderada a forte, favorecendo a ocorr\u00eancia de enxurradas urbanas, alagamentos em \u00e1reas rebaixadas e extravasamentos pontuais de c\u00f3rregos em locais com baixa efici\u00eancia do sistema de drenagem."
+                    "text": "Considera-se MODERADA a possibilidade de ocorr\u00eancia de eventos hidrol\u00f3gicos nas Regi\u00f5es Geogr\u00e1ficas Intermedi\u00e1rias de Araraquara, Bauru, Campinas, S\u00e3o Paulo e Sorocaba (SP), devido \u00e0 previs\u00e3o de pancadas de chuva isoladas, que podem ter intensidade moderada a forte, favorecendo a ocorr\u00eancia de enxurradas urbanas, alagamentos em \u00e1reas rebaixadas e extravasamentos pontuais de c\u00f3rregos em locais com baixa efici\u00eancia do sistema de drenagem."
                 }
             ],
-            "uf": "MG"
-        },
-        {
-            "id": "3108",
-            "lat": -21.0425,
-            "level": "moderate",
-            "level_label": "MODERADA",
-            "lon": -45.9674,
-            "region": "Varginha",
-            "region_code": "3108",
-            "risks": [
-                {
-                    "kind": "hydrological",
-                    "level": "moderate",
-                    "level_label": "MODERADA",
-                    "text": "Considera-se MODERADA a possibilidade de ocorr\u00eancia de eventos hidrol\u00f3gicos nas Regi\u00f5es Geogr\u00e1ficas Intermedi\u00e1rias de Juiz de Fora, Pouso Alegre e Varginha (MG); Bauru, Campinas e S\u00e3o Jos\u00e9 dos Campos (SP), devido \u00e0 previs\u00e3o de pancadas de chuva isoladas, que podem ter intensidade moderada a forte, favorecendo a ocorr\u00eancia de enxurradas urbanas, alagamentos em \u00e1reas rebaixadas e extravasamentos pontuais de c\u00f3rregos em locais com baixa efici\u00eancia do sistema de drenagem."
-                }
-            ],
-            "uf": "MG"
+            "uf": "SP"
         },
         {
             "id": "3503",
@@ -91,13 +49,7 @@
                     "kind": "hydrological",
                     "level": "moderate",
                     "level_label": "MODERADA",
-                    "text": "Considera-se MODERADA a possibilidade de ocorr\u00eancia de eventos hidrol\u00f3gicos nas Regi\u00f5es Geogr\u00e1ficas Intermedi\u00e1rias de Juiz de Fora, Pouso Alegre e Varginha (MG); Bauru, Campinas e S\u00e3o Jos\u00e9 dos Campos (SP), devido \u00e0 previs\u00e3o de pancadas de chuva isoladas, que podem ter intensidade moderada a forte, favorecendo a ocorr\u00eancia de enxurradas urbanas, alagamentos em \u00e1reas rebaixadas e extravasamentos pontuais de c\u00f3rregos em locais com baixa efici\u00eancia do sistema de drenagem."
-                },
-                {
-                    "kind": "geological",
-                    "level": "moderate",
-                    "level_label": "MODERADA",
-                    "text": "Considera-se MODERADA a possibilidade de ocorr\u00eancia de eventos de movimentos de massa nas Regi\u00f5es Geogr\u00e1ficas Intermedi\u00e1rias de Juiz de Fora e Barbacena (MG); Bauru e Campinas (SP), devido \u00e0 presen\u00e7a de \u00e1reas com suscetibilidade a deslizamentos, aos acumulados registrados nas \u00faltimas 96h e \u00e0 previs\u00e3o de pancadas de chuva, que podem ter intensidade moderada a forte e gerar altos acumulados de forma localizada, deflagrando deslizamentos pontuais."
+                    "text": "Considera-se MODERADA a possibilidade de ocorr\u00eancia de eventos hidrol\u00f3gicos nas Regi\u00f5es Geogr\u00e1ficas Intermedi\u00e1rias de Araraquara, Bauru, Campinas, S\u00e3o Paulo e Sorocaba (SP), devido \u00e0 previs\u00e3o de pancadas de chuva isoladas, que podem ter intensidade moderada a forte, favorecendo a ocorr\u00eancia de enxurradas urbanas, alagamentos em \u00e1reas rebaixadas e extravasamentos pontuais de c\u00f3rregos em locais com baixa efici\u00eancia do sistema de drenagem."
                 }
             ],
             "uf": "SP"
@@ -115,13 +67,37 @@
                     "kind": "hydrological",
                     "level": "moderate",
                     "level_label": "MODERADA",
-                    "text": "Considera-se MODERADA a possibilidade de ocorr\u00eancia de eventos hidrol\u00f3gicos nas Regi\u00f5es Geogr\u00e1ficas Intermedi\u00e1rias de Juiz de Fora, Pouso Alegre e Varginha (MG); Bauru, Campinas e S\u00e3o Jos\u00e9 dos Campos (SP), devido \u00e0 previs\u00e3o de pancadas de chuva isoladas, que podem ter intensidade moderada a forte, favorecendo a ocorr\u00eancia de enxurradas urbanas, alagamentos em \u00e1reas rebaixadas e extravasamentos pontuais de c\u00f3rregos em locais com baixa efici\u00eancia do sistema de drenagem."
+                    "text": "Considera-se MODERADA a possibilidade de ocorr\u00eancia de eventos hidrol\u00f3gicos nas Regi\u00f5es Geogr\u00e1ficas Intermedi\u00e1rias de Araraquara, Bauru, Campinas, S\u00e3o Paulo e Sorocaba (SP), devido \u00e0 previs\u00e3o de pancadas de chuva isoladas, que podem ter intensidade moderada a forte, favorecendo a ocorr\u00eancia de enxurradas urbanas, alagamentos em \u00e1reas rebaixadas e extravasamentos pontuais de c\u00f3rregos em locais com baixa efici\u00eancia do sistema de drenagem."
                 },
                 {
                     "kind": "geological",
                     "level": "moderate",
                     "level_label": "MODERADA",
-                    "text": "Considera-se MODERADA a possibilidade de ocorr\u00eancia de eventos de movimentos de massa nas Regi\u00f5es Geogr\u00e1ficas Intermedi\u00e1rias de Juiz de Fora e Barbacena (MG); Bauru e Campinas (SP), devido \u00e0 presen\u00e7a de \u00e1reas com suscetibilidade a deslizamentos, aos acumulados registrados nas \u00faltimas 96h e \u00e0 previs\u00e3o de pancadas de chuva, que podem ter intensidade moderada a forte e gerar altos acumulados de forma localizada, deflagrando deslizamentos pontuais."
+                    "text": "Considera-se MODERADA a possibilidade de ocorr\u00eancia de eventos de movimentos de massa nas Regi\u00f5es Geogr\u00e1ficas Intermedi\u00e1rias de S\u00e3o Paulo, Sorocaba, S\u00e3o Jos\u00e9 dos Campos e Campinas (SP); Juiz de Fora (MG), devid o \u00e0 previs\u00e3o de chuva, que pode ter intensidade moderada a forte, que poder\u00e1 gerar acumulados de forma localizada e de flagrar deslizamentos pontuais em encostas com suscetibilidade a estes processos."
+                }
+            ],
+            "uf": "SP"
+        },
+        {
+            "id": "3502",
+            "lat": -23.9314,
+            "level": "moderate",
+            "level_label": "MODERADA",
+            "lon": -48.295,
+            "region": "Sorocaba",
+            "region_code": "3502",
+            "risks": [
+                {
+                    "kind": "hydrological",
+                    "level": "moderate",
+                    "level_label": "MODERADA",
+                    "text": "Considera-se MODERADA a possibilidade de ocorr\u00eancia de eventos hidrol\u00f3gicos nas Regi\u00f5es Geogr\u00e1ficas Intermedi\u00e1rias de Araraquara, Bauru, Campinas, S\u00e3o Paulo e Sorocaba (SP), devido \u00e0 previs\u00e3o de pancadas de chuva isoladas, que podem ter intensidade moderada a forte, favorecendo a ocorr\u00eancia de enxurradas urbanas, alagamentos em \u00e1reas rebaixadas e extravasamentos pontuais de c\u00f3rregos em locais com baixa efici\u00eancia do sistema de drenagem."
+                },
+                {
+                    "kind": "geological",
+                    "level": "moderate",
+                    "level_label": "MODERADA",
+                    "text": "Considera-se MODERADA a possibilidade de ocorr\u00eancia de eventos de movimentos de massa nas Regi\u00f5es Geogr\u00e1ficas Intermedi\u00e1rias de S\u00e3o Paulo, Sorocaba, S\u00e3o Jos\u00e9 dos Campos e Campinas (SP); Juiz de Fora (MG), devid o \u00e0 previs\u00e3o de chuva, que pode ter intensidade moderada a forte, que poder\u00e1 gerar acumulados de forma localizada e de flagrar deslizamentos pontuais em encostas com suscetibilidade a estes processos."
                 }
             ],
             "uf": "SP"
@@ -136,22 +112,46 @@
             "region_code": "3511",
             "risks": [
                 {
+                    "kind": "geological",
+                    "level": "moderate",
+                    "level_label": "MODERADA",
+                    "text": "Considera-se MODERADA a possibilidade de ocorr\u00eancia de eventos de movimentos de massa nas Regi\u00f5es Geogr\u00e1ficas Intermedi\u00e1rias de S\u00e3o Paulo, Sorocaba, S\u00e3o Jos\u00e9 dos Campos e Campinas (SP); Juiz de Fora (MG), devid o \u00e0 previs\u00e3o de chuva, que pode ter intensidade moderada a forte, que poder\u00e1 gerar acumulados de forma localizada e de flagrar deslizamentos pontuais em encostas com suscetibilidade a estes processos."
+                }
+            ],
+            "uf": "SP"
+        },
+        {
+            "id": "3501",
+            "lat": -23.7327,
+            "level": "moderate",
+            "level_label": "MODERADA",
+            "lon": -46.5855,
+            "region": "S\u00e3o Paulo",
+            "region_code": "3501",
+            "risks": [
+                {
                     "kind": "hydrological",
                     "level": "moderate",
                     "level_label": "MODERADA",
-                    "text": "Considera-se MODERADA a possibilidade de ocorr\u00eancia de eventos hidrol\u00f3gicos nas Regi\u00f5es Geogr\u00e1ficas Intermedi\u00e1rias de Juiz de Fora, Pouso Alegre e Varginha (MG); Bauru, Campinas e S\u00e3o Jos\u00e9 dos Campos (SP), devido \u00e0 previs\u00e3o de pancadas de chuva isoladas, que podem ter intensidade moderada a forte, favorecendo a ocorr\u00eancia de enxurradas urbanas, alagamentos em \u00e1reas rebaixadas e extravasamentos pontuais de c\u00f3rregos em locais com baixa efici\u00eancia do sistema de drenagem."
+                    "text": "Considera-se MODERADA a possibilidade de ocorr\u00eancia de eventos hidrol\u00f3gicos nas Regi\u00f5es Geogr\u00e1ficas Intermedi\u00e1rias de Araraquara, Bauru, Campinas, S\u00e3o Paulo e Sorocaba (SP), devido \u00e0 previs\u00e3o de pancadas de chuva isoladas, que podem ter intensidade moderada a forte, favorecendo a ocorr\u00eancia de enxurradas urbanas, alagamentos em \u00e1reas rebaixadas e extravasamentos pontuais de c\u00f3rregos em locais com baixa efici\u00eancia do sistema de drenagem."
+                },
+                {
+                    "kind": "geological",
+                    "level": "moderate",
+                    "level_label": "MODERADA",
+                    "text": "Considera-se MODERADA a possibilidade de ocorr\u00eancia de eventos de movimentos de massa nas Regi\u00f5es Geogr\u00e1ficas Intermedi\u00e1rias de S\u00e3o Paulo, Sorocaba, S\u00e3o Jos\u00e9 dos Campos e Campinas (SP); Juiz de Fora (MG), devid o \u00e0 previs\u00e3o de chuva, que pode ter intensidade moderada a forte, que poder\u00e1 gerar acumulados de forma localizada e de flagrar deslizamentos pontuais em encostas com suscetibilidade a estes processos."
                 }
             ],
             "uf": "SP"
         }
     ],
     "bulletin": {
-        "date": "2026-12-05",
-        "published_at": "2026-12-05T03:33:00-03:00",
-        "title": "05/12/2026 - Previs\u00e3o de riscos geo-hidrol\u00f3gicos",
-        "url": "https://www.gov.br/cemaden/pt-br/assuntos/riscos-geo-hidrologicos/05-12-2026-previsao-de-riscos-geo-hidrologicos-1"
+        "date": "2026-12-06",
+        "published_at": "2026-12-06T03:11:00-03:00",
+        "title": "06/12/2026 - Previs\u00e3o de riscos geo-hidrol\u00f3gicos",
+        "url": "https://www.gov.br/cemaden/pt-br/assuntos/riscos-geo-hidrologicos/06-12-2026-previsao-de-riscos-geo-hidrologicos-1"
     },
-    "generated_at": "2026-12-05T12:16:33-03:00",
+    "generated_at": "2026-12-06T12:18:21-03:00",
     "schema_version": 1,
     "source": {
         "full_name": "Centro Nacional de Monitoramento e Alertas de Desastres Naturais",
