@@ -1,5 +1,5 @@
 -- | Record the completed artifacts for each forecast model in an MLflow experiment.
-module Marola.Tools.WaveTrack (main, syncMain, initMain, importMain, publishMain) where
+module Marola.Tools.WaveTrack (main, syncMain, globalMain, importMain, publishMain) where
 
 import Control.Exception (bracket, finally)
 import Control.Monad (forM, forM_, unless, when)
@@ -336,6 +336,17 @@ syncMain [repository, url, publicDir, workDir, experimentName] = do
     syncForecast url (T.pack experimentName) staging remote public requireComparable
 syncMain _ = die "usage: marola-tools wave-sync <site-data-git-url> <tracking-url> <public-wave-dir> <private-work-dir> <experiment-name>"
 
+globalMain :: [String] -> IO ()
+globalMain [directory, url, publicDir, workDir, experimentName] = do
+  available <- doesFileExist (directory </> "latest.json")
+  when available $ do
+    root <- canonicalizePath publicDir
+    let public = root </> "global"
+    createDirectoryIfMissing True public
+    withTempDirectory workDir "waves-global-" $ \staging ->
+      syncForecast url (T.pack experimentName) staging directory public requireGlobal
+globalMain _ = die "usage: marola-tools wave-sync-global <wave-dir> <tracking-url> <public-wave-dir> <private-work-dir> <experiment-name>"
+
 data Feed = Regional | Global
 
 feedName :: Feed -> Text
@@ -378,12 +389,8 @@ createArchive connection = do
       \ FROM marola_wave_artifacts WHERE path LIKE '%/step-%.json'"
   pure ()
 
-initMain :: [String] -> IO ()
-initMain [dsn] = withDatabase dsn $ \connection -> PG.withTransaction connection (createArchive connection)
-initMain _ = die "usage: marola-tools wave-init <postgres-conninfo>"
-
-importMain :: Bool -> [String] -> IO ()
-importMain initialize [dsn, feedArg, directory] = do
+importMain :: [String] -> IO ()
+importMain [dsn, feedArg, directory] = do
   feed <- feedOf feedArg
   (cycle, manifest, inputs) <- loadCycle directory
   _ <- cycleTime cycle
@@ -393,7 +400,7 @@ importMain initialize [dsn, feedArg, directory] = do
       archived = [(path, Binary (BL.toStrict payload)) | (path, payload) <- files]
       exactManifest = Binary (BL.toStrict manifest)
   withDatabase dsn $ \connection -> PG.withTransaction connection $ do
-    when initialize (createArchive connection)
+    createArchive connection
     inserted <- PG.execute connection "INSERT INTO marola_wave_cycles (feed, run_init, manifest) VALUES (?, ?, ?) ON CONFLICT DO NOTHING" (feedName feed, cycle.initTime, exactManifest)
     if inserted == 1
       then forM_ archived $ \(path, payload) -> do
@@ -404,11 +411,11 @@ importMain initialize [dsn, feedArg, directory] = do
         previousFiles <- PG.query connection "SELECT path, payload FROM marola_wave_artifacts WHERE feed = ? AND run_init = ? ORDER BY path COLLATE \"C\"" key
         unless (previous == [Only exactManifest] && previousFiles == archived) (die "wave-import: the archived cycle has different artifacts")
   TIO.putStrLn ("wave-import: archived " <> feedName feed <> " " <> cycle.initTime)
-importMain _ _ = die "usage: marola-tools wave-import[-existing] <postgres-conninfo> <regional|global> <wave-dir>"
+importMain _ = die "usage: marola-tools wave-import <postgres-conninfo> <regional|global> <wave-dir>"
 
 publishMain :: [String] -> IO ()
 publishMain [dsn, url, publicDir, workDir, experimentName] = withDatabase dsn $ \connection -> do
-  present <- PG.query_ connection "SELECT to_regclass('marola_wave_cycles') IS NOT NULL" :: IO [Only Bool]
+  present <- PG.query_ connection "SELECT to_regclass('public.marola_wave_cycles') IS NOT NULL" :: IO [Only Bool]
   when (present == [Only True]) $ do
     public <- canonicalizePath publicDir
     let publishFeed feed target = do

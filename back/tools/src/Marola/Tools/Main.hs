@@ -36,8 +36,7 @@ usage =
       "  smoke-submit <base> <pdf> <sha256>",
       "  smoke-board <base> <id> <sha256> <studies-dir> hidden|purged",
       "  wave-sync <repository> <tracking-url> <public-dir> <work-dir> <experiment-name>",
-      "  wave-init <postgres-conninfo>",
-      "  wave-import-existing <postgres-conninfo> <regional|global> <wave-dir>",
+      "  wave-sync-global <wave-dir> <tracking-url> <public-dir> <work-dir> <experiment-name>",
       "  wave-import <postgres-conninfo> <regional|global> <wave-dir>",
       "  wave-publish <postgres-conninfo> <tracking-url> <public-dir> <work-dir> <experiment-name>",
       "  wave-track <tracking-url> <wave-dir> <experiment-name>",
@@ -63,9 +62,8 @@ main =
     ("smoke-submit" : rest) -> SmokeSubmit.main rest
     ("smoke-board" : rest) -> SmokeBoard.main rest
     ("package-smoke" : rest) -> PackageSmoke.main rest
-    ("wave-init" : rest) -> WaveTrack.initMain rest
-    ("wave-import-existing" : rest) -> WaveTrack.importMain False rest
-    ("wave-import" : rest) -> WaveTrack.importMain True rest
+    ("wave-sync-global" : rest) -> WaveTrack.globalMain rest
+    ("wave-import" : rest) -> WaveTrack.importMain rest
     ("wave-publish" : rest) -> WaveTrack.publishMain rest
     ("wave-sync" : rest) -> WaveTrack.syncMain rest
     ("wave-track" : rest) -> WaveTrack.main rest

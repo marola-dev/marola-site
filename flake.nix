@@ -45,7 +45,6 @@
       {
         # The whole site as one offline Nix build (Haskell server, static pages, Elm page): docs/5-hosting.md.
         packages.default = package;
-        packages.marola-tools = package.tools;
         checks.package = package;
 
         # Docker is the host's, as in every marola repo: `just site-build` runs the pinned app image.
