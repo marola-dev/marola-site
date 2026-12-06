@@ -416,9 +416,6 @@ def main():
     parser.add_argument("--work-dir", required=True, type=Path)
     parser.add_argument("--output", required=True, type=Path, help="global wave feed directory")
     parser.add_argument(
-        "--supervised", action="store_true", help="owner is supervising the CUDA run"
-    )
-    parser.add_argument(
         "--export-only", action="store_true", help="export a completed case in --work-dir"
     )
     args = parser.parse_args()
@@ -427,8 +424,6 @@ def main():
         parser.error("use a NOAA cycle hour of 00, 06, 12 or 18")
     if not args.export_only and args.grid_data is None:
         parser.error("--grid-data is required for a new model run")
-    if not args.export_only and not args.supervised:
-        parser.error("CUDA forecasting requires owner supervision")
     repo = args.ww3.resolve()
     binaries = (args.ww3_bin or repo / "build/ww3-gpu-cuda/ww3/bin").resolve()
     work = args.work_dir.resolve()

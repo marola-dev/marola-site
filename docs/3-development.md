@@ -115,8 +115,8 @@ point lists.
 ### Produce, archive and publish
 
 Dispatch the **Global Marola Wave forecast** workflow on the default branch with
-a NOAA 00 UTC cycle such as `2026-12-05T00Z`. The owner confirms supervision
-with the dispatch input `supervise_cuda`. The forecast runs on `piabrota3` using
+a NOAA 00 UTC cycle such as `2026-12-05T00Z`. The unattended forecast runs on
+`piabrota3` using
 the pinned ww3-gpu CUDA build and the resident Kokkos preset. Export requires
 positive counters for resident source terms, propagation and field output.
 The first 24 hours spin up the model with NOAA's native 0.25° GFS winds.

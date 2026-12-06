@@ -7,11 +7,6 @@ on:
         description: NOAA GFS 00 UTC cycle in YYYY-MM-DDT00Z format
         required: true
         type: string
-      supervise_cuda:
-        description: I will supervise this CUDA forecast on piabrota3
-        required: true
-        type: boolean
-        default: false
 
 permissions:
   contents: read
@@ -31,9 +26,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           ACTOR: ${{ github.triggering_actor }}
           CYCLE: ${{ inputs.cycle }}
-          SUPERVISE_CUDA: ${{ inputs.supervise_cuda }}
         run: |
-          test "$SUPERVISE_CUDA" = true || { echo '::error::The owner must supervise this CUDA run'; exit 1; }
           [[ "$CYCLE" =~ ^[0-9]{4}-[0-9]{2}-[0-9]{2}T00Z$ ]]
           date -u -d "${CYCLE%T00Z}" +%F
           test "$(gh api "repos/$GITHUB_REPOSITORY/collaborators/$ACTOR/permission" --jq .permission)" = admin
@@ -74,7 +67,7 @@ jobs:
             WW3GPU_SWITCH=switch_lab_ompg \
               "$WW3_CHECKOUT/scripts/ww3-gpu.sh" --ww3-gpu smoke --gpu --kokkos resident --build-only
             python3 "$GITHUB_WORKSPACE/scripts/global_wave_forecast.py" --cycle "$CYCLE" \
-              --ww3 "$WW3_CHECKOUT" --work-dir "$CASE_ROOT/run" --output "$CASE_ROOT/feed" --grid-data "$grid_data" --supervised
+              --ww3 "$WW3_CHECKOUT" --work-dir "$CASE_ROOT/run" --output "$CASE_ROOT/feed" --grid-data "$grid_data"
           WW3_JOB
 
       - uses: actions/upload-artifact@v7
