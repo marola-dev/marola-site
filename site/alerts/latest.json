@@ -1,22 +1,40 @@
 {
     "alerts": [
         {
-            "id": "3509",
-            "lat": -21.7933,
+            "id": "4103",
+            "lat": -25.3876,
             "level": "moderate",
             "level_label": "MODERADA",
-            "lon": -48.1947,
-            "region": "Araraquara",
-            "region_code": "3509",
+            "lon": -53.2191,
+            "region": "Cascavel",
+            "region_code": "4103",
             "risks": [
                 {
                     "kind": "hydrological",
                     "level": "moderate",
                     "level_label": "MODERADA",
-                    "text": "Considera-se MODERADA a possibilidade de ocorr\u00eancia de eventos hidrol\u00f3gicos de inunda\u00e7\u00e3o nas Regi\u00f5es Geogr\u00e1ficas Intermedi\u00e1rias de Sorocaba, S\u00e3o Paulo, Campinas, Araraquara e Ribeir\u00e3o Preto (SP); em virtude da previs\u00e3o de continuidade de chuva e de poss\u00edveis incrementos nos hidrom\u00e9tricos elevados j\u00e1 observados, agravando o cen\u00e1rio de risco hidrol\u00f3gico. Destacam-se as bacias hidrogr\u00e1ficas dos rios Ribeira do Iguape, Atibaia, Piracicaba, Capivari, Jundia\u00ed, Mogi Gua\u00e7u e Pardo."
+                    "text": "Considera-se MODERADA a possibilidade de ocorr\u00eancia de eventos hidrol\u00f3gicos nas Regi\u00f5es Geogr\u00e1ficas Intermedi\u00e1rias de Cascavel (PR) e Santa Maria (RS), devido \u00e0 previs\u00e3o de elevados acumulados de chuva, que poder\u00e1 ter intensidade moderada a forte, favorecendo a ocorr\u00eancia de enxurradas e alagamentos urbanos em \u00e1reas rebaixadas e extravasamentos pontuais de c\u00f3rregos em locais com baixa efici\u00eancia do sistema de drenagem."
                 }
             ],
-            "uf": "SP"
+            "uf": "PR"
+        },
+        {
+            "id": "4303",
+            "lat": -29.899,
+            "level": "moderate",
+            "level_label": "MODERADA",
+            "lon": -54.059,
+            "region": "Santa Maria",
+            "region_code": "4303",
+            "risks": [
+                {
+                    "kind": "hydrological",
+                    "level": "moderate",
+                    "level_label": "MODERADA",
+                    "text": "Considera-se MODERADA a possibilidade de ocorr\u00eancia de eventos hidrol\u00f3gicos nas Regi\u00f5es Geogr\u00e1ficas Intermedi\u00e1rias de Cascavel (PR) e Santa Maria (RS), devido \u00e0 previs\u00e3o de elevados acumulados de chuva, que poder\u00e1 ter intensidade moderada a forte, favorecendo a ocorr\u00eancia de enxurradas e alagamentos urbanos em \u00e1reas rebaixadas e extravasamentos pontuais de c\u00f3rregos em locais com baixa efici\u00eancia do sistema de drenagem."
+                }
+            ],
+            "uf": "RS"
         },
         {
             "id": "3510",
@@ -31,73 +49,19 @@
                     "kind": "hydrological",
                     "level": "moderate",
                     "level_label": "MODERADA",
-                    "text": "Considera-se MODERADA a possibilidade de ocorr\u00eancia de eventos hidrol\u00f3gicos de inunda\u00e7\u00e3o nas Regi\u00f5es Geogr\u00e1ficas Intermedi\u00e1rias de Sorocaba, S\u00e3o Paulo, Campinas, Araraquara e Ribeir\u00e3o Preto (SP); em virtude da previs\u00e3o de continuidade de chuva e de poss\u00edveis incrementos nos hidrom\u00e9tricos elevados j\u00e1 observados, agravando o cen\u00e1rio de risco hidrol\u00f3gico. Destacam-se as bacias hidrogr\u00e1ficas dos rios Ribeira do Iguape, Atibaia, Piracicaba, Capivari, Jundia\u00ed, Mogi Gua\u00e7u e Pardo."
-                }
-            ],
-            "uf": "SP"
-        },
-        {
-            "id": "3508",
-            "lat": -20.7758,
-            "level": "moderate",
-            "level_label": "MODERADA",
-            "lon": -48.0042,
-            "region": "Ribeir\u00e3o Preto",
-            "region_code": "3508",
-            "risks": [
-                {
-                    "kind": "hydrological",
-                    "level": "moderate",
-                    "level_label": "MODERADA",
-                    "text": "Considera-se MODERADA a possibilidade de ocorr\u00eancia de eventos hidrol\u00f3gicos de inunda\u00e7\u00e3o nas Regi\u00f5es Geogr\u00e1ficas Intermedi\u00e1rias de Sorocaba, S\u00e3o Paulo, Campinas, Araraquara e Ribeir\u00e3o Preto (SP); em virtude da previs\u00e3o de continuidade de chuva e de poss\u00edveis incrementos nos hidrom\u00e9tricos elevados j\u00e1 observados, agravando o cen\u00e1rio de risco hidrol\u00f3gico. Destacam-se as bacias hidrogr\u00e1ficas dos rios Ribeira do Iguape, Atibaia, Piracicaba, Capivari, Jundia\u00ed, Mogi Gua\u00e7u e Pardo."
-                }
-            ],
-            "uf": "SP"
-        },
-        {
-            "id": "3502",
-            "lat": -23.9314,
-            "level": "moderate",
-            "level_label": "MODERADA",
-            "lon": -48.295,
-            "region": "Sorocaba",
-            "region_code": "3502",
-            "risks": [
-                {
-                    "kind": "hydrological",
-                    "level": "moderate",
-                    "level_label": "MODERADA",
-                    "text": "Considera-se MODERADA a possibilidade de ocorr\u00eancia de eventos hidrol\u00f3gicos de inunda\u00e7\u00e3o nas Regi\u00f5es Geogr\u00e1ficas Intermedi\u00e1rias de Sorocaba, S\u00e3o Paulo, Campinas, Araraquara e Ribeir\u00e3o Preto (SP); em virtude da previs\u00e3o de continuidade de chuva e de poss\u00edveis incrementos nos hidrom\u00e9tricos elevados j\u00e1 observados, agravando o cen\u00e1rio de risco hidrol\u00f3gico. Destacam-se as bacias hidrogr\u00e1ficas dos rios Ribeira do Iguape, Atibaia, Piracicaba, Capivari, Jundia\u00ed, Mogi Gua\u00e7u e Pardo."
-                }
-            ],
-            "uf": "SP"
-        },
-        {
-            "id": "3501",
-            "lat": -23.7327,
-            "level": "moderate",
-            "level_label": "MODERADA",
-            "lon": -46.5855,
-            "region": "S\u00e3o Paulo",
-            "region_code": "3501",
-            "risks": [
-                {
-                    "kind": "hydrological",
-                    "level": "moderate",
-                    "level_label": "MODERADA",
-                    "text": "Considera-se MODERADA a possibilidade de ocorr\u00eancia de eventos hidrol\u00f3gicos de inunda\u00e7\u00e3o nas Regi\u00f5es Geogr\u00e1ficas Intermedi\u00e1rias de Sorocaba, S\u00e3o Paulo, Campinas, Araraquara e Ribeir\u00e3o Preto (SP); em virtude da previs\u00e3o de continuidade de chuva e de poss\u00edveis incrementos nos hidrom\u00e9tricos elevados j\u00e1 observados, agravando o cen\u00e1rio de risco hidrol\u00f3gico. Destacam-se as bacias hidrogr\u00e1ficas dos rios Ribeira do Iguape, Atibaia, Piracicaba, Capivari, Jundia\u00ed, Mogi Gua\u00e7u e Pardo."
+                    "text": "Considera-se MODERADA a possibilidade de perman\u00eancia dos eventos hidrol\u00f3gicos de inunda\u00e7\u00e3o na Regi\u00e3o Geogr\u00e1fica Intermedi\u00e1ria de Campinas (SP), com aten\u00e7\u00e3o para os munic\u00edpios da bacia hidrogr\u00e1fica do rio Piracicaba, em decorr\u00eancia da manuten\u00e7\u00e3o dos n\u00edveis elevados do rio principal e seus afluentes, mantendo o cen\u00e1rio de risco hidrol\u00f3gico. Regi\u00e3o Sul: Rio Grande do Sul e Paran\u00e1"
                 }
             ],
             "uf": "SP"
         }
     ],
     "bulletin": {
-        "date": "2026-12-08",
-        "published_at": "2026-12-07T15:20:00-03:00",
-        "title": "08/12/2026 - Previs\u00e3o de riscos geo-hidrol\u00f3gicos",
-        "url": "https://www.gov.br/cemaden/pt-br/assuntos/riscos-geo-hidrologicos/08-12-2026-previsao-de-riscos-geo-hidrologicos"
+        "date": "2026-12-09",
+        "published_at": "2026-12-08T15:59:00-03:00",
+        "title": "09/12/2026 - Previs\u00e3o de Riscos Geo-Hidrol\u00f3gicos",
+        "url": "https://www.gov.br/cemaden/pt-br/assuntos/riscos-geo-hidrologicos/09-12-2026-previsao-de-riscos-geo-hidrologicos"
     },
-    "generated_at": "2026-12-08T03:24:35-03:00",
+    "generated_at": "2026-12-09T01:36:27-03:00",
     "schema_version": 1,
     "source": {
         "full_name": "Centro Nacional de Monitoramento e Alertas de Desastres Naturais",
