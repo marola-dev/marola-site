@@ -13,28 +13,28 @@
                     "kind": "hydrological",
                     "level": "moderate",
                     "level_label": "MODERADA",
-                    "text": "Considera-se MODERADA a possibilidade de ocorr\u00eancia de eventos hidrol\u00f3gicos nas Regi\u00f5es Geogr\u00e1ficas Intermedi\u00e1rias de Cascavel (PR) e Santa Maria (RS), devido \u00e0 previs\u00e3o de elevados acumulados de chuva, que poder\u00e1 ter intensidade moderada a forte, favorecendo a ocorr\u00eancia de enxurradas e alagamentos urbanos em \u00e1reas rebaixadas e extravasamentos pontuais de c\u00f3rregos em locais com baixa efici\u00eancia do sistema de drenagem."
+                    "text": "Considera-se MODERADA a possibilidade de ocorr\u00eancia de eventos hidrol\u00f3gicos na Regi\u00e3o Geogr\u00e1fica Intermedi\u00e1ria de Cascavel (PR), devido \u00e0 previs\u00e3o de elevados acumulados de chuva, que poder\u00e1 ter intensidade moderada a forte, favorecendo a ocorr\u00eancia de enxurradas e alagamentos urbanos em \u00e1reas rebaixadas e extravasamentos pontuais de c\u00f3rregos em locais com baixa efici\u00eancia do sistema de drenagem."
                 }
             ],
             "uf": "PR"
         },
         {
-            "id": "4303",
-            "lat": -29.899,
+            "id": "3503",
+            "lat": -22.3492,
             "level": "moderate",
             "level_label": "MODERADA",
-            "lon": -54.059,
-            "region": "Santa Maria",
-            "region_code": "4303",
+            "lon": -48.8997,
+            "region": "Bauru",
+            "region_code": "3503",
             "risks": [
                 {
                     "kind": "hydrological",
                     "level": "moderate",
                     "level_label": "MODERADA",
-                    "text": "Considera-se MODERADA a possibilidade de ocorr\u00eancia de eventos hidrol\u00f3gicos nas Regi\u00f5es Geogr\u00e1ficas Intermedi\u00e1rias de Cascavel (PR) e Santa Maria (RS), devido \u00e0 previs\u00e3o de elevados acumulados de chuva, que poder\u00e1 ter intensidade moderada a forte, favorecendo a ocorr\u00eancia de enxurradas e alagamentos urbanos em \u00e1reas rebaixadas e extravasamentos pontuais de c\u00f3rregos em locais com baixa efici\u00eancia do sistema de drenagem."
+                    "text": "Considera-se MODERADA a possibilidade de perman\u00eancia dos eventos hidrol\u00f3gicos de inunda\u00e7\u00e3o nas Regi\u00f5es Geogr\u00e1ficas Intermedi\u00e1rias de Bauru, Campinas e S\u00e3o Paulo (SP), devido \u00e0 previs\u00e3o de elevados acumulados de chuva, que poder\u00e1 ter intensidade moderada a forte, favorecendo a ocorr\u00eancia de enxurradas e alagamentos urbanos em \u00e1reas rebaixadas e extravasamentos pontuais de c\u00f3rregos em locais com baixa efici\u00eancia do sistema de drenagem. Regi\u00e3o Sul: Paran\u00e1"
                 }
             ],
-            "uf": "RS"
+            "uf": "SP"
         },
         {
             "id": "3510",
@@ -49,19 +49,37 @@
                     "kind": "hydrological",
                     "level": "moderate",
                     "level_label": "MODERADA",
-                    "text": "Considera-se MODERADA a possibilidade de perman\u00eancia dos eventos hidrol\u00f3gicos de inunda\u00e7\u00e3o na Regi\u00e3o Geogr\u00e1fica Intermedi\u00e1ria de Campinas (SP), com aten\u00e7\u00e3o para os munic\u00edpios da bacia hidrogr\u00e1fica do rio Piracicaba, em decorr\u00eancia da manuten\u00e7\u00e3o dos n\u00edveis elevados do rio principal e seus afluentes, mantendo o cen\u00e1rio de risco hidrol\u00f3gico. Regi\u00e3o Sul: Rio Grande do Sul e Paran\u00e1"
+                    "text": "Considera-se MODERADA a possibilidade de perman\u00eancia dos eventos hidrol\u00f3gicos de inunda\u00e7\u00e3o nas Regi\u00f5es Geogr\u00e1ficas Intermedi\u00e1rias de Bauru, Campinas e S\u00e3o Paulo (SP), devido \u00e0 previs\u00e3o de elevados acumulados de chuva, que poder\u00e1 ter intensidade moderada a forte, favorecendo a ocorr\u00eancia de enxurradas e alagamentos urbanos em \u00e1reas rebaixadas e extravasamentos pontuais de c\u00f3rregos em locais com baixa efici\u00eancia do sistema de drenagem. Regi\u00e3o Sul: Paran\u00e1"
+                }
+            ],
+            "uf": "SP"
+        },
+        {
+            "id": "3501",
+            "lat": -23.7327,
+            "level": "moderate",
+            "level_label": "MODERADA",
+            "lon": -46.5855,
+            "region": "S\u00e3o Paulo",
+            "region_code": "3501",
+            "risks": [
+                {
+                    "kind": "hydrological",
+                    "level": "moderate",
+                    "level_label": "MODERADA",
+                    "text": "Considera-se MODERADA a possibilidade de perman\u00eancia dos eventos hidrol\u00f3gicos de inunda\u00e7\u00e3o nas Regi\u00f5es Geogr\u00e1ficas Intermedi\u00e1rias de Bauru, Campinas e S\u00e3o Paulo (SP), devido \u00e0 previs\u00e3o de elevados acumulados de chuva, que poder\u00e1 ter intensidade moderada a forte, favorecendo a ocorr\u00eancia de enxurradas e alagamentos urbanos em \u00e1reas rebaixadas e extravasamentos pontuais de c\u00f3rregos em locais com baixa efici\u00eancia do sistema de drenagem. Regi\u00e3o Sul: Paran\u00e1"
                 }
             ],
             "uf": "SP"
         }
     ],
     "bulletin": {
-        "date": "2026-12-09",
-        "published_at": "2026-12-08T15:59:00-03:00",
-        "title": "09/12/2026 - Previs\u00e3o de Riscos Geo-Hidrol\u00f3gicos",
-        "url": "https://www.gov.br/cemaden/pt-br/assuntos/riscos-geo-hidrologicos/09-12-2026-previsao-de-riscos-geo-hidrologicos"
+        "date": "2026-12-10",
+        "published_at": "2026-12-10T04:03:00-03:00",
+        "title": "10/12/2026 - Previs\u00e3o de Riscos Geo-Hidrol\u00f3gicos",
+        "url": "https://www.gov.br/cemaden/pt-br/assuntos/riscos-geo-hidrologicos/10-12-2026-previsao-de-riscos-geo-hidrologicos-1"
     },
-    "generated_at": "2026-12-09T01:36:27-03:00",
+    "generated_at": "2026-12-10T05:50:14-03:00",
     "schema_version": 1,
     "source": {
         "full_name": "Centro Nacional de Monitoramento e Alertas de Desastres Naturais",
