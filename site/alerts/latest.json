@@ -1,6 +1,24 @@
 {
     "alerts": [
         {
+            "id": "3106",
+            "lat": -20.9981,
+            "level": "moderate",
+            "level_label": "MODERADA",
+            "lon": -42.8103,
+            "region": "Ju\u00edz de Fora",
+            "region_code": "3106",
+            "risks": [
+                {
+                    "kind": "hydrological",
+                    "level": "moderate",
+                    "level_label": "MODERADA",
+                    "text": "Considera-se MODERADA a possibilidade de ocorr\u00eancia de eventos hidrol\u00f3gicos nas Regi\u00f5es Geogr\u00e1ficas Intermedi\u00e1rias de Ju\u00edz de Fora (MG); e Petr\u00f3polis (RJ), devido \u00e0 previs\u00e3o de chuva, que poder\u00e1 ter intensidade moderada a forte, favorecendo a ocorr\u00eancia de enxurradas e alagamentos urbanos em \u00e1reas rebaixadas e extravasamentos pontuais de c\u00f3rregos em locais com baixa efici\u00eancia do sistema de drenagem. Regi\u00e3o Sul: Paran\u00e1 e Santa Catarina"
+                }
+            ],
+            "uf": "MG"
+        },
+        {
             "id": "4103",
             "lat": -25.3876,
             "level": "moderate",
@@ -13,73 +31,127 @@
                     "kind": "hydrological",
                     "level": "moderate",
                     "level_label": "MODERADA",
-                    "text": "Considera-se MODERADA a possibilidade de ocorr\u00eancia de eventos hidrol\u00f3gicos na Regi\u00e3o Geogr\u00e1fica Intermedi\u00e1ria de Cascavel (PR), devido \u00e0 previs\u00e3o de elevados acumulados de chuva, que poder\u00e1 ter intensidade moderada a forte, favorecendo a ocorr\u00eancia de enxurradas e alagamentos urbanos em \u00e1reas rebaixadas e extravasamentos pontuais de c\u00f3rregos em locais com baixa efici\u00eancia do sistema de drenagem."
+                    "text": "Considera-se MODERADA a possibilidade de ocorr\u00eancia de eventos hidrol\u00f3gicos nas Regi\u00f5es Geogr\u00e1ficas Intermedi\u00e1rias de Cascavel (PR); Chapec\u00f3, Ca\u00e7ador, Joinville, Blumenau e Florian\u00f3polis (SC), devido \u00e0 previs\u00e3o de elevados acumulados de chuva, que poder\u00e1 ter intensidade moderada a forte, favorecendo a ocorr\u00eancia de enxurradas e alagamentos urbanos em \u00e1reas rebaixadas e extravasamentos pontuais de c\u00f3rregos em locais com baixa efici\u00eancia do sistema de drenagem."
                 }
             ],
             "uf": "PR"
         },
         {
-            "id": "3503",
-            "lat": -22.3492,
+            "id": "3303",
+            "lat": -22.1291,
             "level": "moderate",
             "level_label": "MODERADA",
-            "lon": -48.8997,
-            "region": "Bauru",
-            "region_code": "3503",
+            "lon": -42.6081,
+            "region": "Petr\u00f3polis",
+            "region_code": "3303",
             "risks": [
                 {
                     "kind": "hydrological",
                     "level": "moderate",
                     "level_label": "MODERADA",
-                    "text": "Considera-se MODERADA a possibilidade de perman\u00eancia dos eventos hidrol\u00f3gicos de inunda\u00e7\u00e3o nas Regi\u00f5es Geogr\u00e1ficas Intermedi\u00e1rias de Bauru, Campinas e S\u00e3o Paulo (SP), devido \u00e0 previs\u00e3o de elevados acumulados de chuva, que poder\u00e1 ter intensidade moderada a forte, favorecendo a ocorr\u00eancia de enxurradas e alagamentos urbanos em \u00e1reas rebaixadas e extravasamentos pontuais de c\u00f3rregos em locais com baixa efici\u00eancia do sistema de drenagem. Regi\u00e3o Sul: Paran\u00e1"
+                    "text": "Considera-se MODERADA a possibilidade de ocorr\u00eancia de eventos hidrol\u00f3gicos nas Regi\u00f5es Geogr\u00e1ficas Intermedi\u00e1rias de Ju\u00edz de Fora (MG); e Petr\u00f3polis (RJ), devido \u00e0 previs\u00e3o de chuva, que poder\u00e1 ter intensidade moderada a forte, favorecendo a ocorr\u00eancia de enxurradas e alagamentos urbanos em \u00e1reas rebaixadas e extravasamentos pontuais de c\u00f3rregos em locais com baixa efici\u00eancia do sistema de drenagem. Regi\u00e3o Sul: Paran\u00e1 e Santa Catarina"
                 }
             ],
-            "uf": "SP"
+            "uf": "RJ"
         },
         {
-            "id": "3510",
-            "lat": -22.4758,
+            "id": "4207",
+            "lat": -27.0596,
             "level": "moderate",
             "level_label": "MODERADA",
-            "lon": -47.0993,
-            "region": "Campinas",
-            "region_code": "3510",
+            "lon": -49.4356,
+            "region": "Blumenau",
+            "region_code": "4207",
             "risks": [
                 {
                     "kind": "hydrological",
                     "level": "moderate",
                     "level_label": "MODERADA",
-                    "text": "Considera-se MODERADA a possibilidade de perman\u00eancia dos eventos hidrol\u00f3gicos de inunda\u00e7\u00e3o nas Regi\u00f5es Geogr\u00e1ficas Intermedi\u00e1rias de Bauru, Campinas e S\u00e3o Paulo (SP), devido \u00e0 previs\u00e3o de elevados acumulados de chuva, que poder\u00e1 ter intensidade moderada a forte, favorecendo a ocorr\u00eancia de enxurradas e alagamentos urbanos em \u00e1reas rebaixadas e extravasamentos pontuais de c\u00f3rregos em locais com baixa efici\u00eancia do sistema de drenagem. Regi\u00e3o Sul: Paran\u00e1"
+                    "text": "Considera-se MODERADA a possibilidade de ocorr\u00eancia de eventos hidrol\u00f3gicos nas Regi\u00f5es Geogr\u00e1ficas Intermedi\u00e1rias de Cascavel (PR); Chapec\u00f3, Ca\u00e7ador, Joinville, Blumenau e Florian\u00f3polis (SC), devido \u00e0 previs\u00e3o de elevados acumulados de chuva, que poder\u00e1 ter intensidade moderada a forte, favorecendo a ocorr\u00eancia de enxurradas e alagamentos urbanos em \u00e1reas rebaixadas e extravasamentos pontuais de c\u00f3rregos em locais com baixa efici\u00eancia do sistema de drenagem."
                 }
             ],
-            "uf": "SP"
+            "uf": "SC"
         },
         {
-            "id": "3501",
-            "lat": -23.7327,
+            "id": "4205",
+            "lat": -26.8383,
             "level": "moderate",
             "level_label": "MODERADA",
-            "lon": -46.5855,
-            "region": "S\u00e3o Paulo",
-            "region_code": "3501",
+            "lon": -50.9933,
+            "region": "Ca\u00e7ador",
+            "region_code": "4205",
             "risks": [
                 {
                     "kind": "hydrological",
                     "level": "moderate",
                     "level_label": "MODERADA",
-                    "text": "Considera-se MODERADA a possibilidade de perman\u00eancia dos eventos hidrol\u00f3gicos de inunda\u00e7\u00e3o nas Regi\u00f5es Geogr\u00e1ficas Intermedi\u00e1rias de Bauru, Campinas e S\u00e3o Paulo (SP), devido \u00e0 previs\u00e3o de elevados acumulados de chuva, que poder\u00e1 ter intensidade moderada a forte, favorecendo a ocorr\u00eancia de enxurradas e alagamentos urbanos em \u00e1reas rebaixadas e extravasamentos pontuais de c\u00f3rregos em locais com baixa efici\u00eancia do sistema de drenagem. Regi\u00e3o Sul: Paran\u00e1"
+                    "text": "Considera-se MODERADA a possibilidade de ocorr\u00eancia de eventos hidrol\u00f3gicos nas Regi\u00f5es Geogr\u00e1ficas Intermedi\u00e1rias de Cascavel (PR); Chapec\u00f3, Ca\u00e7ador, Joinville, Blumenau e Florian\u00f3polis (SC), devido \u00e0 previs\u00e3o de elevados acumulados de chuva, que poder\u00e1 ter intensidade moderada a forte, favorecendo a ocorr\u00eancia de enxurradas e alagamentos urbanos em \u00e1reas rebaixadas e extravasamentos pontuais de c\u00f3rregos em locais com baixa efici\u00eancia do sistema de drenagem."
                 }
             ],
-            "uf": "SP"
+            "uf": "SC"
+        },
+        {
+            "id": "4204",
+            "lat": -26.9249,
+            "level": "moderate",
+            "level_label": "MODERADA",
+            "lon": -52.4158,
+            "region": "Chapec\u00f3",
+            "region_code": "4204",
+            "risks": [
+                {
+                    "kind": "hydrological",
+                    "level": "moderate",
+                    "level_label": "MODERADA",
+                    "text": "Considera-se MODERADA a possibilidade de ocorr\u00eancia de eventos hidrol\u00f3gicos nas Regi\u00f5es Geogr\u00e1ficas Intermedi\u00e1rias de Cascavel (PR); Chapec\u00f3, Ca\u00e7ador, Joinville, Blumenau e Florian\u00f3polis (SC), devido \u00e0 previs\u00e3o de elevados acumulados de chuva, que poder\u00e1 ter intensidade moderada a forte, favorecendo a ocorr\u00eancia de enxurradas e alagamentos urbanos em \u00e1reas rebaixadas e extravasamentos pontuais de c\u00f3rregos em locais com baixa efici\u00eancia do sistema de drenagem."
+                }
+            ],
+            "uf": "SC"
+        },
+        {
+            "id": "4201",
+            "lat": -27.7225,
+            "level": "moderate",
+            "level_label": "MODERADA",
+            "lon": -48.8864,
+            "region": "Florian\u00f3polis",
+            "region_code": "4201",
+            "risks": [
+                {
+                    "kind": "hydrological",
+                    "level": "moderate",
+                    "level_label": "MODERADA",
+                    "text": "Considera-se MODERADA a possibilidade de ocorr\u00eancia de eventos hidrol\u00f3gicos nas Regi\u00f5es Geogr\u00e1ficas Intermedi\u00e1rias de Cascavel (PR); Chapec\u00f3, Ca\u00e7ador, Joinville, Blumenau e Florian\u00f3polis (SC), devido \u00e0 previs\u00e3o de elevados acumulados de chuva, que poder\u00e1 ter intensidade moderada a forte, favorecendo a ocorr\u00eancia de enxurradas e alagamentos urbanos em \u00e1reas rebaixadas e extravasamentos pontuais de c\u00f3rregos em locais com baixa efici\u00eancia do sistema de drenagem."
+                }
+            ],
+            "uf": "SC"
+        },
+        {
+            "id": "4206",
+            "lat": -26.3561,
+            "level": "moderate",
+            "level_label": "MODERADA",
+            "lon": -49.7495,
+            "region": "Joinville",
+            "region_code": "4206",
+            "risks": [
+                {
+                    "kind": "hydrological",
+                    "level": "moderate",
+                    "level_label": "MODERADA",
+                    "text": "Considera-se MODERADA a possibilidade de ocorr\u00eancia de eventos hidrol\u00f3gicos nas Regi\u00f5es Geogr\u00e1ficas Intermedi\u00e1rias de Cascavel (PR); Chapec\u00f3, Ca\u00e7ador, Joinville, Blumenau e Florian\u00f3polis (SC), devido \u00e0 previs\u00e3o de elevados acumulados de chuva, que poder\u00e1 ter intensidade moderada a forte, favorecendo a ocorr\u00eancia de enxurradas e alagamentos urbanos em \u00e1reas rebaixadas e extravasamentos pontuais de c\u00f3rregos em locais com baixa efici\u00eancia do sistema de drenagem."
+                }
+            ],
+            "uf": "SC"
         }
     ],
     "bulletin": {
-        "date": "2026-12-10",
-        "published_at": "2026-12-10T04:03:00-03:00",
-        "title": "10/12/2026 - Previs\u00e3o de Riscos Geo-Hidrol\u00f3gicos",
-        "url": "https://www.gov.br/cemaden/pt-br/assuntos/riscos-geo-hidrologicos/10-12-2026-previsao-de-riscos-geo-hidrologicos-1"
+        "date": "2026-12-11",
+        "published_at": "2026-12-10T15:20:00-03:00",
+        "title": "11/12/2026 - Previs\u00e3o de Riscos Geo-Hidrol\u00f3gicos",
+        "url": "https://www.gov.br/cemaden/pt-br/assuntos/riscos-geo-hidrologicos/11-12-2026-previsao-de-riscos-geo-hidrologicos"
     },
-    "generated_at": "2026-12-10T05:50:14-03:00",
+    "generated_at": "2026-12-11T19:55:19-03:00",
     "schema_version": 1,
     "source": {
         "full_name": "Centro Nacional de Monitoramento e Alertas de Desastres Naturais",
