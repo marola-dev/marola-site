@@ -43,7 +43,7 @@ jobs:
       - uses: actions/checkout@v7
         with:
           repository: h0ffmann/ww3-gpu
-          ref: 8a18100e850fea571417f8a7361e6334a7798267
+          ref: be2ead53bbc0553fa6ac8d408bf3c269c210d1be
           path: ww3-source
           persist-credentials: false
 
@@ -52,6 +52,7 @@ jobs:
         run: |
           git -c 'url.https://github.com/.insteadOf=git@github.com:' submodule update --init WW3 picasso
           command -v nix
+          nvidia-smi -L
 
       - name: Run global WW3 and export the map feed
         env:
@@ -61,13 +62,12 @@ jobs:
           export CASE_ROOT
           CASE_ROOT=$(mktemp -d "$RUNNER_TEMP/marola-wave.XXXXXXXX")
           echo "CASE_ROOT=$CASE_ROOT" >> "$GITHUB_ENV"
-          nix develop "path:$WW3_CHECKOUT/picasso/labs/pratico#ww3" --command bash -euo pipefail -s <<'WW3_JOB'
-            ranks=$(nproc)
-            if (( ranks > 16 )); then ranks=16; fi
-            WW3GPU_SWITCH=switch_lab_mpi WW3GPU_MPI_RANKS=$ranks \
-              "$WW3_CHECKOUT/scripts/ww3-gpu.sh" --ww3-gpu smoke --cpu --build-only
+          nix develop "path:$WW3_CHECKOUT/picasso/labs/pratico#cuda" --command bash -euo pipefail -s <<'WW3_JOB'
+            grid_data=$(nix build "path:$WW3_CHECKOUT/picasso/labs/pratico#ww3-regtest-data" --no-link --print-out-paths)
+            WW3GPU_SWITCH=switch_lab_ompg \
+              "$WW3_CHECKOUT/scripts/ww3-gpu.sh" --ww3-gpu smoke --gpu --kokkos resident --build-only
             python3 "$GITHUB_WORKSPACE/scripts/global_wave_forecast.py" --cycle "$CYCLE" \
-              --ww3 "$WW3_CHECKOUT" --work-dir "$CASE_ROOT/run" --output "$CASE_ROOT/feed" --ranks "$ranks"
+              --ww3 "$WW3_CHECKOUT" --work-dir "$CASE_ROOT/run" --output "$CASE_ROOT/feed" --grid-data "$grid_data"
           WW3_JOB
 
       - uses: actions/upload-artifact@v7

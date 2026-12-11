@@ -95,9 +95,9 @@ a missing branch means none of the three.
 ## Wave forecasts (MIP-0093)
 
 `waves/global/latest.json` is the Marola Wave feed. It points to a genuine global
-WW3 forecast exported under `waves/global/<run_init>/ww3-gpu/global-1deg/`. Each
+WW3 forecast exported under `waves/global/<run_init>/ww3-gpu/global-0p25/`. Each
 step holds significant wave height, period and incoming direction on a periodic
-1° structured grid spanning both hemispheres and all longitudes. The global feed
+0.25° structured grid spanning both hemispheres and all longitudes. The global feed
 can advance independently of the regional comparison.
 
 `waves/latest.json` is the regional comparison feed for NOAA GFS-Wave, the
@@ -115,44 +115,29 @@ point lists.
 ### Produce, archive and publish
 
 Dispatch the **Global Marola Wave forecast** workflow on the default branch with
-a NOAA 00 UTC cycle such as `2026-12-04T00Z`. Its WW3 computation runs on the
-`piabrota3` runner, using pinned ww3-gpu source and real GFS winds. The first
-24 hours spin up the model. The workflow exports forecast leads 24 through 48
+a NOAA 00 UTC cycle such as `2026-12-05T00Z`. The unattended forecast runs on
+`piabrota3` using
+the pinned ww3-gpu CUDA build and the resident Kokkos preset. Export requires
+positive counters for resident source terms, propagation and field output.
+The first 24 hours spin up the model with NOAA's native 0.25° GFS winds.
+The model uses the pinned WW3 quarter-degree global bathymetry, mask and obstruction
+files. Each cycle archives the exact U/V GRIB fields in the run's private
+`forcing-input/` artifacts. Decode each JSON artifact's `grib2` field from base64
+and compare its SHA-256 with the recorded value to recover the two original GRIB
+messages. MLflow retains these inputs with the cycle. The workflow exports forecast leads 24 through 48
 hours at three-hour intervals and saves the `marola-global-wave` artifact.
 
-Download the artifact and copy its extracted directory to piabrota2 so the
-`marola` service account can read it. After deploying the PostgreSQL publisher,
-run the following as the host operator with the packaged `marola-tools` on PATH.
+The workflow uploads the `marola-global-wave` artifact. Download it and
+transfer it to piabrota2 using the hosting runbook. The global publisher
+validates the candidate and registers the wave fields and all 17 forcing
+frames in the `marola-wave` MLflow experiment. Once the run is finished,
+the publisher atomically replaces the public manifest. The original GFS
+artifacts stay in MLflow and the website serves the plotted wave fields.
 
-```sh
-sudo -u marola marola-tools wave-import 'host=/run/postgresql dbname=marola' global /path/to/extracted-feed
-sudo systemctl start marola-wave-sync.service
-```
+Find the finished run by its `<run_init>/ww3-gpu/global-0p25` name. The run
+contains `latest.json`, the grid index, each plotted step, and the 17 GFS
+artifacts under the model's `forcing-input/` directory.
 
-For migration, import the already published regional cycle with the same command,
-using `regional /var/lib/marola-waves` in place of `global /path/to/extracted-feed`.
-Import future regional products with the `regional` feed name. The site fixtures
-are bundled for local checks.
-
-PostgreSQL stores every imported cycle, including its manifest and every plotted
-field. Rows are immutable per feed and cycle. The publisher loads each feed's
-latest cycle, registers its artifacts in the `marola-wave` MLflow experiment and
-atomically updates the served files. Inspect a global MLflow run by its
-`<run_init>/ww3-gpu/global-1deg` name.
-
-The `marola_wave_steps` view exposes each archived field as JSONB. For a
-structured grid, the zero-based row and column give the cell index
-`row * nx + column`. The grid, valid time and cell values are queryable for older
-cycles as well as the current one.
-
-```sql
-SELECT run_init, field->>'valid_time' AS valid_time, field->'grid' AS grid,
-       field->'hs_cm'->0 AS first_cell_height_cm
-FROM marola_wave_steps
-WHERE feed = 'global'
-ORDER BY run_init DESC, path
-LIMIT 10;
-```
 
 The page draws the fields with `front/src/WaveLayer.elm` and a MapLibre custom layer,
 `front/js/wave_particles_ffi.mjs`: the height grid as a grid texture and, on the forecast layers, the

@@ -1,1 +1,1 @@
-{"schema":1,"run_init":"2026-12-02T00Z","generated":"2026-12-02T05:10:00Z","models":[{"model":"ww3-gpu","arm":"global-1deg","grid_label":"Global fixture","index":"2026-12-02T00Z/ww3-gpu/global-1deg/index.json"}]}
+{"schema":1,"run_init":"2026-12-02T00Z","generated":"2026-12-02T05:10:00Z","models":[{"model":"ww3-gpu","arm":"global-0p25","grid_label":"Global fixture","index":"2026-12-02T00Z/ww3-gpu/global-0p25/index.json"}]}

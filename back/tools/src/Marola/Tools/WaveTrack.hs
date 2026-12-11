@@ -1,5 +1,5 @@
 -- | Record the completed artifacts for each forecast model in an MLflow experiment.
-module Marola.Tools.WaveTrack (main, syncMain, importMain, publishMain) where
+module Marola.Tools.WaveTrack (main, syncMain, globalMain, importMain, publishMain) where
 
 import Control.Exception (bracket, finally)
 import Control.Monad (forM, forM_, unless, when)
@@ -30,7 +30,7 @@ data Model = Model {name :: Text, arm :: Text, indexPath :: Text}
 
 data Cycle = Cycle {initTime :: Text, models :: [Model], scoresPath :: Maybe Text}
 
-data Index = Index {initTime :: Text, model :: Text, arm :: Text, source :: Text, grid :: A.Value, forcing :: A.Value, steps :: [Step]}
+data Index = Index {initTime :: Text, model :: Text, arm :: Text, source :: Text, grid :: A.Value, forcing :: A.Value, steps :: [Step], forcingInputs :: [Text]}
 
 data Step = Step {file :: Text, validTime :: Text, lead :: Int}
 
@@ -53,6 +53,7 @@ parseIndex = A.withObject "wave index" $ \o -> do
     <*> o A..: "grid"
     <*> o A..: "forcing"
     <*> traverse (A.withObject "step" (\step -> Step <$> step A..: "file" <*> step A..: "valid_time" <*> step A..: "lead_h")) entries
+    <*> (o A..:? "forcing_inputs" A..!= [])
 
 decode :: (A.Value -> Parser a) -> BL.ByteString -> IO a
 decode parser = either (die . ("wave-track: " <>)) pure . (>>= parseEither parser) . A.eitherDecode
@@ -203,7 +204,14 @@ loadCycle dir = do
       actual <- decode (A.withObject "forecast step" (\o -> (,,) <$> o A..: "valid_time" <*> o A..: "lead_h" <*> o A..: "grid")) bytes
       unless (actual == (step.validTime, step.lead, index.grid)) (die "wave-track: forecast step disagrees with its index")
       pure (path, bytes)
-    pure (model, index, (model.indexPath, indexFile) : steps <> maybe [] pure scores)
+    unless
+      (all safePart index.forcingInputs && nub index.forcingInputs == index.forcingInputs)
+      (die "wave-track: invalid forcing input filenames")
+    forcingFiles <- forM index.forcingInputs $ \name -> do
+      let path = T.pack (takeDirectory (T.unpack model.indexPath)) <> "/forcing-input/" <> name
+      bytes <- readArtifact root path
+      pure (path, bytes)
+    pure (model, index, (model.indexPath, indexFile) : steps <> forcingFiles <> maybe [] pure scores)
   pure (cycle, manifest, inputs)
 
 trackCycle :: String -> Text -> Cycle -> BL.ByteString -> [Input] -> IO ()
@@ -275,8 +283,10 @@ requireGlobal :: [Input] -> IO ()
 requireGlobal inputs =
   case inputs of
     [(_, index, _)]
-      | index.model == "ww3-gpu" && index.arm == "global-1deg" ->
-          unless (parseEither globalGrid index.grid == Right True) (die "wave-sync: expected a full-world 1-degree WW3 grid")
+      | index.model == "ww3-gpu" && index.arm == "global-0p25" -> do
+          unless (parseEither globalGrid index.grid == Right True) (die "wave-sync: expected the global 0.25-degree WW3 grid")
+          let fileFor hour = "f" <> T.justifyRight 3 '0' (T.pack (show hour)) <> ".json"
+          unless (index.forcingInputs == map fileFor ([0, 3 .. 48] :: [Int])) (die "wave-sync: expected all 17 archived GFS forcing frames")
     _ -> die "wave-sync: expected one global WW3 forecast"
   where
     globalGrid = A.withObject "global grid" $ \grid -> do
@@ -289,15 +299,12 @@ requireGlobal inputs =
       dy <- grid A..: "dy"
       pure
         ( kind == ("structured" :: Text)
-            && nx == (360 :: Int)
-            && dx == (1 :: Double)
-            && dy == (1 :: Double)
-            && lon >= (-180 :: Double)
-            && lon <= -179.5
-            && lat >= (-90 :: Double)
-            && lat <= -85
-            && lat + fromIntegral (ny - 1 :: Int) >= 85
-            && lat + fromIntegral (ny - 1) <= 90
+            && nx == (1440 :: Int)
+            && ny == (721 :: Int)
+            && lon == (-180 :: Double)
+            && lat == (-90 :: Double)
+            && dx == (0.25 :: Double)
+            && dy == (0.25 :: Double)
         )
 
 syncForecast :: String -> Text -> FilePath -> FilePath -> FilePath -> ([Input] -> IO ()) -> IO ()
@@ -315,7 +322,8 @@ syncForecast url experimentName staging remote public validate = do
       validate inputs
       files <- checkedFiles inputs
       trackCycle url experimentName cycle manifest inputs
-      publish staging public cycle manifest files
+      let siteFiles = filter (notElem "forcing-input" . T.splitOn "/" . fst) files
+      publish staging public cycle manifest siteFiles
       TIO.putStrLn ("wave-sync: published " <> cycle.initTime <> " at " <> T.pack public)
 
 syncMain :: [String] -> IO ()
@@ -327,6 +335,17 @@ syncMain [repository, url, publicDir, workDir, experimentName] = do
     callProcess "git" ["clone", "--quiet", "--depth=1", "--filter=blob:none", "--sparse", "--branch", "site-data", "--", repository, checkout]
     syncForecast url (T.pack experimentName) staging remote public requireComparable
 syncMain _ = die "usage: marola-tools wave-sync <site-data-git-url> <tracking-url> <public-wave-dir> <private-work-dir> <experiment-name>"
+
+globalMain :: [String] -> IO ()
+globalMain [directory, url, publicDir, workDir, experimentName] = do
+  available <- doesFileExist (directory </> "latest.json")
+  when available $ do
+    root <- canonicalizePath publicDir
+    let public = root </> "global"
+    createDirectoryIfMissing True public
+    withTempDirectory workDir "waves-global-" $ \staging ->
+      syncForecast url (T.pack experimentName) staging directory public requireGlobal
+globalMain _ = die "usage: marola-tools wave-sync-global <wave-dir> <tracking-url> <public-wave-dir> <private-work-dir> <experiment-name>"
 
 data Feed = Regional | Global
 
@@ -384,8 +403,8 @@ importMain [dsn, feedArg, directory] = do
     createArchive connection
     inserted <- PG.execute connection "INSERT INTO marola_wave_cycles (feed, run_init, manifest) VALUES (?, ?, ?) ON CONFLICT DO NOTHING" (feedName feed, cycle.initTime, exactManifest)
     if inserted == 1
-      then do
-        _ <- PG.executeMany connection "INSERT INTO marola_wave_artifacts (feed, run_init, path, payload) VALUES (?, ?, ?, ?)" [(feedName feed, cycle.initTime, path, payload) | (path, payload) <- archived]
+      then forM_ archived $ \(path, payload) -> do
+        _ <- PG.execute connection "INSERT INTO marola_wave_artifacts (feed, run_init, path, payload) VALUES (?, ?, ?, ?)" (feedName feed, cycle.initTime, path, payload)
         pure ()
       else do
         previous <- PG.query connection "SELECT manifest FROM marola_wave_cycles WHERE feed = ? AND run_init = ?" key
