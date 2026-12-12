@@ -1,21 +1,74 @@
 {
  "schema": 1,
- "run_id": "48700693909",
- "run_url": "https://github.com/marola-dev/marola-app/actions/runs/48700693909",
- "when": "2026-12-11T02:48:38Z",
+ "run_id": "48920461579",
+ "run_url": "https://github.com/marola-dev/marola-app/actions/runs/48920461579",
+ "when": "2026-12-12T02:44:15Z",
  "model": "llama3.2:1b",
  "image": "ghcr.io/marola-dev/marola-app:jvm",
  "lat": -27.6733,
  "lon": -48.47,
  "radius_km": 15,
  "origin_source": "--lat/--lon flags",
- "exit_code": 1,
- "ok": false,
+ "exit_code": 0,
+ "ok": true,
  "water": "IMA/SC",
- "ranked": [],
- "top_pick": null,
- "draft": null,
- "review": null,
+ "ranked": [
+  {
+   "rank": 1,
+   "score": 75,
+   "name": "Praia da Armação",
+   "distance_km": 7.9,
+   "when": "Sat 12 Dec, 10:00"
+  },
+  {
+   "rank": 2,
+   "score": 75,
+   "name": "Praia do Morro das Pedras",
+   "distance_km": 5.1,
+   "when": "Sat 12 Dec, 10:00"
+  },
+  {
+   "rank": 3,
+   "score": 75,
+   "name": "Praia do Campeche",
+   "distance_km": 2.1,
+   "when": "Sat 12 Dec, 10:00"
+  },
+  {
+   "rank": 4,
+   "score": 75,
+   "name": "Praia da Joaquina",
+   "distance_km": 4.6,
+   "when": "Sat 12 Dec, 11:00"
+  },
+  {
+   "rank": 5,
+   "score": 75,
+   "name": "Praia do Rio Tavares",
+   "distance_km": 2.1,
+   "when": "Sat 12 Dec, 11:00"
+  },
+  {
+   "rank": 6,
+   "score": 75,
+   "name": "Praia do Gravatá",
+   "distance_km": 7.6,
+   "when": "Sat 12 Dec, 11:00"
+  }
+ ],
+ "top_pick": {
+  "rank": 1,
+  "score": 75,
+  "name": "Praia da Armação",
+  "distance_km": 7.9,
+  "when": "Sat 12 Dec, 10:00"
+ },
+ "draft": "Calm seas and a moderate temperature make for comfortable swimming conditions at Praia da Armação.",
+ "review": {
+  "score": 80,
+  "verdict": "approve",
+  "summary": "Calm seas and a moderate temperature make for comfortable swimming conditions at Praia da Armação, although there is a bit of a risk of jellyfish."
+ },
  "errors": [],
- "stdout": "Picked up JAVA_TOOL_OPTIONS: -XX:+UseSerialGC -XX:MaxRAMPercentage=75 -XX:TieredStopAtLevel=1 --sun-misc-unsafe-memory-access=allow\nmarola :: the ocean intelligence layer (POC) — first case: best hour tomorrow to swim nearby\nconfig -> telegram=unset llm=http://localhost:11434/v1 llama3.2:1b embed=llama3.2 knowledge=./knowledge -> ./data/knowledge-index.json lore=on ask=General>=0.0 origin=auto radius=15km water=Auto facilities=Overpass sightings=./data/sightings.jsonl vision=llava mlflow=unset(experiment=marola) traces=Off\norigin -> lat=-27.6733, lon=-48.4700 (radius 15km, source: --lat/--lon flags)\nwater quality -> IMA/SC\n02:48:34.580 [kyo-scheduler-worker-2] WARN  marola.beaches.BeachFinder -- beaches: https://overpass-api.de/api/interpreter failed (Failure(java.net.http.HttpTimeoutException: request timed out)) — trying https://overpass.private.coffee/api/interpreter\nPanic(marola.json.JsonValue$JsonParseException: unexpected character '<' at offset 0)\nException in thread \"main\" marola.json.JsonValue$JsonParseException: unexpected character '<' at offset 0\n\tat kyo.Scope.handle(Unknown Source)\n\tat run @ marola.Main$.?(Main.scala:528)\n\tat kyo.Abort[-scala.Any].handle(Unknown Source)\n\tat run @ marola.Main$.?(Main.scala:528)\n\tat kyo.kernel.Bracket$.Finalize.handle(Unknown Source)\n\tat run @ marola.Main$.?(Main.scala:528)\n\tat kyo.Abort[-scala.Any].handle(Unknown Source)\n\tat run @ marola.Main$.?(Main.scala:528)\n\tat kyo.Abort[-scala.Any].handle(Unknown Source)\n\tat run @ marola.Main$.?(Main.scala:528)\n\tat (kyo.Abort[-scala.Any] & kyo.Async$package$.Async$.Join).handle(Unknown Source)\n\tat marola.json.JsonValue$JsonParseException$.apply(Json.scala:75)\n\tat marola.json.JsonValue$Parser.fail(Json.scala:95)\n\tat marola.json.JsonValue$Parser.parseValue(Json.scala:117)\n\tat marola.json.JsonValue$.parse(Json.scala:80)\n\tat marola.beaches.BeachFinder$.marola$beaches$BeachFinder$$$_$run$2(BeachFinder.scala:83)\n\tat marola.beaches.BeachFinder$$anon$2.apply(BeachFinder.scala:81)\n\tat marola.beaches.BeachFinder$.marola$beaches$BeachFinder$$$_$run$3(BeachFinder.scala:131)\n\tat marola.beaches.BeachFinder$$anon$3.apply(BeachFinder.scala:131)\n\tat java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(Unknown Source)\n\tat java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(Unknown Source)\n\tat java.base/java.lang.Thread.run(Unknown Source)\n\tSuppressed: kyo.kernel.internal.EffectTrace: effect trace:\nat kyo.Scope.handle(Unknown Source)\nat run @ marola.Main$.?(Main.scala:528)\nat kyo.Abort[-scala.Any].handle(Unknown Source)\nat run @ marola.Main$.?(Main.scala:528)\nat kyo.kernel.Bracket$.Finalize.handle(Unknown Source)\nat run @ marola.Main$.?(Main.scala:528)\nat kyo.Abort[-scala.Any].handle(Unknown Source)\nat run @ marola.Main$.?(Main.scala:528)\nat kyo.Abort[-scala.Any].handle(Unknown Source)\nat run @ marola.Main$.?(Main.scala:528)\nat (kyo.Abort[-scala.Any] & kyo.Async$package$.Async$.Join).handle(Unknown Source)\n"
+ "stdout": "Picked up JAVA_TOOL_OPTIONS: -XX:+UseSerialGC -XX:MaxRAMPercentage=75 -XX:TieredStopAtLevel=1 --sun-misc-unsafe-memory-access=allow\nmarola :: the ocean intelligence layer (POC) — first case: best hour tomorrow to swim nearby\nconfig -> telegram=unset llm=http://localhost:11434/v1 llama3.2:1b embed=llama3.2 knowledge=./knowledge -> ./data/knowledge-index.json lore=on ask=General>=0.0 origin=auto radius=15km water=Auto facilities=Overpass sightings=./data/sightings.jsonl vision=llava mlflow=unset(experiment=marola) traces=Off\norigin -> lat=-27.6733, lon=-48.4700 (radius 15km, source: --lat/--lon flags)\nwater quality -> IMA/SC\n02:42:38.990 [kyo-scheduler-worker-2] WARN  m.water.FallbackWaterQualityClient -- IMA/SC: primary source returned nothing — trying ImaScPdfWaterQualityClient\n02:42:39.133 [kyo-scheduler-worker-2] WARN  m.water.ImaScPdfWaterQualityClient -- no bulletin link found at https://balneabilidade.ima.sc.gov.br/ — the portal's index may have changed\n02:42:39.271 [kyo-scheduler-worker-2] WARN  m.water.FallbackWaterQualityClient -- backup source returned nothing either\n02:42:39.272 [kyo-scheduler-worker-2] WARN  m.water.CachedWaterQualityClient -- water: IMA/SC returned no points and no cache at data/water-cache/ima-sc.json\n02:42:39.272 [kyo-scheduler-worker-2] WARN  marola.Recommender -- water: IMA/SC returned no sampling points — every beach will read 'no data'\n 1. [ 75/100] Praia da Armação       (7.9km)  Sat 12 Dec, 10:00  |  water: no data  |  24.3°C, 8km/h, 0.5m  |  jellyfish: High  |  elevated jellyfish likelihood  · facilities: no data\n  trails: no data\n 2. [ 75/100] Praia do Morro das Pedras (5.1km)  Sat 12 Dec, 10:00  |  water: no data  |  23.7°C, 8km/h, 0.7m  |  jellyfish: Moderate  |  choppy (0.7m waves), some jellyfish likelihood  · facilities: no data\n  trails: no data\n 3. [ 75/100] Praia do Campeche      (2.1km)  Sat 12 Dec, 10:00  |  water: no data  |  23.7°C, 6km/h, 0.7m  |  jellyfish: Moderate  |  choppy (0.7m waves), some jellyfish likelihood  · parking nearby: 1\n  trails: no data\n 4. [ 75/100] Praia da Joaquina      (4.6km)  Sat 12 Dec, 11:00  |  water: no data  |  24.2°C, 8km/h, 0.6m  |  jellyfish: High  |  elevated jellyfish likelihood  · facilities: no data\n  trails: no data\n 5. [ 75/100] Praia do Rio Tavares   (2.1km)  Sat 12 Dec, 11:00  |  water: no data  |  24.2°C, 8km/h, 0.6m  |  jellyfish: High  |  elevated jellyfish likelihood  · lifeguard post: yes\n  trails: no data\n 6. [ 75/100] Praia do Gravatá       (7.6km)  Sat 12 Dec, 11:00  |  water: no data  |  24.2°C, 8km/h, 0.6m  |  jellyfish: High  |  elevated jellyfish likelihood  · facilities: no data\n  trails nearby: Caminho dos Pescadores (1.3km, no difficulty data)\n\nTop pick — Praia da Armação, Sat 12 Dec, 10:00-11:00\n  Water quality   no data — no data\n  Sea             24.3°C, waves 0.5m every 6s from the SE, swell 0.3m/5s, current 0.3 km/h\n  Tide            high 03:00 (+0.5m), low 10:00 (+0.2m), high 14:00 (+0.5m), low 22:00 (-0.3m) (hourly resolution, ±30 min)\n  Air             24°C, wind 8 km/h from the NE, UV 1, 14% chance of rain\n  Jellyfish       High — warm, calm, weak current — check the shoreline before wading in\n  Whales          Low at this hour; best daylight odds Low at 06:00 — outside July-November season\n\nAsking llama3.2:1b to summarize the top pick (this may take a while)...\nDraft summary: Calm seas and a moderate temperature make for comfortable swimming conditions at Praia da Armação.\nReviewer (score 80/100, verdict: approve): Calm seas and a moderate temperature make for comfortable swimming conditions at Praia da Armação, although there is a bit of a risk of jellyfish.\n\n🌊 Did you know? Below about 200 metres no sunlight reaches, yet the deep sea is far from dark: most animals living there make their own light. Bioluminescence is the rule rather than the exception in the largest habitat on Earth. [source: https://en.wikipedia.org/wiki/Bioluminescence]\n"
 }
