@@ -1,94 +1,124 @@
 {
     "alerts": [
         {
-            "id": "3204",
-            "lat": -20.7581,
-            "level": "moderate",
-            "level_label": "MODERADA",
-            "lon": -41.3462,
-            "region": "Cachoeiro do Itapemirim",
-            "region_code": "3204",
+            "id": "4305",
+            "lat": -28.14,
+            "level": "high",
+            "level_label": "ALTA",
+            "lon": -54.4408,
+            "region": "Iju\u00ed",
+            "region_code": "4305",
             "risks": [
                 {
                     "kind": "hydrological",
+                    "level": "high",
+                    "level_label": "ALTA",
+                    "text": "Considera-se ALTA a possibilidade de ocorr\u00eancia de eventos hidrol\u00f3gicos nas Regi\u00f5es Geogr\u00e1ficas Intermedi\u00e1rias de Santa Maria, Passo Fundo, Iju\u00ed e Uruguaiana (RS); devido \u00e0 previs\u00e3o de elevados acumulados de chuva, que em conjunto com os acumulados pr\u00e9vios observados, pode favorecer o extravasamento de rios e c\u00f3rregos, assim como a ocorr\u00eancia de alagamentos urbanos em \u00e1reas rebaixadas e locais com baixa efici\u00eancia do sistema de drenagem. Tamb\u00e9m s\u00e3o esperados incrementos nos n\u00edveis fluviom\u00e9tricos observados na Bacia do Rio Uruguai e afluentes (RS e SC), na Bacia do Gua\u00edba e afluentes (RS), o que demanda aten\u00e7\u00e3o para as popula\u00e7\u00f5es que habitam as proximidades de suas margens."
+                },
+                {
+                    "kind": "geological",
                     "level": "moderate",
                     "level_label": "MODERADA",
-                    "text": "Considera-se MODERADA a possibilidade de ocorr\u00eancia de eventos hidrol\u00f3gicos nas Regi\u00f5es Geogr\u00e1ficas Intermedi\u00e1rias de Belo Horizonte, Ju\u00edz de Fora e Governador Valadares (MG); Petr\u00f3polis (RJ); e Vit\u00f3ria e Cachoeiro do Itapemirim (ES); devido \u00e0 previs\u00e3o de atua\u00e7\u00e3o de tempestades isoladas, com possibilidade de pancadas r\u00e1pidas com intensidade moderada a forte, favorecendo a ocorr\u00eancia de enxurradas e alagamentos urbanos em \u00e1reas rebaixadas e em locais com baixa efici\u00eancia do sistema de drenagem, assim como extravasamentos pontuais de rios e c\u00f3rregos."
+                    "text": "Considera-se MODERADA a possibilidade de ocorr\u00eancia de eventos de movimentos de massa nas Regi\u00f5es Geogr\u00e1ficas Intermedi\u00e1rias de Chapec\u00f3 (SC), Iju\u00ed, Uruguaiana, Caxias do Sul e Porto Alegre (RS), devido \u00e0 presen\u00e7a de \u00e1reas com alta suscetibilidade a estes processo s e \u00e0 previs\u00e3o de acumulados de chuva, com possibilidade de pancadas isoladas com intensidade moderada a forte, e deflagra r deslizamentos pontuais em encostas naturais e/ou taludes artificiais."
                 }
             ],
-            "uf": "ES"
+            "uf": "RS"
         },
         {
-            "id": "3201",
-            "lat": -20.2343,
-            "level": "moderate",
-            "level_label": "MODERADA",
-            "lon": -40.7708,
-            "region": "Vit\u00f3ria",
-            "region_code": "3201",
+            "id": "4306",
+            "lat": -28.1947,
+            "level": "high",
+            "level_label": "ALTA",
+            "lon": -52.7045,
+            "region": "Passo Fundo",
+            "region_code": "4306",
             "risks": [
                 {
                     "kind": "hydrological",
-                    "level": "moderate",
-                    "level_label": "MODERADA",
-                    "text": "Considera-se MODERADA a possibilidade de ocorr\u00eancia de eventos hidrol\u00f3gicos nas Regi\u00f5es Geogr\u00e1ficas Intermedi\u00e1rias de Belo Horizonte, Ju\u00edz de Fora e Governador Valadares (MG); Petr\u00f3polis (RJ); e Vit\u00f3ria e Cachoeiro do Itapemirim (ES); devido \u00e0 previs\u00e3o de atua\u00e7\u00e3o de tempestades isoladas, com possibilidade de pancadas r\u00e1pidas com intensidade moderada a forte, favorecendo a ocorr\u00eancia de enxurradas e alagamentos urbanos em \u00e1reas rebaixadas e em locais com baixa efici\u00eancia do sistema de drenagem, assim como extravasamentos pontuais de rios e c\u00f3rregos."
+                    "level": "high",
+                    "level_label": "ALTA",
+                    "text": "Considera-se ALTA a possibilidade de ocorr\u00eancia de eventos hidrol\u00f3gicos nas Regi\u00f5es Geogr\u00e1ficas Intermedi\u00e1rias de Santa Maria, Passo Fundo, Iju\u00ed e Uruguaiana (RS); devido \u00e0 previs\u00e3o de elevados acumulados de chuva, que em conjunto com os acumulados pr\u00e9vios observados, pode favorecer o extravasamento de rios e c\u00f3rregos, assim como a ocorr\u00eancia de alagamentos urbanos em \u00e1reas rebaixadas e locais com baixa efici\u00eancia do sistema de drenagem. Tamb\u00e9m s\u00e3o esperados incrementos nos n\u00edveis fluviom\u00e9tricos observados na Bacia do Rio Uruguai e afluentes (RS e SC), na Bacia do Gua\u00edba e afluentes (RS), o que demanda aten\u00e7\u00e3o para as popula\u00e7\u00f5es que habitam as proximidades de suas margens."
+                },
+                {
+                    "kind": "geological",
+                    "level": "high",
+                    "level_label": "ALTA",
+                    "text": "Considera-se ALTA a possibilidade de ocorr\u00eancia de eventos de movimentos de massa nas Regi\u00f5es Geogr\u00e1ficas Intermedi\u00e1rias de Passo Fundo, Santa Cruz do Sul - Lajeado e Santa Maria (RS), devido \u00e0 presen\u00e7a de \u00e1reas com alta suscetibilidade a estes processo s e \u00e0 previs\u00e3o de acumulados significativos de chuva distribu\u00eddos ao longo do dia, gerando assim, altos acumulados pluviom\u00e9tricos capazes deflagra r deslizamentos esparsos e pontuais em encostas naturais e/ou taludes artificiais."
                 }
             ],
-            "uf": "ES"
+            "uf": "RS"
         },
         {
-            "id": "3101",
-            "lat": -19.1518,
-            "level": "moderate",
-            "level_label": "MODERADA",
-            "lon": -44.0455,
-            "region": "Belo Horizonte",
-            "region_code": "3101",
+            "id": "4308",
+            "lat": -29.7744,
+            "level": "high",
+            "level_label": "ALTA",
+            "lon": -52.443,
+            "region": "Santa Cruz do Sul - Lajeado",
+            "region_code": "4308",
             "risks": [
                 {
                     "kind": "hydrological",
                     "level": "moderate",
                     "level_label": "MODERADA",
-                    "text": "Considera-se MODERADA a possibilidade de ocorr\u00eancia de eventos hidrol\u00f3gicos nas Regi\u00f5es Geogr\u00e1ficas Intermedi\u00e1rias de Belo Horizonte, Ju\u00edz de Fora e Governador Valadares (MG); Petr\u00f3polis (RJ); e Vit\u00f3ria e Cachoeiro do Itapemirim (ES); devido \u00e0 previs\u00e3o de atua\u00e7\u00e3o de tempestades isoladas, com possibilidade de pancadas r\u00e1pidas com intensidade moderada a forte, favorecendo a ocorr\u00eancia de enxurradas e alagamentos urbanos em \u00e1reas rebaixadas e em locais com baixa efici\u00eancia do sistema de drenagem, assim como extravasamentos pontuais de rios e c\u00f3rregos."
+                    "text": "Considera-se MODERADA a possibilidade de ocorr\u00eancia de eventos hidrol\u00f3gicos nas Regi\u00f5es Geogr\u00e1ficas Intermedi\u00e1rias de Porto Alegre, Santa Cruz do Sul-Lajeado e Caxias do Sul (RS); Chapec\u00f3 (SC); e Cascavel (PR), devido \u00e0 previs\u00e3o de acumulados de chuva, com possibilidade de pancadas com intensidade moderada a forte, favorecendo a ocorr\u00eancia de enxurradas e alagamentos urbanos em \u00e1reas rebaixadas e locais com baixa efici\u00eancia do sistema de drenagem, assim como extravasamentos pontuais de rios e c\u00f3rregos. Tamb\u00e9m s\u00e3o esperados incrementos nos n\u00edveis fluviom\u00e9tricos na Bacia do Rio Uruguai (RS e SC), na Bacia do Gua\u00edba e afluentes (RS) e na Bacia do Rio Igua\u00e7u e afluentes (SC e PR)."
+                },
+                {
+                    "kind": "geological",
+                    "level": "high",
+                    "level_label": "ALTA",
+                    "text": "Considera-se ALTA a possibilidade de ocorr\u00eancia de eventos de movimentos de massa nas Regi\u00f5es Geogr\u00e1ficas Intermedi\u00e1rias de Passo Fundo, Santa Cruz do Sul - Lajeado e Santa Maria (RS), devido \u00e0 presen\u00e7a de \u00e1reas com alta suscetibilidade a estes processo s e \u00e0 previs\u00e3o de acumulados significativos de chuva distribu\u00eddos ao longo do dia, gerando assim, altos acumulados pluviom\u00e9tricos capazes deflagra r deslizamentos esparsos e pontuais em encostas naturais e/ou taludes artificiais."
                 }
             ],
-            "uf": "MG"
+            "uf": "RS"
         },
         {
-            "id": "3104",
-            "lat": -18.8082,
-            "level": "moderate",
-            "level_label": "MODERADA",
-            "lon": -42.0577,
-            "region": "Governador Valadares",
-            "region_code": "3104",
+            "id": "4303",
+            "lat": -29.899,
+            "level": "high",
+            "level_label": "ALTA",
+            "lon": -54.059,
+            "region": "Santa Maria",
+            "region_code": "4303",
             "risks": [
                 {
                     "kind": "hydrological",
-                    "level": "moderate",
-                    "level_label": "MODERADA",
-                    "text": "Considera-se MODERADA a possibilidade de ocorr\u00eancia de eventos hidrol\u00f3gicos nas Regi\u00f5es Geogr\u00e1ficas Intermedi\u00e1rias de Belo Horizonte, Ju\u00edz de Fora e Governador Valadares (MG); Petr\u00f3polis (RJ); e Vit\u00f3ria e Cachoeiro do Itapemirim (ES); devido \u00e0 previs\u00e3o de atua\u00e7\u00e3o de tempestades isoladas, com possibilidade de pancadas r\u00e1pidas com intensidade moderada a forte, favorecendo a ocorr\u00eancia de enxurradas e alagamentos urbanos em \u00e1reas rebaixadas e em locais com baixa efici\u00eancia do sistema de drenagem, assim como extravasamentos pontuais de rios e c\u00f3rregos."
+                    "level": "high",
+                    "level_label": "ALTA",
+                    "text": "Considera-se ALTA a possibilidade de ocorr\u00eancia de eventos hidrol\u00f3gicos nas Regi\u00f5es Geogr\u00e1ficas Intermedi\u00e1rias de Santa Maria, Passo Fundo, Iju\u00ed e Uruguaiana (RS); devido \u00e0 previs\u00e3o de elevados acumulados de chuva, que em conjunto com os acumulados pr\u00e9vios observados, pode favorecer o extravasamento de rios e c\u00f3rregos, assim como a ocorr\u00eancia de alagamentos urbanos em \u00e1reas rebaixadas e locais com baixa efici\u00eancia do sistema de drenagem. Tamb\u00e9m s\u00e3o esperados incrementos nos n\u00edveis fluviom\u00e9tricos observados na Bacia do Rio Uruguai e afluentes (RS e SC), na Bacia do Gua\u00edba e afluentes (RS), o que demanda aten\u00e7\u00e3o para as popula\u00e7\u00f5es que habitam as proximidades de suas margens."
+                },
+                {
+                    "kind": "geological",
+                    "level": "high",
+                    "level_label": "ALTA",
+                    "text": "Considera-se ALTA a possibilidade de ocorr\u00eancia de eventos de movimentos de massa nas Regi\u00f5es Geogr\u00e1ficas Intermedi\u00e1rias de Passo Fundo, Santa Cruz do Sul - Lajeado e Santa Maria (RS), devido \u00e0 presen\u00e7a de \u00e1reas com alta suscetibilidade a estes processo s e \u00e0 previs\u00e3o de acumulados significativos de chuva distribu\u00eddos ao longo do dia, gerando assim, altos acumulados pluviom\u00e9tricos capazes deflagra r deslizamentos esparsos e pontuais em encostas naturais e/ou taludes artificiais."
                 }
             ],
-            "uf": "MG"
+            "uf": "RS"
         },
         {
-            "id": "3106",
-            "lat": -20.9981,
-            "level": "moderate",
-            "level_label": "MODERADA",
-            "lon": -42.8103,
-            "region": "Ju\u00edz de Fora",
-            "region_code": "3106",
+            "id": "4304",
+            "lat": -29.8823,
+            "level": "high",
+            "level_label": "ALTA",
+            "lon": -55.9159,
+            "region": "Uruguaiana",
+            "region_code": "4304",
             "risks": [
                 {
                     "kind": "hydrological",
+                    "level": "high",
+                    "level_label": "ALTA",
+                    "text": "Considera-se ALTA a possibilidade de ocorr\u00eancia de eventos hidrol\u00f3gicos nas Regi\u00f5es Geogr\u00e1ficas Intermedi\u00e1rias de Santa Maria, Passo Fundo, Iju\u00ed e Uruguaiana (RS); devido \u00e0 previs\u00e3o de elevados acumulados de chuva, que em conjunto com os acumulados pr\u00e9vios observados, pode favorecer o extravasamento de rios e c\u00f3rregos, assim como a ocorr\u00eancia de alagamentos urbanos em \u00e1reas rebaixadas e locais com baixa efici\u00eancia do sistema de drenagem. Tamb\u00e9m s\u00e3o esperados incrementos nos n\u00edveis fluviom\u00e9tricos observados na Bacia do Rio Uruguai e afluentes (RS e SC), na Bacia do Gua\u00edba e afluentes (RS), o que demanda aten\u00e7\u00e3o para as popula\u00e7\u00f5es que habitam as proximidades de suas margens."
+                },
+                {
+                    "kind": "geological",
                     "level": "moderate",
                     "level_label": "MODERADA",
-                    "text": "Considera-se MODERADA a possibilidade de ocorr\u00eancia de eventos hidrol\u00f3gicos nas Regi\u00f5es Geogr\u00e1ficas Intermedi\u00e1rias de Belo Horizonte, Ju\u00edz de Fora e Governador Valadares (MG); Petr\u00f3polis (RJ); e Vit\u00f3ria e Cachoeiro do Itapemirim (ES); devido \u00e0 previs\u00e3o de atua\u00e7\u00e3o de tempestades isoladas, com possibilidade de pancadas r\u00e1pidas com intensidade moderada a forte, favorecendo a ocorr\u00eancia de enxurradas e alagamentos urbanos em \u00e1reas rebaixadas e em locais com baixa efici\u00eancia do sistema de drenagem, assim como extravasamentos pontuais de rios e c\u00f3rregos."
+                    "text": "Considera-se MODERADA a possibilidade de ocorr\u00eancia de eventos de movimentos de massa nas Regi\u00f5es Geogr\u00e1ficas Intermedi\u00e1rias de Chapec\u00f3 (SC), Iju\u00ed, Uruguaiana, Caxias do Sul e Porto Alegre (RS), devido \u00e0 presen\u00e7a de \u00e1reas com alta suscetibilidade a estes processo s e \u00e0 previs\u00e3o de acumulados de chuva, com possibilidade de pancadas isoladas com intensidade moderada a forte, e deflagra r deslizamentos pontuais em encostas naturais e/ou taludes artificiais."
                 }
             ],
-            "uf": "MG"
+            "uf": "RS"
         },
         {
             "id": "4103",
@@ -103,46 +133,10 @@
                     "kind": "hydrological",
                     "level": "moderate",
                     "level_label": "MODERADA",
-                    "text": "Considera-se MODERADA a possibilidade de ocorr\u00eancia de eventos hidrol\u00f3gicos nas Regi\u00f5es Geogr\u00e1ficas Intermedi\u00e1rias de Porto Alegre, Santa Cruz-Lajeado, Pelotas, Santa Maria, Caxias do Sul, Passo Fundo, Iju\u00ed e Uruguaiana (RS); Chapec\u00f3 e Lages (SC); Maring\u00e1 e Cascavel (PR), devido \u00e0 previs\u00e3o de elevados acumulados de chuva, com possibilidade de pancadas com intensidade moderada a forte, favorecendo a ocorr\u00eancia de enxurradas e alagamentos urbanos em \u00e1reas rebaixadas e locais com baixa efici\u00eancia do sistema de drenagem, assim como extravasamentos pontuais de rios e c\u00f3rregos. Tamb\u00e9m s\u00e3o esperados incrementos nos n\u00edveis na Bacia do Rio Uruguai (RS e SC), na Bacia do Gua\u00edba e afluentes (RS) e na Bacia do Rio Igua\u00e7u e afluentes (SC e PR). Regi\u00e3o Sudeste : Minas Gerais, Rio de Janeiro e Esp\u00edrito Santo"
+                    "text": "Considera-se MODERADA a possibilidade de ocorr\u00eancia de eventos hidrol\u00f3gicos nas Regi\u00f5es Geogr\u00e1ficas Intermedi\u00e1rias de Porto Alegre, Santa Cruz do Sul-Lajeado e Caxias do Sul (RS); Chapec\u00f3 (SC); e Cascavel (PR), devido \u00e0 previs\u00e3o de acumulados de chuva, com possibilidade de pancadas com intensidade moderada a forte, favorecendo a ocorr\u00eancia de enxurradas e alagamentos urbanos em \u00e1reas rebaixadas e locais com baixa efici\u00eancia do sistema de drenagem, assim como extravasamentos pontuais de rios e c\u00f3rregos. Tamb\u00e9m s\u00e3o esperados incrementos nos n\u00edveis fluviom\u00e9tricos na Bacia do Rio Uruguai (RS e SC), na Bacia do Gua\u00edba e afluentes (RS) e na Bacia do Rio Igua\u00e7u e afluentes (SC e PR)."
                 }
             ],
             "uf": "PR"
-        },
-        {
-            "id": "4104",
-            "lat": -23.6067,
-            "level": "moderate",
-            "level_label": "MODERADA",
-            "lon": -52.7672,
-            "region": "Maring\u00e1",
-            "region_code": "4104",
-            "risks": [
-                {
-                    "kind": "hydrological",
-                    "level": "moderate",
-                    "level_label": "MODERADA",
-                    "text": "Considera-se MODERADA a possibilidade de ocorr\u00eancia de eventos hidrol\u00f3gicos nas Regi\u00f5es Geogr\u00e1ficas Intermedi\u00e1rias de Porto Alegre, Santa Cruz-Lajeado, Pelotas, Santa Maria, Caxias do Sul, Passo Fundo, Iju\u00ed e Uruguaiana (RS); Chapec\u00f3 e Lages (SC); Maring\u00e1 e Cascavel (PR), devido \u00e0 previs\u00e3o de elevados acumulados de chuva, com possibilidade de pancadas com intensidade moderada a forte, favorecendo a ocorr\u00eancia de enxurradas e alagamentos urbanos em \u00e1reas rebaixadas e locais com baixa efici\u00eancia do sistema de drenagem, assim como extravasamentos pontuais de rios e c\u00f3rregos. Tamb\u00e9m s\u00e3o esperados incrementos nos n\u00edveis na Bacia do Rio Uruguai (RS e SC), na Bacia do Gua\u00edba e afluentes (RS) e na Bacia do Rio Igua\u00e7u e afluentes (SC e PR). Regi\u00e3o Sudeste : Minas Gerais, Rio de Janeiro e Esp\u00edrito Santo"
-                }
-            ],
-            "uf": "PR"
-        },
-        {
-            "id": "3303",
-            "lat": -22.1291,
-            "level": "moderate",
-            "level_label": "MODERADA",
-            "lon": -42.6081,
-            "region": "Petr\u00f3polis",
-            "region_code": "3303",
-            "risks": [
-                {
-                    "kind": "hydrological",
-                    "level": "moderate",
-                    "level_label": "MODERADA",
-                    "text": "Considera-se MODERADA a possibilidade de ocorr\u00eancia de eventos hidrol\u00f3gicos nas Regi\u00f5es Geogr\u00e1ficas Intermedi\u00e1rias de Belo Horizonte, Ju\u00edz de Fora e Governador Valadares (MG); Petr\u00f3polis (RJ); e Vit\u00f3ria e Cachoeiro do Itapemirim (ES); devido \u00e0 previs\u00e3o de atua\u00e7\u00e3o de tempestades isoladas, com possibilidade de pancadas r\u00e1pidas com intensidade moderada a forte, favorecendo a ocorr\u00eancia de enxurradas e alagamentos urbanos em \u00e1reas rebaixadas e em locais com baixa efici\u00eancia do sistema de drenagem, assim como extravasamentos pontuais de rios e c\u00f3rregos."
-                }
-            ],
-            "uf": "RJ"
         },
         {
             "id": "4307",
@@ -157,73 +151,13 @@
                     "kind": "hydrological",
                     "level": "moderate",
                     "level_label": "MODERADA",
-                    "text": "Considera-se MODERADA a possibilidade de ocorr\u00eancia de eventos hidrol\u00f3gicos nas Regi\u00f5es Geogr\u00e1ficas Intermedi\u00e1rias de Porto Alegre, Santa Cruz-Lajeado, Pelotas, Santa Maria, Caxias do Sul, Passo Fundo, Iju\u00ed e Uruguaiana (RS); Chapec\u00f3 e Lages (SC); Maring\u00e1 e Cascavel (PR), devido \u00e0 previs\u00e3o de elevados acumulados de chuva, com possibilidade de pancadas com intensidade moderada a forte, favorecendo a ocorr\u00eancia de enxurradas e alagamentos urbanos em \u00e1reas rebaixadas e locais com baixa efici\u00eancia do sistema de drenagem, assim como extravasamentos pontuais de rios e c\u00f3rregos. Tamb\u00e9m s\u00e3o esperados incrementos nos n\u00edveis na Bacia do Rio Uruguai (RS e SC), na Bacia do Gua\u00edba e afluentes (RS) e na Bacia do Rio Igua\u00e7u e afluentes (SC e PR). Regi\u00e3o Sudeste : Minas Gerais, Rio de Janeiro e Esp\u00edrito Santo"
+                    "text": "Considera-se MODERADA a possibilidade de ocorr\u00eancia de eventos hidrol\u00f3gicos nas Regi\u00f5es Geogr\u00e1ficas Intermedi\u00e1rias de Porto Alegre, Santa Cruz do Sul-Lajeado e Caxias do Sul (RS); Chapec\u00f3 (SC); e Cascavel (PR), devido \u00e0 previs\u00e3o de acumulados de chuva, com possibilidade de pancadas com intensidade moderada a forte, favorecendo a ocorr\u00eancia de enxurradas e alagamentos urbanos em \u00e1reas rebaixadas e locais com baixa efici\u00eancia do sistema de drenagem, assim como extravasamentos pontuais de rios e c\u00f3rregos. Tamb\u00e9m s\u00e3o esperados incrementos nos n\u00edveis fluviom\u00e9tricos na Bacia do Rio Uruguai (RS e SC), na Bacia do Gua\u00edba e afluentes (RS) e na Bacia do Rio Igua\u00e7u e afluentes (SC e PR)."
                 },
                 {
                     "kind": "geological",
                     "level": "moderate",
                     "level_label": "MODERADA",
-                    "text": "Considera-se MODERADA a possibilidade de ocorr\u00eancia de eventos de movimentos de massa nas Regi\u00f5es Geogr\u00e1ficas Intermedi\u00e1rias de Santa Maria, Passo Fundo, Caxias do Sul, Porto Alegre e Santa Cruz - Lajeado (RS), Chapec\u00f3, Lages e Blumenau (SC), devido \u00e0 presen\u00e7a de \u00e1reas com alta suscetibilidade a estes processos e \u00e0 previs\u00e3o de acumulados significativos de chuva distribu\u00eddos ao longo do dia, que podem ser de forte intensidade, gerar altos acumulados pluviom\u00e9tricos e deflagrar deslizamentos pontuais em encostas naturais ou em taludes artificiais."
-                }
-            ],
-            "uf": "RS"
-        },
-        {
-            "id": "4305",
-            "lat": -28.14,
-            "level": "moderate",
-            "level_label": "MODERADA",
-            "lon": -54.4408,
-            "region": "Iju\u00ed",
-            "region_code": "4305",
-            "risks": [
-                {
-                    "kind": "hydrological",
-                    "level": "moderate",
-                    "level_label": "MODERADA",
-                    "text": "Considera-se MODERADA a possibilidade de ocorr\u00eancia de eventos hidrol\u00f3gicos nas Regi\u00f5es Geogr\u00e1ficas Intermedi\u00e1rias de Porto Alegre, Santa Cruz-Lajeado, Pelotas, Santa Maria, Caxias do Sul, Passo Fundo, Iju\u00ed e Uruguaiana (RS); Chapec\u00f3 e Lages (SC); Maring\u00e1 e Cascavel (PR), devido \u00e0 previs\u00e3o de elevados acumulados de chuva, com possibilidade de pancadas com intensidade moderada a forte, favorecendo a ocorr\u00eancia de enxurradas e alagamentos urbanos em \u00e1reas rebaixadas e locais com baixa efici\u00eancia do sistema de drenagem, assim como extravasamentos pontuais de rios e c\u00f3rregos. Tamb\u00e9m s\u00e3o esperados incrementos nos n\u00edveis na Bacia do Rio Uruguai (RS e SC), na Bacia do Gua\u00edba e afluentes (RS) e na Bacia do Rio Igua\u00e7u e afluentes (SC e PR). Regi\u00e3o Sudeste : Minas Gerais, Rio de Janeiro e Esp\u00edrito Santo"
-                }
-            ],
-            "uf": "RS"
-        },
-        {
-            "id": "4306",
-            "lat": -28.1947,
-            "level": "moderate",
-            "level_label": "MODERADA",
-            "lon": -52.7045,
-            "region": "Passo Fundo",
-            "region_code": "4306",
-            "risks": [
-                {
-                    "kind": "hydrological",
-                    "level": "moderate",
-                    "level_label": "MODERADA",
-                    "text": "Considera-se MODERADA a possibilidade de ocorr\u00eancia de eventos hidrol\u00f3gicos nas Regi\u00f5es Geogr\u00e1ficas Intermedi\u00e1rias de Porto Alegre, Santa Cruz-Lajeado, Pelotas, Santa Maria, Caxias do Sul, Passo Fundo, Iju\u00ed e Uruguaiana (RS); Chapec\u00f3 e Lages (SC); Maring\u00e1 e Cascavel (PR), devido \u00e0 previs\u00e3o de elevados acumulados de chuva, com possibilidade de pancadas com intensidade moderada a forte, favorecendo a ocorr\u00eancia de enxurradas e alagamentos urbanos em \u00e1reas rebaixadas e locais com baixa efici\u00eancia do sistema de drenagem, assim como extravasamentos pontuais de rios e c\u00f3rregos. Tamb\u00e9m s\u00e3o esperados incrementos nos n\u00edveis na Bacia do Rio Uruguai (RS e SC), na Bacia do Gua\u00edba e afluentes (RS) e na Bacia do Rio Igua\u00e7u e afluentes (SC e PR). Regi\u00e3o Sudeste : Minas Gerais, Rio de Janeiro e Esp\u00edrito Santo"
-                },
-                {
-                    "kind": "geological",
-                    "level": "moderate",
-                    "level_label": "MODERADA",
-                    "text": "Considera-se MODERADA a possibilidade de ocorr\u00eancia de eventos de movimentos de massa nas Regi\u00f5es Geogr\u00e1ficas Intermedi\u00e1rias de Santa Maria, Passo Fundo, Caxias do Sul, Porto Alegre e Santa Cruz - Lajeado (RS), Chapec\u00f3, Lages e Blumenau (SC), devido \u00e0 presen\u00e7a de \u00e1reas com alta suscetibilidade a estes processos e \u00e0 previs\u00e3o de acumulados significativos de chuva distribu\u00eddos ao longo do dia, que podem ser de forte intensidade, gerar altos acumulados pluviom\u00e9tricos e deflagrar deslizamentos pontuais em encostas naturais ou em taludes artificiais."
-                }
-            ],
-            "uf": "RS"
-        },
-        {
-            "id": "4302",
-            "lat": -31.7727,
-            "level": "moderate",
-            "level_label": "MODERADA",
-            "lon": -53.296,
-            "region": "Pelotas",
-            "region_code": "4302",
-            "risks": [
-                {
-                    "kind": "hydrological",
-                    "level": "moderate",
-                    "level_label": "MODERADA",
-                    "text": "Considera-se MODERADA a possibilidade de ocorr\u00eancia de eventos hidrol\u00f3gicos nas Regi\u00f5es Geogr\u00e1ficas Intermedi\u00e1rias de Porto Alegre, Santa Cruz-Lajeado, Pelotas, Santa Maria, Caxias do Sul, Passo Fundo, Iju\u00ed e Uruguaiana (RS); Chapec\u00f3 e Lages (SC); Maring\u00e1 e Cascavel (PR), devido \u00e0 previs\u00e3o de elevados acumulados de chuva, com possibilidade de pancadas com intensidade moderada a forte, favorecendo a ocorr\u00eancia de enxurradas e alagamentos urbanos em \u00e1reas rebaixadas e locais com baixa efici\u00eancia do sistema de drenagem, assim como extravasamentos pontuais de rios e c\u00f3rregos. Tamb\u00e9m s\u00e3o esperados incrementos nos n\u00edveis na Bacia do Rio Uruguai (RS e SC), na Bacia do Gua\u00edba e afluentes (RS) e na Bacia do Rio Igua\u00e7u e afluentes (SC e PR). Regi\u00e3o Sudeste : Minas Gerais, Rio de Janeiro e Esp\u00edrito Santo"
+                    "text": "Considera-se MODERADA a possibilidade de ocorr\u00eancia de eventos de movimentos de massa nas Regi\u00f5es Geogr\u00e1ficas Intermedi\u00e1rias de Chapec\u00f3 (SC), Iju\u00ed, Uruguaiana, Caxias do Sul e Porto Alegre (RS), devido \u00e0 presen\u00e7a de \u00e1reas com alta suscetibilidade a estes processo s e \u00e0 previs\u00e3o de acumulados de chuva, com possibilidade de pancadas isoladas com intensidade moderada a forte, e deflagra r deslizamentos pontuais em encostas naturais e/ou taludes artificiais."
                 }
             ],
             "uf": "RS"
@@ -241,76 +175,16 @@
                     "kind": "hydrological",
                     "level": "moderate",
                     "level_label": "MODERADA",
-                    "text": "Considera-se MODERADA a possibilidade de ocorr\u00eancia de eventos hidrol\u00f3gicos nas Regi\u00f5es Geogr\u00e1ficas Intermedi\u00e1rias de Porto Alegre, Santa Cruz-Lajeado, Pelotas, Santa Maria, Caxias do Sul, Passo Fundo, Iju\u00ed e Uruguaiana (RS); Chapec\u00f3 e Lages (SC); Maring\u00e1 e Cascavel (PR), devido \u00e0 previs\u00e3o de elevados acumulados de chuva, com possibilidade de pancadas com intensidade moderada a forte, favorecendo a ocorr\u00eancia de enxurradas e alagamentos urbanos em \u00e1reas rebaixadas e locais com baixa efici\u00eancia do sistema de drenagem, assim como extravasamentos pontuais de rios e c\u00f3rregos. Tamb\u00e9m s\u00e3o esperados incrementos nos n\u00edveis na Bacia do Rio Uruguai (RS e SC), na Bacia do Gua\u00edba e afluentes (RS) e na Bacia do Rio Igua\u00e7u e afluentes (SC e PR). Regi\u00e3o Sudeste : Minas Gerais, Rio de Janeiro e Esp\u00edrito Santo"
+                    "text": "Considera-se MODERADA a possibilidade de ocorr\u00eancia de eventos hidrol\u00f3gicos nas Regi\u00f5es Geogr\u00e1ficas Intermedi\u00e1rias de Porto Alegre, Santa Cruz do Sul-Lajeado e Caxias do Sul (RS); Chapec\u00f3 (SC); e Cascavel (PR), devido \u00e0 previs\u00e3o de acumulados de chuva, com possibilidade de pancadas com intensidade moderada a forte, favorecendo a ocorr\u00eancia de enxurradas e alagamentos urbanos em \u00e1reas rebaixadas e locais com baixa efici\u00eancia do sistema de drenagem, assim como extravasamentos pontuais de rios e c\u00f3rregos. Tamb\u00e9m s\u00e3o esperados incrementos nos n\u00edveis fluviom\u00e9tricos na Bacia do Rio Uruguai (RS e SC), na Bacia do Gua\u00edba e afluentes (RS) e na Bacia do Rio Igua\u00e7u e afluentes (SC e PR)."
                 },
                 {
                     "kind": "geological",
                     "level": "moderate",
                     "level_label": "MODERADA",
-                    "text": "Considera-se MODERADA a possibilidade de ocorr\u00eancia de eventos de movimentos de massa nas Regi\u00f5es Geogr\u00e1ficas Intermedi\u00e1rias de Santa Maria, Passo Fundo, Caxias do Sul, Porto Alegre e Santa Cruz - Lajeado (RS), Chapec\u00f3, Lages e Blumenau (SC), devido \u00e0 presen\u00e7a de \u00e1reas com alta suscetibilidade a estes processos e \u00e0 previs\u00e3o de acumulados significativos de chuva distribu\u00eddos ao longo do dia, que podem ser de forte intensidade, gerar altos acumulados pluviom\u00e9tricos e deflagrar deslizamentos pontuais em encostas naturais ou em taludes artificiais."
+                    "text": "Considera-se MODERADA a possibilidade de ocorr\u00eancia de eventos de movimentos de massa nas Regi\u00f5es Geogr\u00e1ficas Intermedi\u00e1rias de Chapec\u00f3 (SC), Iju\u00ed, Uruguaiana, Caxias do Sul e Porto Alegre (RS), devido \u00e0 presen\u00e7a de \u00e1reas com alta suscetibilidade a estes processo s e \u00e0 previs\u00e3o de acumulados de chuva, com possibilidade de pancadas isoladas com intensidade moderada a forte, e deflagra r deslizamentos pontuais em encostas naturais e/ou taludes artificiais."
                 }
             ],
             "uf": "RS"
-        },
-        {
-            "id": "4303",
-            "lat": -29.899,
-            "level": "moderate",
-            "level_label": "MODERADA",
-            "lon": -54.059,
-            "region": "Santa Maria",
-            "region_code": "4303",
-            "risks": [
-                {
-                    "kind": "hydrological",
-                    "level": "moderate",
-                    "level_label": "MODERADA",
-                    "text": "Considera-se MODERADA a possibilidade de ocorr\u00eancia de eventos hidrol\u00f3gicos nas Regi\u00f5es Geogr\u00e1ficas Intermedi\u00e1rias de Porto Alegre, Santa Cruz-Lajeado, Pelotas, Santa Maria, Caxias do Sul, Passo Fundo, Iju\u00ed e Uruguaiana (RS); Chapec\u00f3 e Lages (SC); Maring\u00e1 e Cascavel (PR), devido \u00e0 previs\u00e3o de elevados acumulados de chuva, com possibilidade de pancadas com intensidade moderada a forte, favorecendo a ocorr\u00eancia de enxurradas e alagamentos urbanos em \u00e1reas rebaixadas e locais com baixa efici\u00eancia do sistema de drenagem, assim como extravasamentos pontuais de rios e c\u00f3rregos. Tamb\u00e9m s\u00e3o esperados incrementos nos n\u00edveis na Bacia do Rio Uruguai (RS e SC), na Bacia do Gua\u00edba e afluentes (RS) e na Bacia do Rio Igua\u00e7u e afluentes (SC e PR). Regi\u00e3o Sudeste : Minas Gerais, Rio de Janeiro e Esp\u00edrito Santo"
-                },
-                {
-                    "kind": "geological",
-                    "level": "moderate",
-                    "level_label": "MODERADA",
-                    "text": "Considera-se MODERADA a possibilidade de ocorr\u00eancia de eventos de movimentos de massa nas Regi\u00f5es Geogr\u00e1ficas Intermedi\u00e1rias de Santa Maria, Passo Fundo, Caxias do Sul, Porto Alegre e Santa Cruz - Lajeado (RS), Chapec\u00f3, Lages e Blumenau (SC), devido \u00e0 presen\u00e7a de \u00e1reas com alta suscetibilidade a estes processos e \u00e0 previs\u00e3o de acumulados significativos de chuva distribu\u00eddos ao longo do dia, que podem ser de forte intensidade, gerar altos acumulados pluviom\u00e9tricos e deflagrar deslizamentos pontuais em encostas naturais ou em taludes artificiais."
-                }
-            ],
-            "uf": "RS"
-        },
-        {
-            "id": "4304",
-            "lat": -29.8823,
-            "level": "moderate",
-            "level_label": "MODERADA",
-            "lon": -55.9159,
-            "region": "Uruguaiana",
-            "region_code": "4304",
-            "risks": [
-                {
-                    "kind": "hydrological",
-                    "level": "moderate",
-                    "level_label": "MODERADA",
-                    "text": "Considera-se MODERADA a possibilidade de ocorr\u00eancia de eventos hidrol\u00f3gicos nas Regi\u00f5es Geogr\u00e1ficas Intermedi\u00e1rias de Porto Alegre, Santa Cruz-Lajeado, Pelotas, Santa Maria, Caxias do Sul, Passo Fundo, Iju\u00ed e Uruguaiana (RS); Chapec\u00f3 e Lages (SC); Maring\u00e1 e Cascavel (PR), devido \u00e0 previs\u00e3o de elevados acumulados de chuva, com possibilidade de pancadas com intensidade moderada a forte, favorecendo a ocorr\u00eancia de enxurradas e alagamentos urbanos em \u00e1reas rebaixadas e locais com baixa efici\u00eancia do sistema de drenagem, assim como extravasamentos pontuais de rios e c\u00f3rregos. Tamb\u00e9m s\u00e3o esperados incrementos nos n\u00edveis na Bacia do Rio Uruguai (RS e SC), na Bacia do Gua\u00edba e afluentes (RS) e na Bacia do Rio Igua\u00e7u e afluentes (SC e PR). Regi\u00e3o Sudeste : Minas Gerais, Rio de Janeiro e Esp\u00edrito Santo"
-                }
-            ],
-            "uf": "RS"
-        },
-        {
-            "id": "4207",
-            "lat": -27.0596,
-            "level": "moderate",
-            "level_label": "MODERADA",
-            "lon": -49.4356,
-            "region": "Blumenau",
-            "region_code": "4207",
-            "risks": [
-                {
-                    "kind": "geological",
-                    "level": "moderate",
-                    "level_label": "MODERADA",
-                    "text": "Considera-se MODERADA a possibilidade de ocorr\u00eancia de eventos de movimentos de massa nas Regi\u00f5es Geogr\u00e1ficas Intermedi\u00e1rias de Santa Maria, Passo Fundo, Caxias do Sul, Porto Alegre e Santa Cruz - Lajeado (RS), Chapec\u00f3, Lages e Blumenau (SC), devido \u00e0 presen\u00e7a de \u00e1reas com alta suscetibilidade a estes processos e \u00e0 previs\u00e3o de acumulados significativos de chuva distribu\u00eddos ao longo do dia, que podem ser de forte intensidade, gerar altos acumulados pluviom\u00e9tricos e deflagrar deslizamentos pontuais em encostas naturais ou em taludes artificiais."
-                }
-            ],
-            "uf": "SC"
         },
         {
             "id": "4204",
@@ -325,49 +199,25 @@
                     "kind": "hydrological",
                     "level": "moderate",
                     "level_label": "MODERADA",
-                    "text": "Considera-se MODERADA a possibilidade de ocorr\u00eancia de eventos hidrol\u00f3gicos nas Regi\u00f5es Geogr\u00e1ficas Intermedi\u00e1rias de Porto Alegre, Santa Cruz-Lajeado, Pelotas, Santa Maria, Caxias do Sul, Passo Fundo, Iju\u00ed e Uruguaiana (RS); Chapec\u00f3 e Lages (SC); Maring\u00e1 e Cascavel (PR), devido \u00e0 previs\u00e3o de elevados acumulados de chuva, com possibilidade de pancadas com intensidade moderada a forte, favorecendo a ocorr\u00eancia de enxurradas e alagamentos urbanos em \u00e1reas rebaixadas e locais com baixa efici\u00eancia do sistema de drenagem, assim como extravasamentos pontuais de rios e c\u00f3rregos. Tamb\u00e9m s\u00e3o esperados incrementos nos n\u00edveis na Bacia do Rio Uruguai (RS e SC), na Bacia do Gua\u00edba e afluentes (RS) e na Bacia do Rio Igua\u00e7u e afluentes (SC e PR). Regi\u00e3o Sudeste : Minas Gerais, Rio de Janeiro e Esp\u00edrito Santo"
+                    "text": "Considera-se MODERADA a possibilidade de ocorr\u00eancia de eventos hidrol\u00f3gicos nas Regi\u00f5es Geogr\u00e1ficas Intermedi\u00e1rias de Porto Alegre, Santa Cruz do Sul-Lajeado e Caxias do Sul (RS); Chapec\u00f3 (SC); e Cascavel (PR), devido \u00e0 previs\u00e3o de acumulados de chuva, com possibilidade de pancadas com intensidade moderada a forte, favorecendo a ocorr\u00eancia de enxurradas e alagamentos urbanos em \u00e1reas rebaixadas e locais com baixa efici\u00eancia do sistema de drenagem, assim como extravasamentos pontuais de rios e c\u00f3rregos. Tamb\u00e9m s\u00e3o esperados incrementos nos n\u00edveis fluviom\u00e9tricos na Bacia do Rio Uruguai (RS e SC), na Bacia do Gua\u00edba e afluentes (RS) e na Bacia do Rio Igua\u00e7u e afluentes (SC e PR)."
                 },
                 {
                     "kind": "geological",
                     "level": "moderate",
                     "level_label": "MODERADA",
-                    "text": "Considera-se MODERADA a possibilidade de ocorr\u00eancia de eventos de movimentos de massa nas Regi\u00f5es Geogr\u00e1ficas Intermedi\u00e1rias de Santa Maria, Passo Fundo, Caxias do Sul, Porto Alegre e Santa Cruz - Lajeado (RS), Chapec\u00f3, Lages e Blumenau (SC), devido \u00e0 presen\u00e7a de \u00e1reas com alta suscetibilidade a estes processos e \u00e0 previs\u00e3o de acumulados significativos de chuva distribu\u00eddos ao longo do dia, que podem ser de forte intensidade, gerar altos acumulados pluviom\u00e9tricos e deflagrar deslizamentos pontuais em encostas naturais ou em taludes artificiais."
-                }
-            ],
-            "uf": "SC"
-        },
-        {
-            "id": "4203",
-            "lat": -27.7924,
-            "level": "moderate",
-            "level_label": "MODERADA",
-            "lon": -50.2609,
-            "region": "Lages",
-            "region_code": "4203",
-            "risks": [
-                {
-                    "kind": "hydrological",
-                    "level": "moderate",
-                    "level_label": "MODERADA",
-                    "text": "Considera-se MODERADA a possibilidade de ocorr\u00eancia de eventos hidrol\u00f3gicos nas Regi\u00f5es Geogr\u00e1ficas Intermedi\u00e1rias de Porto Alegre, Santa Cruz-Lajeado, Pelotas, Santa Maria, Caxias do Sul, Passo Fundo, Iju\u00ed e Uruguaiana (RS); Chapec\u00f3 e Lages (SC); Maring\u00e1 e Cascavel (PR), devido \u00e0 previs\u00e3o de elevados acumulados de chuva, com possibilidade de pancadas com intensidade moderada a forte, favorecendo a ocorr\u00eancia de enxurradas e alagamentos urbanos em \u00e1reas rebaixadas e locais com baixa efici\u00eancia do sistema de drenagem, assim como extravasamentos pontuais de rios e c\u00f3rregos. Tamb\u00e9m s\u00e3o esperados incrementos nos n\u00edveis na Bacia do Rio Uruguai (RS e SC), na Bacia do Gua\u00edba e afluentes (RS) e na Bacia do Rio Igua\u00e7u e afluentes (SC e PR). Regi\u00e3o Sudeste : Minas Gerais, Rio de Janeiro e Esp\u00edrito Santo"
-                },
-                {
-                    "kind": "geological",
-                    "level": "moderate",
-                    "level_label": "MODERADA",
-                    "text": "Considera-se MODERADA a possibilidade de ocorr\u00eancia de eventos de movimentos de massa nas Regi\u00f5es Geogr\u00e1ficas Intermedi\u00e1rias de Santa Maria, Passo Fundo, Caxias do Sul, Porto Alegre e Santa Cruz - Lajeado (RS), Chapec\u00f3, Lages e Blumenau (SC), devido \u00e0 presen\u00e7a de \u00e1reas com alta suscetibilidade a estes processos e \u00e0 previs\u00e3o de acumulados significativos de chuva distribu\u00eddos ao longo do dia, que podem ser de forte intensidade, gerar altos acumulados pluviom\u00e9tricos e deflagrar deslizamentos pontuais em encostas naturais ou em taludes artificiais."
+                    "text": "Considera-se MODERADA a possibilidade de ocorr\u00eancia de eventos de movimentos de massa nas Regi\u00f5es Geogr\u00e1ficas Intermedi\u00e1rias de Chapec\u00f3 (SC), Iju\u00ed, Uruguaiana, Caxias do Sul e Porto Alegre (RS), devido \u00e0 presen\u00e7a de \u00e1reas com alta suscetibilidade a estes processo s e \u00e0 previs\u00e3o de acumulados de chuva, com possibilidade de pancadas isoladas com intensidade moderada a forte, e deflagra r deslizamentos pontuais em encostas naturais e/ou taludes artificiais."
                 }
             ],
             "uf": "SC"
         }
     ],
     "bulletin": {
-        "date": "2026-12-13",
-        "published_at": "2026-12-13T03:14:00-03:00",
-        "title": "13/12/2026 - Previs\u00e3o de Riscos Geo-Hidrol\u00f3gicos",
-        "url": "https://www.gov.br/cemaden/pt-br/assuntos/riscos-geo-hidrologicos/13-12-2026-previsao-de-riscos-geo-hidrologicos-1"
+        "date": "2026-12-14",
+        "published_at": "2026-12-14T03:22:00-03:00",
+        "title": "14/12/2026 - Previs\u00e3o de Riscos Geo-Hidrol\u00f3gicos",
+        "url": "https://www.gov.br/cemaden/pt-br/assuntos/riscos-geo-hidrologicos/14-12-2026-previsao-de-riscos-geo-hidrologicos-2"
     },
-    "generated_at": "2026-12-13T17:58:00-03:00",
+    "generated_at": "2026-12-14T21:37:14-03:00",
     "schema_version": 1,
     "source": {
         "full_name": "Centro Nacional de Monitoramento e Alertas de Desastres Naturais",
