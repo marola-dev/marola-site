@@ -29,7 +29,7 @@ let
     let
       rel = lib.removePrefix (toString root + "/") (toString path);
     in
-    builtins.match "(front|site|nix)(/.*)?|scripts|scripts/(site_build.sh|front_build.sh|wind_refresh.py)" rel != null
+    builtins.match "(front|site|nix)(/.*)?|scripts|scripts/(site_build.sh|front_build.sh|wind_refresh.py|noaa_wave_refresh.py)" rel != null
     && builtins.match "front/(node_modules|dist|elm-stuff)(/.*)?" rel == null
     && builtins.match "site/dist(/.*)?" rel == null;
   src = lib.cleanSourceWith {
@@ -69,7 +69,7 @@ let
   server = haskell.lib.compose.justStaticExecutables hs.marola-server;
   tools = haskell.lib.compose.justStaticExecutables hs.marola-tools;
   # Only the GRIB command-line tools and definitions are needed at runtime.
-  windEccodes = eccodes.overrideAttrs (old: {
+  forecastEccodes = eccodes.overrideAttrs (old: {
     nativeBuildInputs = builtins.filter (tool: lib.getName tool != "gfortran-wrapper") old.nativeBuildInputs;
     cmakeFlags = old.cmakeFlags ++ [ "-DENABLE_FORTRAN=OFF" "-DENABLE_NETCDF=OFF" ];
     postInstall = (old.postInstall or "") + ''
@@ -135,9 +135,14 @@ stdenv.mkDerivation {
     install -Dm755 scripts/wind_refresh.py $out/libexec/marola-wind-refresh
     makeWrapper ${lib.getExe python3} "$out/bin/marola-wind-refresh" \
       --add-flags "$out/libexec/marola-wind-refresh" \
-      --prefix PATH : ${lib.makeBinPath [ windEccodes ]} \
+      --prefix PATH : ${lib.makeBinPath [ forecastEccodes ]} \
       --set-default SSL_CERT_FILE ${cacert}/etc/ssl/certs/ca-bundle.crt \
       --set PYTHONTZPATH ${tzdata}/share/zoneinfo
+    install -Dm755 scripts/noaa_wave_refresh.py $out/libexec/marola-noaa-wave-refresh
+    makeWrapper ${lib.getExe python3} "$out/bin/marola-noaa-wave-refresh" \
+      --add-flags "$out/libexec/marola-noaa-wave-refresh" \
+      --prefix PATH : ${lib.makeBinPath [ forecastEccodes ]} \
+      --set-default SSL_CERT_FILE ${cacert}/etc/ssl/certs/ca-bundle.crt
     cp -r dist $out/share/marola/dist
     runHook postInstall
   '';
@@ -145,6 +150,7 @@ stdenv.mkDerivation {
   passthru = {
     inherit pages server;
     windRefresh = true;
+    noaaWaveRefresh = true;
     wavePostgres = true;
   };
 

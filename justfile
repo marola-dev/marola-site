@@ -112,6 +112,7 @@ quality:
     just back-test
     python3 scripts/site_live_check.py --self-test
     python3 -m unittest discover -s scripts -p test_wind_refresh.py
+    python3 -m unittest discover -s scripts -p test_noaa_wave_refresh.py
     python3 scripts/i18n_bundle.py --self-test
     python3 scripts/news_build.py --self-test
     python3 scripts/members_build.py --self-test
