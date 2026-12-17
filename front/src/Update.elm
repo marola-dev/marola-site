@@ -17,7 +17,7 @@ import I18n
 import Language exposing (Language)
 import Layer exposing (Layer)
 import MapView
-import Model exposing (AlertsState(..), DayEntry, MapState(..), Model, Panel(..), PlatformsState(..), Status(..), TrailsFile(..), WaterwaysState(..), WaveRun, WaveState(..), WindState(..))
+import Model exposing (AlertsState(..), DayEntry, MapState(..), Model, Panel(..), PlatformsState(..), Status(..), TrailsFile(..), WaterwaysState(..), WaveFeed(..), WaveRun, WaveState(..), WindState(..))
 import Msg exposing (FetchError(..), Fold(..), Loaded(..), Msg(..))
 import Params exposing (Query)
 import Parse
@@ -150,11 +150,15 @@ waveFetch model =
             WavesReady run ->
                 let
                     pathPrefix =
-                        if model.layer == Layer.WavesOwn then
-                            "global/"
+                        case Model.waveFeed model.layer of
+                            Global ->
+                                "global/"
 
-                        else
-                            ""
+                            Noaa ->
+                                "noaa/"
+
+                            Regional ->
+                                ""
 
                     index name =
                         if name == "ww3-gpu" then
@@ -228,11 +232,15 @@ waveFetch model =
                 own ++ gfs ++ scores
 
             WavesPending ->
-                if model.layer == Layer.WavesOwn then
-                    [ FetchWaveFile "global/latest.json" ]
+                case Model.waveFeed model.layer of
+                    Global ->
+                        [ FetchWaveFile "global/latest.json" ]
 
-                else
-                    [ FetchWaveLatest ]
+                    Noaa ->
+                        [ FetchWaveFile "noaa/latest.json" ]
+
+                    Regional ->
+                        [ FetchWaveLatest ]
 
             WavesNoRun ->
                 []
@@ -767,32 +775,40 @@ windFetch model =
         ( model, [] )
 
 
-setWaveState : Bool -> WaveState -> Model -> Model
-setWaveState global state model =
-    if global then
-        { model | globalWaves = state }
+setWaveState : WaveFeed -> WaveState -> Model -> Model
+setWaveState feed state model =
+    case feed of
+        Global ->
+            { model | globalWaves = state }
 
-    else
-        { model | waves = state }
+        Noaa ->
+            { model | noaaWaves = state }
+
+        Regional ->
+            { model | waves = state }
 
 
-waveLatestLoaded : Bool -> Model -> Result FetchError WaveField.Latest -> ( Model, List Effect )
-waveLatestLoaded global model result =
+waveLatestLoaded : WaveFeed -> Model -> Result FetchError WaveField.Latest -> ( Model, List Effect )
+waveLatestLoaded feed model result =
     case result of
         Err _ ->
-            ( setWaveState global WavesNoRun model, [] )
+            ( setWaveState feed WavesNoRun model, [] )
 
         Ok latest ->
             let
                 models =
-                    if global then
-                        List.filter (\entry -> entry.model == "ww3-gpu" && entry.arm == "global-1deg") latest.models
+                    case feed of
+                        Global ->
+                            List.filter (\entry -> entry.model == "ww3-gpu" && entry.arm == "global-1deg") latest.models
 
-                    else
-                        latest.models
+                        Noaa ->
+                            List.filter (\entry -> entry.model == "gfs-wave" && entry.arm == "gsouth.0p25") latest.models
+
+                        Regional ->
+                            latest.models
 
                 state =
-                    if global && List.isEmpty models then
+                    if feed /= Regional && List.isEmpty models then
                         WavesNoRun
 
                     else
@@ -802,62 +818,74 @@ waveLatestLoaded global model result =
                             , ownStep = Nothing
                             , gfsIndex = Nothing
                             , gfsStep = Nothing
-                            , lead = 24
+                            , lead =
+                                if feed == Noaa then
+                                    6
+
+                                else
+                                    24
                             , scores = Nothing
                             , scoresMissing = False
                             }
 
                 next =
-                    setWaveState global state model
+                    setWaveState feed state model
             in
-            if global == (model.layer == Layer.WavesOwn) then
+            if feed == Model.waveFeed model.layer then
                 ( next, waveFetch next )
 
             else
                 ( next, [] )
 
 
-withRun : Bool -> Model -> (WaveRun -> WaveRun) -> Model
-withRun global model change =
-    case
-        if global then
-            model.globalWaves
-
-        else
-            model.waves
-    of
+withRun : WaveFeed -> Model -> (WaveRun -> WaveRun) -> Model
+withRun feed model change =
+    case Model.waveStateFor feed model of
         WavesReady run ->
-            setWaveState global (WavesReady (change run)) model
+            setWaveState feed (WavesReady (change run)) model
 
         _ ->
             model
 
 
+feedOfArm : String -> WaveFeed
+feedOfArm arm =
+    case arm of
+        "global" ->
+            Global
+
+        "noaa" ->
+            Noaa
+
+        _ ->
+            Regional
+
+
 waveIndexLoaded : Model -> String -> Result FetchError WaveField.Index -> ( Model, List Effect )
 waveIndexLoaded model arm result =
     let
-        global =
-            arm == "global"
+        feed =
+            feedOfArm arm
 
         loaded =
             Result.toMaybe result
 
         next =
-            if global && not (Maybe.withDefault False (Maybe.map (\index -> index.model == "ww3-gpu" && index.arm == "global-1deg" && WaveField.isGlobal index.grid) loaded)) then
-                setWaveState True WavesNoRun model
+            if feed == Global && not (Maybe.withDefault False (Maybe.map (\index -> index.model == "ww3-gpu" && index.arm == "global-1deg" && WaveField.isGlobal index.grid) loaded)) then
+                setWaveState Global WavesNoRun model
 
             else
-                withRun global
+                withRun feed
                     model
                     (\run ->
-                        if arm == "gfs" then
+                        if feed == Noaa || arm == "gfs" then
                             { run | gfsIndex = loaded }
 
                         else
                             { run | ownIndex = loaded }
                     )
     in
-    if loaded /= Nothing && global == (model.layer == Layer.WavesOwn) then
+    if loaded /= Nothing && feed == Model.waveFeed model.layer then
         ( next, waveFetch next )
 
     else
@@ -867,28 +895,32 @@ waveIndexLoaded model arm result =
 waveStepLoaded : Model -> String -> Result FetchError WaveField.Step -> ( Model, List Effect )
 waveStepLoaded model arm result =
     let
-        global =
-            arm == "global"
+        feed =
+            feedOfArm arm
 
         loaded =
             Result.toMaybe result
 
         next =
-            if global && not (Maybe.withDefault False (Maybe.map (\step -> WaveField.isGlobal step.grid) loaded)) then
-                setWaveState True WavesNoRun model
+            if feed == Global && not (Maybe.withDefault False (Maybe.map (\step -> WaveField.isGlobal step.grid) loaded)) then
+                setWaveState Global WavesNoRun model
 
             else
-                withRun global
+                withRun feed
                     model
                     (\run ->
-                        if arm == "gfs" then
-                            { run | gfsStep = loaded }
+                        if feed == Noaa || arm == "gfs" then
+                            if feed == Noaa && Maybe.map .leadH loaded /= Just run.lead then
+                                run
+
+                            else
+                                { run | gfsStep = loaded }
 
                         else
                             { run | ownStep = loaded }
                     )
     in
-    if loaded /= Nothing && global == (model.layer == Layer.WavesOwn) then
+    if loaded /= Nothing && feed == Model.waveFeed model.layer then
         sync next (waveFetch next ++ flowEffects next)
 
     else
@@ -899,17 +931,17 @@ waveScoresLoaded : Model -> Result FetchError WaveScores.Scores -> ( Model, List
 waveScoresLoaded model result =
     case result of
         Ok scores ->
-            ( withRun False model (\run -> { run | scores = Just scores, scoresMissing = False }), [] )
+            ( withRun Regional model (\run -> { run | scores = Just scores, scoresMissing = False }), [] )
 
         Err _ ->
-            ( withRun False model (\run -> { run | scoresMissing = True }), [] )
+            ( withRun Regional model (\run -> { run | scoresMissing = True }), [] )
 
 
 waveLeadPicked : Model -> Int -> ( Model, List Effect )
 waveLeadPicked model lead =
     let
         next =
-            withRun (model.layer == Layer.WavesOwn)
+            withRun (Model.waveFeed model.layer)
                 model
                 (\run -> { run | lead = max 0 lead, ownStep = Nothing, gfsStep = Nothing })
     in
@@ -1471,11 +1503,15 @@ init env =
       }
     , List.map FetchCatalog Language.all
         ++ (FetchAlerts :: FetchWaveLatest :: List.map FetchWaterways waterwayFiles)
-        ++ (if layer == Layer.WavesOwn then
-                [ FetchWaveFile "global/latest.json" ]
+        ++ (case Model.waveFeed layer of
+                Global ->
+                    [ FetchWaveFile "global/latest.json" ]
 
-            else
-                []
+                Noaa ->
+                    [ FetchWaveFile "noaa/latest.json" ]
+
+                Regional ->
+                    []
            )
         ++ wind
         ++ platformsEff
@@ -1593,10 +1629,13 @@ update message model =
                     ( model, [] )
 
         WaveLatestLoaded result ->
-            waveLatestLoaded False model result
+            waveLatestLoaded Regional model result
 
         WaveGlobalLatestLoaded result ->
-            waveLatestLoaded True model result
+            waveLatestLoaded Global model result
+
+        WaveNoaaLatestLoaded result ->
+            waveLatestLoaded Noaa model result
 
         WaveIndexLoaded arm result ->
             waveIndexLoaded model arm result

@@ -314,8 +314,9 @@ button[aria-pressed="true"] > .ic, button[aria-expanded="true"] > .ic { color: i
 .wave-dir.dir-nw .ic { transform: rotate(270deg); }
 .flowkey .wave-lead select { min-height: 24px; padding: 2px 6px; border: 1px solid var(--glass-line); border-radius: var(--r-inner);
   background: var(--surface); color: var(--ink); font: 400 var(--fs-11)/1.2 var(--mono); letter-spacing: var(--tr-mono); }
-.flowkey .wind-valid { display: grid; justify-content: stretch; }
-.flowkey .wind-valid select { width: 100%; min-width: 0; }
+.flowkey :is(.wind-valid, .wave-valid) { display: grid; justify-content: stretch; }
+.flowkey :is(.wind-valid, .wave-valid) select { width: 100%; min-width: 0; }
+.flowkey:has(.wave-lead.wave-valid) { width: 14rem; max-width: calc(100vw - 72px); }
 
 /* the fourth rail entry's scorecard: a table over the map, never a colour on it */
 .wave-scores { position: absolute; z-index: 1000; top: 50%; left: 50%; transform: translate(-50%, -50%);

@@ -89,9 +89,24 @@ leadSelector model run =
                             []
                        )
                 )
-                [ Html.text (leadLabel ref.leadH) ]
+                [ Html.text
+                    (if model.layer == Layer.WavesGfs then
+                        String.left 10 ref.validTime ++ " " ++ String.slice 11 16 ref.validTime ++ "Z (" ++ leadLabel ref.leadH ++ ")"
+
+                     else
+                        leadLabel ref.leadH
+                    )
+                ]
     in
-    Html.span [ attr "class" "wave-lead" ]
+    Html.span
+        [ attr "class"
+            (if model.layer == Layer.WavesGfs then
+                "wave-lead wave-valid"
+
+             else
+                "wave-lead"
+            )
+        ]
         [ Html.text (Words.t model "wave.key.lead")
         , Html.select
             [ attr "id" "wave-lead"

@@ -237,6 +237,9 @@ armOf path =
     if String.startsWith "global/" path then
         "global"
 
+    else if String.startsWith "noaa/" path then
+        "noaa"
+
     else if String.contains "/gfs-wave/" path then
         "gfs"
 
@@ -295,6 +298,9 @@ answered request result =
         WaveFile path ->
             if path == "global/latest.json" then
                 WaveGlobalLatestLoaded (decode WaveField.latestDecoder)
+
+            else if path == "noaa/latest.json" then
+                WaveNoaaLatestLoaded (decode WaveField.latestDecoder)
 
             else if String.endsWith "/scores.json" path then
                 WaveScoresLoaded (decode WaveScores.decoder)

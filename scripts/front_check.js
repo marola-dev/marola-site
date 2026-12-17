@@ -766,6 +766,13 @@ async function waveGfs() {
   ok(!!$('button[data-layer=waves-gfs] .noaa-badge') && !$('button[data-layer=waves-gfs] .logo-badge'), 'the NOAA entry wears the NOAA mark and no other');
   ok(map.sources['wave-ticks'] && map.sources['wave-ticks'].data.features.length > 0, 'NOAA GFS-Wave draws its own crest ticks');
   const key = $('#flowkeys').textContent;
+  ok(key.includes('2026-12-04 06Z') && !key.includes('2026-12-02'), 'the standalone NOAA layer uses its own cycle', key);
+  const lead = $('#wave-lead');
+  ok(lead.textContent.includes('2026-12-11 06:00Z (+168 h)'), 'the NOAA selector names the valid date at day seven');
+  lead.value = '168';
+  fire(lead, 'change');
+  await until(() => $('#flowkeys').textContent.includes('· +168 h'), 'the NOAA day-seven field');
+  ok(raw.some((url) => url.includes('/waves/noaa/') && url.endsWith('/step-168.json')), 'day seven is loaded from the standalone feed');
   ok(key.includes('NOAA GFS-Wave') && key.includes('WAVEWATCH III da NOAA') && key.includes('mesmo vento GFS'), 'the key names NOAA GFS-Wave and whose model it is', key);
   map.emit('click', { lngLat: { lng: -45, lat: -25 } });
   await sleep(40);
@@ -894,7 +901,24 @@ const SCENARIOS = {
   'minas-gerais': { search: '?area=minas-gerais', run: minasGerais },
   playlist: { search: '?area=floripa', run: playlist },
   'wave-own': { search: '?area=floripa&layer=waves-ww3', run: waveOwn },
-  'wave-gfs': { search: '?area=floripa&layer=waves-gfs', run: waveGfs },
+  'wave-gfs': { search: '?area=floripa&layer=waves-gfs', run: waveGfs, overrides: () => {
+    const base = 'waves/2026-12-02T00Z/gfs-wave/gsouth-0p25';
+    const run_init = '2026-12-04T06Z';
+    const index = `${run_init}/gfs-wave/gsouth.0p25/index.json`;
+    const steps = [
+      { lead_h: 6, valid_time: '2026-12-04T12:00:00Z', file: 'step-006.json' },
+      { lead_h: 168, valid_time: '2026-12-11T06:00:00Z', file: 'step-168.json' },
+    ];
+    const model = { model: 'gfs-wave', arm: 'gsouth.0p25', grid_label: '0.25° → 0.1°', index };
+    return {
+      'waves/noaa/latest.json': { schema: 1, run_init, generated: '2026-12-04T11:05:00Z', models: [model] },
+      [`waves/noaa/${index}`]: { ...distJson(`${base}/index.json`), ...model, run_init, cycle: '06Z', steps },
+      ...Object.fromEntries(steps.map((step) => [
+        `waves/noaa/${run_init}/gfs-wave/gsouth.0p25/${step.file}`,
+        { ...distJson(`${base}/step-024.json`), ...step },
+      ])),
+    };
+  } },
   'wave-diff': { search: '?area=floripa&layer=waves-diff', run: waveDiff },
   'wave-diff-forcing': { search: '?area=floripa&layer=waves-diff', run: waveDiffForcing, overrides: () => {
     const p = 'waves/2026-12-02T00Z/gfs-wave/gsouth-0p25/index.json';

@@ -1,4 +1,4 @@
-module Model exposing (AlertsState(..), DayEntry, MapState(..), Model, Panel(..), PlatformsState(..), Status(..), TrailsFile(..), WaterFileState(..), WaterwaysState(..), WaveRun, WaveState(..), WindState(..), beaches, initial, lagoonWater, trails, waterways, waveState)
+module Model exposing (AlertsState(..), DayEntry, MapState(..), Model, Panel(..), PlatformsState(..), Status(..), TrailsFile(..), WaterFileState(..), WaterwaysState(..), WaveFeed(..), WaveRun, WaveState(..), WindState(..), beaches, initial, lagoonWater, trails, waterways, waveFeed, waveState, waveStateFor)
 
 import Alerts
 import Area exposing (Area)
@@ -150,6 +150,7 @@ type alias Model =
     , windRequest : Bool
     , waves : WaveState
     , globalWaves : WaveState
+    , noaaWaves : WaveState
     , loreOpen : Bool
     , blurbOpen : Bool
     , sosOpen : Bool
@@ -227,6 +228,7 @@ initial loc path query reducedMotion =
     , windRequest = False
     , waves = WavesPending
     , globalWaves = WavesPending
+    , noaaWaves = WavesPending
     , loreOpen = False
     , blurbOpen = False
     , sosOpen = False
@@ -432,10 +434,38 @@ lagoonWater model =
             []
 
 
+type WaveFeed
+    = Regional
+    | Global
+    | Noaa
+
+
+waveFeed : Layer -> WaveFeed
+waveFeed layer =
+    case layer of
+        Layer.WavesOwn ->
+            Global
+
+        Layer.WavesGfs ->
+            Noaa
+
+        _ ->
+            Regional
+
+
+waveStateFor : WaveFeed -> Model -> WaveState
+waveStateFor feed model =
+    case feed of
+        Global ->
+            model.globalWaves
+
+        Noaa ->
+            model.noaaWaves
+
+        Regional ->
+            model.waves
+
+
 waveState : Model -> WaveState
 waveState model =
-    if model.layer == Layer.WavesOwn then
-        model.globalWaves
-
-    else
-        model.waves
+    waveStateFor (waveFeed model.layer) model

@@ -132,6 +132,22 @@ A wrong `MAROLA_PORT` or `MAROLA_STUDIES_QUOTA` stops the start with exit code 2
   is streamed to `MAROLA_STUDIES/.incoming`, hashed, checked and moved to `<sha256>.pdf`. It logs the study id and the
   account id, and never the title, the text, the file name or an address.
 
+## NOAA GFS-Wave
+
+The standalone NOAA map layer reads `/waves/noaa/latest.json`. On piabrota2, the
+`marola-noaa-wave-refresh.timer` starts at 02:00, 08:00, 14:00 and 20:00 in
+São Paulo (05, 11, 17 and 23 UTC), five hours after each NOAA model
+initialization. It runs `marola-noaa-wave-refresh --output /var/lib/marola-noaa-wave`
+from the installed package. The command downloads NOAA `gsouth.0p25` fields in
+three-hour steps from model initialization through +168 h and samples them
+onto the regional 0.1° grid.
+
+The service publishes a complete cycle by replacing `latest.json` atomically.
+Failed fetches leave the earlier cycle available and systemd retries. Nginx
+serves the generated files directly. Each refresh runs without a GitHub
+workflow, site build, deployment or approval. The difference and scorecard
+continue to read the paired comparison feed at `/waves/latest.json`.
+
 ## The studies and their backup
 
 Size the disk for `MAROLA_STUDIES_QUOTA` (2 GiB by default) plus the database. A study is a row in `marola.db`
