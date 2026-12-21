@@ -124,35 +124,26 @@ have IMA/SC files; Paraná has an IAT/PR file:
 | `schema` | The number 1 |
 | `area` | The area id |
 | `source` | The agency: `IMA/SC` or `IAT/PR` |
-| `sampled_on` | The snapshot's latest collection day. The key's line under the rail prints it, so a dot never reads as today's |
-| `season` | Optional. The season the bulletin belongs to (`2025/2026` for Paraná); the key prints it before the day, so an off-season file reads as the season's last bulletin |
-| `next_bulletin` | Optional. The next bulletin's day, when the agency has announced it (Paraná's is 18 December 2026). The key prints it under the sampling day, so an old file reads as old, not as today's |
+| `sampled_on` | The snapshot's latest collection day, or the bulletin date for IAT/PR where the map does not publish individual collection dates. The key under the rail prints it |
+| `season` | Optional. The season the bulletin belongs to (`2026/2027` for Paraná); the key prints it before the day, so an off-season file reads as the season's last bulletin |
+| `next_bulletin` | Optional. The next bulletin's day, when the agency has announced it (Paraná's is 25 December 2026). The key prints it under the sampling day, so an old file reads as old, not as today's |
 | `note` | Source and context for whoever refreshes it |
 | `points` | `{point, location, lat, lon, condition, sampled_on, enterococci_per_100ml, rain}`, the board's own point shape (`proper`, `improper`, `unknown`); `unknown` means IMA has suspended that point |
 
-The Florianópolis and Complexo Lagunar files are copies of IMA/SC's official map data, refreshed
-from `https://balneabilidade.ima.sc.gov.br/relatorio/mapa`. The December 4, 2026 snapshot has 85
-Florianópolis points and 32 points from Garopaba, Imbituba, Laguna, Jaguaruna, Paulo Lopes and
-Palhoça. Every point retains the last collection date supplied by IMA; suspended points are
-unclassified. This map endpoint does not publish enterococci counts. These files are snapshots, not
-live data, and no job refreshes them. Refresh them from IMA's map and review the conditions before
-committing an update.
+The Florianópolis and Complexo Lagunar snapshots come from the
+[official IMA/SC map](https://balneabilidade.ima.sc.gov.br/relatorio/mapa). The December 21,
+2026 refresh has 85 Florianópolis points and 31 points from Garopaba, Imbituba, Laguna,
+Jaguaruna, Paulo Lopes and Palhoça. The latest collections are from December 16. Each point
+retains its own collection date, and suspended points are unclassified. The map endpoint does
+not publish enterococci counts. Refresh the snapshots from the map and review the conditions
+before committing an update.
 
-The Paraná file is a copy of IAT/PR's *Balneabilidade Atual* service
-(<https://geopr.iat.pr.gov.br/server/rest/services/Geoprocessamento/balneabilidade/FeatureServer/0>,
-the layer the agency's own map reads), taken on 26 November 2026: 76 points, 22 of them `improper`.
-59 are in the Litoral, from the Ilha do Mel to Guaratuba and the rivers of Morretes and Antonina; 16
-are in the Costa Oeste, the river and Itaipu-lake beaches of the west; 1 is in the
-Norte, on the Rio Paranapanema at Primeiro de Maio. Curitiba, the Campos Gerais and the rest of the
-interior have no IAT balneability point, so the file does not invent one. The service's last complete
-week is the 9th bulletin of the 2025/2026 season (samples from 12 January to 9 February 2026,
-published for the week of 13–19 February); the 2026/2027 season's first bulletin is due on 18 December
-2026, and it replaces the file. The service lists 10 river-mouth points that the printed bulletin
-does not; they are in the file too, because the agency samples them. The IAT uses *E. coli* and
-publishes no count in the bulletin, so `enterococci_per_100ml` is null for every point. The `source` is
-`IAT/PR`; the key under the layer prints that name and the sampling day, not "today". The file is the
-page's fallback: it draws these points whether or not the board's provider matches any of them, and
-the map draws each sample once.
+The Paraná snapshot uses the [IAT/PR Boletins de Balneabilidade layer](https://geopr.iat.pr.gov.br/server/rest/services/Boletins_Balneabilidade/FeatureServer/0)
+for its December 18 bulletin, the first of the 2026/2027 season. The layer has 76 points
+(59 Litoral, 16 Costa Oeste, 1 Norte), 16 of them classified as `improper`. It includes ten
+coastal river-mouth points beyond the 66 points in the printed bulletin. The map date is the
+bulletin date. The IAT uses *E. coli* and publishes no count in the layer, so
+`enterococci_per_100ml` is null. IAT's map lists December 25 as the next bulletin date.
 
 Minas Gerais has no file: IGAM, the state's water agency, publishes ambient water-quality data and
 its open-data portal has no bathing-water dataset, but no per-point bulletin classifies a beach as
