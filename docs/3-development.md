@@ -189,6 +189,14 @@ link answers 200, `security.txt` has not expired),
 separate from the box's build on purpose: a red run here means upstream data is missing (a bulletin
 gone stale, a provider down), not that the build is broken, so it must never block a deploy.
 
+The water-quality freshness workflow runs on Mondays at 10:15 Brasília time. Run the same
+check with `python3 scripts/site_live_check.py --water-freshness`. It checks the latest dated
+classification per area using the published snapshots for Florianópolis, Complexo Lagunar and
+Paraná and the live boards for Rio and Salvador. The limits are 14 days, or 40 days for IMA/SC
+from April through September. Paraná uses its announced next bulletin date when present, with a
+14-day age limit during December–February. Minas Gerais has no configured bathing-water bulletin.
+The weekly run fails on stale or missing data and reports the affected areas in its log.
+
 ## i18n bundling
 
 `site/i18n/*.json` (`pt-BR` is the source locale, `en` is translated, `x-pseudo` is generated,

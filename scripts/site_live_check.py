@@ -11,6 +11,7 @@ about HTTP 200s.
 
     scripts/site_live_check.py                     # check https://marola.dev
     scripts/site_live_check.py --base http://localhost:8000
+    scripts/site_live_check.py --water-freshness   # weekly bathing-water check
     scripts/site_live_check.py --self-test
 
 It also reads the crawl files (#182, #36): robots.txt names the sitemap, every sitemap <loc> and
@@ -27,6 +28,7 @@ import sys
 import urllib.error
 import urllib.request
 from xml.etree import ElementTree
+from zoneinfo import ZoneInfo
 
 DEFAULT_BASE = "https://marola.dev"
 SCHEMAS = {1, 2}
@@ -189,6 +191,61 @@ def check_site(base: str, get=fetch) -> list[str]:
     return bad
 
 
+def check_water_freshness(base: str, get=fetch, today: dt.date | None = None) -> list[str]:
+    """Check the latest classified sample in each published bathing-water feed."""
+    today = today or dt.datetime.now(ZoneInfo("America/Sao_Paulo")).date()
+    bad = []
+
+    for area in ("floripa", "complexo-lagunar", "parana", "rio", "salvador"):
+        try:
+            due = None
+            if area in ("rio", "salvador"):
+                latest = get(f"{base}/data/{area}/latest.json")
+                first_board = latest["days"][0]["file"]
+                board = get(f"{base}/data/{area}/{first_board}")
+                points = [
+                    p
+                    for beach in board["beaches"]
+                    for p in (beach.get("water") or {}).get("points", [])
+                ]
+            else:
+                snapshot = get(f"{base}/data/water/{area}.json")
+                points = snapshot["points"]
+                if area == "parana" and snapshot.get("next_bulletin"):
+                    due = dt.date.fromisoformat(snapshot["next_bulletin"])
+            dates = [
+                dt.date.fromisoformat(p["sampled_on"])
+                for p in points
+                if p.get("sampled_on") and p.get("condition") != "unknown"
+            ]
+        except Exception as e:  # noqa: BLE001 - report the failed feed and continue with the others
+            bad.append(f"{area}: cannot read water-quality samples: {e}")
+            continue
+
+        if not dates:
+            bad.append(f"{area}: no dated water-quality samples")
+            continue
+
+        sampled = max(dates)
+        age = (today - sampled).days
+        limit = 40 if area in ("floripa", "complexo-lagunar") and 4 <= today.month <= 9 else 14
+        if age < 0:
+            bad.append(f"{area}: latest classified sample {sampled} is in the future")
+        elif due and today > due and sampled < due:
+            bad.append(
+                f"{area}: latest classified sample {sampled} predates the bulletin due {due}"
+            )
+        elif area == "parana" and (due and today <= due or today.month not in (12, 1, 2)):
+            # IAT publishes seasonally. An announced date overrides the age check until it passes.
+            continue
+        elif age > limit:
+            bad.append(
+                f"{area}: latest classified sample {sampled} is {age} days old (limit {limit})"
+            )
+
+    return bad
+
+
 def self_test() -> int:
     fails = 0
 
@@ -343,6 +400,59 @@ def self_test() -> int:
         "security.txt missing fails",
     )
 
+    today = dt.date(2026, 12, 21)
+    fixture = {
+        "/data/water/floripa.json": {"points": [{"sampled_on": "2026-12-16"}]},
+        "/data/water/complexo-lagunar.json": {"points": [{"sampled_on": "2026-12-02"}]},
+        "/data/water/parana.json": {
+            "points": [{"sampled_on": "2026-02-09"}],
+            "next_bulletin": "2026-12-18",
+        },
+    }
+    for area in ("rio", "salvador"):
+        fixture[f"/data/{area}/latest.json"] = {"days": [{"file": "today.json"}]}
+        fixture[f"/data/{area}/today.json"] = {
+            "beaches": [{"water": {"points": [{"sampled_on": "2026-12-14"}]}}]
+        }
+
+    def water_fixture(url):
+        return fixture[url.removeprefix(base)]
+
+    ok(
+        check_water_freshness(base, water_fixture, today),
+        [
+            "complexo-lagunar: latest classified sample 2026-12-02 is 19 days old (limit 14)",
+            "parana: latest classified sample 2026-02-09 predates the bulletin due 2026-12-18",
+        ],
+        "weekly check detects an old IMA snapshot and a missed IAT bulletin",
+    )
+    fixture["/data/water/floripa.json"] = {
+        "points": [
+            {"sampled_on": "2026-07-01"},
+            {"sampled_on": "2026-07-23", "condition": "unknown"},
+        ]
+    }
+    fixture["/data/water/complexo-lagunar.json"] = {"points": [{"sampled_on": "2026-07-02"}]}
+    for area in ("rio", "salvador"):
+        fixture[f"/data/{area}/today.json"] = {
+            "beaches": [{"water": {"points": [{"sampled_on": "2026-07-20"}]}}]
+        }
+    ok(
+        check_water_freshness(base, water_fixture, dt.date(2026, 7, 25)),
+        [],
+        "monthly IMA sampling and Paraná's off-season pass",
+    )
+    fixture["/data/water/floripa.json"]["points"][0]["sampled_on"] = "2026-06-01"
+    fixture["/data/rio/today.json"]["beaches"] = []
+    ok(
+        check_water_freshness(base, water_fixture, dt.date(2026, 7, 25)),
+        [
+            "floripa: latest classified sample 2026-06-01 is 54 days old (limit 40)",
+            "rio: no dated water-quality samples",
+        ],
+        "suspended points cannot hide stale data and missing board samples fail",
+    )
+
     if fails:
         print(f"site_live_check self-test: {fails} failure(s)", file=sys.stderr)
         return 1
@@ -354,11 +464,16 @@ def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--base", default=DEFAULT_BASE)
     ap.add_argument("--self-test", action="store_true")
+    ap.add_argument("--water-freshness", action="store_true")
     args = ap.parse_args(argv)
     if args.self_test:
         return self_test()
 
-    bad = check_site(args.base.rstrip("/")) + check_meta(args.base.rstrip("/"))
+    base = args.base.rstrip("/")
+    if args.water_freshness:
+        bad = check_water_freshness(base)
+    else:
+        bad = check_site(base) + check_meta(base)
     if not bad:
         print(f"site_live_check: {args.base} ok")
         return 0
