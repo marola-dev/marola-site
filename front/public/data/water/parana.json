@@ -2,10 +2,10 @@
  "schema": 1,
  "area": "parana",
  "source": "IAT/PR",
- "sampled_on": "2026-02-09",
- "season": "2025/2026",
- "next_bulletin": "2026-12-18",
- "note": "Pontos de coleta do IAT/PR no Paraná, copiados do serviço Balneabilidade Atual (geopr.iat.pr.gov.br) em 26 de novembro de 2026. O serviço traz 76 pontos: 59 no Litoral, 16 na Costa Oeste (as praias de rio e do lago de Itaipu, no oeste do estado) e 1 no Norte (Rio Paranapanema, em Primeiro de Maio); 22 estão impróprios. A última semana completa do serviço é a 9ª do boletim da temporada 2025/2026: amostras de 12 de janeiro a 9 de fevereiro de 2026 e boletim da semana de 13 a 19 de fevereiro. O IAT usa E. coli como indicador e não publica a contagem no boletim; o serviço traz os 10 pontos de foz de rio do Litoral que o boletim impresso não lista. Curitiba, os Campos Gerais e o interior não têm ponto de balneabilidade do IAT: o serviço cobre só o Litoral, a Costa Oeste e o Norte. O primeiro boletim da temporada 2026/2027 sai em 18 de dezembro de 2026 e substitui este arquivo; ele é uma cópia, não dado ao vivo.",
+ "sampled_on": "2026-12-18",
+ "season": "2026/2027",
+ "next_bulletin": "2026-12-25",
+ "note": "Primeiro boletim da temporada 2026/2027, publicado em 18 de dezembro de 2026, conforme o serviço Boletins de Balneabilidade do IAT/PR. A data é a do boletim, pois o mapa não divulga a data de coleta de cada ponto. Dos 76 pontos no mapa, 60 estão próprios e 16 impróprios. O mapa inclui dez pontos de foz de rio além dos 66 pontos do boletim impresso. O IAT usa E. coli e não publica contagens no mapa.",
  "points": [
   {
    "point": "AT02",
@@ -13,7 +13,7 @@
    "lat": -25.34642,
    "lon": -48.76812,
    "condition": "proper",
-   "sampled_on": "2026-02-09",
+   "sampled_on": "2026-12-18",
    "enterococci_per_100ml": null,
    "rain": null
   },
@@ -22,8 +22,8 @@
    "location": "Rio Nhundiaquara",
    "lat": -25.43335,
    "lon": -48.87338,
-   "condition": "improper",
-   "sampled_on": "2026-02-09",
+   "condition": "proper",
+   "sampled_on": "2026-12-18",
    "enterococci_per_100ml": null,
    "rain": null
   },
@@ -33,7 +33,7 @@
    "lat": -25.45125,
    "lon": -48.68476,
    "condition": "improper",
-   "sampled_on": "2026-02-09",
+   "sampled_on": "2026-12-18",
    "enterococci_per_100ml": null,
    "rain": null
   },
@@ -43,7 +43,7 @@
    "lat": -25.47542,
    "lon": -48.83303,
    "condition": "improper",
-   "sampled_on": "2026-02-09",
+   "sampled_on": "2026-12-18",
    "enterococci_per_100ml": null,
    "rain": null
   },
@@ -53,7 +53,7 @@
    "lat": -25.48722,
    "lon": -48.82728,
    "condition": "improper",
-   "sampled_on": "2026-02-09",
+   "sampled_on": "2026-12-18",
    "enterococci_per_100ml": null,
    "rain": null
   },
@@ -63,7 +63,7 @@
    "lat": -25.54039,
    "lon": -48.30247,
    "condition": "proper",
-   "sampled_on": "2026-02-09",
+   "sampled_on": "2026-12-18",
    "enterococci_per_100ml": null,
    "rain": null
   },
@@ -73,7 +73,7 @@
    "lat": -25.54188,
    "lon": -48.29257,
    "condition": "proper",
-   "sampled_on": "2026-02-09",
+   "sampled_on": "2026-12-18",
    "enterococci_per_100ml": null,
    "rain": null
   },
@@ -83,7 +83,7 @@
    "lat": -25.54692,
    "lon": -48.29421,
    "condition": "proper",
-   "sampled_on": "2026-02-09",
+   "sampled_on": "2026-12-18",
    "enterococci_per_100ml": null,
    "rain": null
   },
@@ -93,7 +93,7 @@
    "lat": -25.56418,
    "lon": -48.31719,
    "condition": "proper",
-   "sampled_on": "2026-02-09",
+   "sampled_on": "2026-12-18",
    "enterococci_per_100ml": null,
    "rain": null
   },
@@ -102,8 +102,8 @@
    "location": "Encantadas (Baía)",
    "lat": -25.56724,
    "lon": -48.31558,
-   "condition": "improper",
-   "sampled_on": "2026-02-09",
+   "condition": "proper",
+   "sampled_on": "2026-12-18",
    "enterococci_per_100ml": null,
    "rain": null
   },
@@ -113,7 +113,7 @@
    "lat": -25.57163,
    "lon": -48.3069,
    "condition": "proper",
-   "sampled_on": "2026-02-09",
+   "sampled_on": "2026-12-18",
    "enterococci_per_100ml": null,
    "rain": null
   },
@@ -123,7 +123,7 @@
    "lat": -25.57678,
    "lon": -48.34889,
    "condition": "proper",
-   "sampled_on": "2026-02-09",
+   "sampled_on": "2026-12-18",
    "enterococci_per_100ml": null,
    "rain": null
   },
@@ -133,7 +133,7 @@
    "lat": -25.59934,
    "lon": -48.38557,
    "condition": "proper",
-   "sampled_on": "2026-02-09",
+   "sampled_on": "2026-12-18",
    "enterococci_per_100ml": null,
    "rain": null
   },
@@ -143,7 +143,7 @@
    "lat": -25.62638,
    "lon": -48.41862,
    "condition": "proper",
-   "sampled_on": "2026-02-09",
+   "sampled_on": "2026-12-18",
    "enterococci_per_100ml": null,
    "rain": null
   },
@@ -153,7 +153,7 @@
    "lat": -25.62955,
    "lon": -48.42126,
    "condition": "proper",
-   "sampled_on": "2026-02-09",
+   "sampled_on": "2026-12-18",
    "enterococci_per_100ml": null,
    "rain": null
   },
@@ -163,7 +163,7 @@
    "lat": -25.63379,
    "lon": -48.42465,
    "condition": "proper",
-   "sampled_on": "2026-02-09",
+   "sampled_on": "2026-12-18",
    "enterococci_per_100ml": null,
    "rain": null
   },
@@ -173,7 +173,7 @@
    "lat": -25.63859,
    "lon": -48.42876,
    "condition": "improper",
-   "sampled_on": "2026-02-09",
+   "sampled_on": "2026-12-18",
    "enterococci_per_100ml": null,
    "rain": null
   },
@@ -182,8 +182,8 @@
    "location": "Balneário Olho d'Água",
    "lat": -25.63997,
    "lon": -48.43005,
-   "condition": "improper",
-   "sampled_on": "2026-02-09",
+   "condition": "proper",
+   "sampled_on": "2026-12-18",
    "enterococci_per_100ml": null,
    "rain": null
   },
@@ -193,7 +193,7 @@
    "lat": -25.65535,
    "lon": -48.44097,
    "condition": "proper",
-   "sampled_on": "2026-02-09",
+   "sampled_on": "2026-12-18",
    "enterococci_per_100ml": null,
    "rain": null
   },
@@ -203,7 +203,7 @@
    "lat": -25.65715,
    "lon": -48.44202,
    "condition": "proper",
-   "sampled_on": "2026-02-09",
+   "sampled_on": "2026-12-18",
    "enterococci_per_100ml": null,
    "rain": null
   },
@@ -213,7 +213,7 @@
    "lat": -25.6777,
    "lon": -48.45491,
    "condition": "proper",
-   "sampled_on": "2026-02-09",
+   "sampled_on": "2026-12-18",
    "enterococci_per_100ml": null,
    "rain": null
   },
@@ -223,7 +223,7 @@
    "lat": -25.69929,
    "lon": -48.46894,
    "condition": "proper",
-   "sampled_on": "2026-02-09",
+   "sampled_on": "2026-12-18",
    "enterococci_per_100ml": null,
    "rain": null
   },
@@ -233,7 +233,7 @@
    "lat": -25.70402,
    "lon": -48.47182,
    "condition": "proper",
-   "sampled_on": "2026-02-09",
+   "sampled_on": "2026-12-18",
    "enterococci_per_100ml": null,
    "rain": null
   },
@@ -243,7 +243,7 @@
    "lat": -25.72058,
    "lon": -48.48179,
    "condition": "proper",
-   "sampled_on": "2026-02-09",
+   "sampled_on": "2026-12-18",
    "enterococci_per_100ml": null,
    "rain": null
   },
@@ -253,7 +253,7 @@
    "lat": -25.73351,
    "lon": -48.49005,
    "condition": "proper",
-   "sampled_on": "2026-02-09",
+   "sampled_on": "2026-12-18",
    "enterococci_per_100ml": null,
    "rain": null
   },
@@ -263,7 +263,7 @@
    "lat": -25.75525,
    "lon": -48.50266,
    "condition": "proper",
-   "sampled_on": "2026-02-09",
+   "sampled_on": "2026-12-18",
    "enterococci_per_100ml": null,
    "rain": null
   },
@@ -273,7 +273,7 @@
    "lat": -25.76795,
    "lon": -48.5096,
    "condition": "proper",
-   "sampled_on": "2026-02-09",
+   "sampled_on": "2026-12-18",
    "enterococci_per_100ml": null,
    "rain": null
   },
@@ -283,7 +283,7 @@
    "lat": -25.77949,
    "lon": -48.51546,
    "condition": "proper",
-   "sampled_on": "2026-02-09",
+   "sampled_on": "2026-12-18",
    "enterococci_per_100ml": null,
    "rain": null
   },
@@ -293,7 +293,7 @@
    "lat": -25.79028,
    "lon": -48.52109,
    "condition": "proper",
-   "sampled_on": "2026-02-09",
+   "sampled_on": "2026-12-18",
    "enterococci_per_100ml": null,
    "rain": null
   },
@@ -302,8 +302,8 @@
    "location": "Balneário Riviera",
    "lat": -25.79752,
    "lon": -48.52482,
-   "condition": "improper",
-   "sampled_on": "2026-02-09",
+   "condition": "proper",
+   "sampled_on": "2026-12-18",
    "enterococci_per_100ml": null,
    "rain": null
   },
@@ -313,7 +313,7 @@
    "lat": -25.80956,
    "lon": -48.53091,
    "condition": "improper",
-   "sampled_on": "2026-02-09",
+   "sampled_on": "2026-12-18",
    "enterococci_per_100ml": null,
    "rain": null
   },
@@ -323,7 +323,7 @@
    "lat": -25.81252,
    "lon": -48.53197,
    "condition": "improper",
-   "sampled_on": "2026-02-09",
+   "sampled_on": "2026-12-18",
    "enterococci_per_100ml": null,
    "rain": null
   },
@@ -333,7 +333,7 @@
    "lat": -25.81659,
    "lon": -48.53177,
    "condition": "proper",
-   "sampled_on": "2026-02-09",
+   "sampled_on": "2026-12-18",
    "enterococci_per_100ml": null,
    "rain": null
   },
@@ -343,7 +343,7 @@
    "lat": -25.82492,
    "lon": -48.53277,
    "condition": "proper",
-   "sampled_on": "2026-02-09",
+   "sampled_on": "2026-12-18",
    "enterococci_per_100ml": null,
    "rain": null
   },
@@ -353,7 +353,7 @@
    "lat": -25.83279,
    "lon": -48.53597,
    "condition": "improper",
-   "sampled_on": "2026-02-09",
+   "sampled_on": "2026-12-18",
    "enterococci_per_100ml": null,
    "rain": null
   },
@@ -363,7 +363,7 @@
    "lat": -25.83517,
    "lon": -48.53646,
    "condition": "proper",
-   "sampled_on": "2026-02-09",
+   "sampled_on": "2026-12-18",
    "enterococci_per_100ml": null,
    "rain": null
   },
@@ -373,7 +373,7 @@
    "lat": -25.83702,
    "lon": -48.53681,
    "condition": "proper",
-   "sampled_on": "2026-02-09",
+   "sampled_on": "2026-12-18",
    "enterococci_per_100ml": null,
    "rain": null
   },
@@ -383,7 +383,7 @@
    "lat": -25.84247,
    "lon": -48.53774,
    "condition": "proper",
-   "sampled_on": "2026-02-09",
+   "sampled_on": "2026-12-18",
    "enterococci_per_100ml": null,
    "rain": null
   },
@@ -393,7 +393,7 @@
    "lat": -25.84786,
    "lon": -48.54173,
    "condition": "proper",
-   "sampled_on": "2026-02-09",
+   "sampled_on": "2026-12-18",
    "enterococci_per_100ml": null,
    "rain": null
   },
@@ -403,7 +403,7 @@
    "lat": -25.85348,
    "lon": -48.55947,
    "condition": "proper",
-   "sampled_on": "2026-02-09",
+   "sampled_on": "2026-12-18",
    "enterococci_per_100ml": null,
    "rain": null
   },
@@ -413,7 +413,7 @@
    "lat": -25.86292,
    "lon": -48.56529,
    "condition": "proper",
-   "sampled_on": "2026-02-09",
+   "sampled_on": "2026-12-18",
    "enterococci_per_100ml": null,
    "rain": null
   },
@@ -423,7 +423,7 @@
    "lat": -25.86679,
    "lon": -48.5632,
    "condition": "proper",
-   "sampled_on": "2026-02-09",
+   "sampled_on": "2026-12-18",
    "enterococci_per_100ml": null,
    "rain": null
   },
@@ -433,7 +433,7 @@
    "lat": -25.87265,
    "lon": -48.56441,
    "condition": "proper",
-   "sampled_on": "2026-02-09",
+   "sampled_on": "2026-12-18",
    "enterococci_per_100ml": null,
    "rain": null
   },
@@ -443,7 +443,7 @@
    "lat": -25.87803,
    "lon": -48.56704,
    "condition": "proper",
-   "sampled_on": "2026-02-09",
+   "sampled_on": "2026-12-18",
    "enterococci_per_100ml": null,
    "rain": null
   },
@@ -453,7 +453,7 @@
    "lat": -25.88024,
    "lon": -48.56806,
    "condition": "proper",
-   "sampled_on": "2026-02-09",
+   "sampled_on": "2026-12-18",
    "enterococci_per_100ml": null,
    "rain": null
   },
@@ -462,8 +462,8 @@
    "location": "Guaratuba",
    "lat": -25.88511,
    "lon": -48.56829,
-   "condition": "improper",
-   "sampled_on": "2026-02-09",
+   "condition": "proper",
+   "sampled_on": "2026-12-18",
    "enterococci_per_100ml": null,
    "rain": null
   },
@@ -473,7 +473,7 @@
    "lat": -25.88796,
    "lon": -48.5672,
    "condition": "improper",
-   "sampled_on": "2026-02-09",
+   "sampled_on": "2026-12-18",
    "enterococci_per_100ml": null,
    "rain": null
   },
@@ -483,7 +483,7 @@
    "lat": -25.88943,
    "lon": -48.56308,
    "condition": "proper",
-   "sampled_on": "2026-02-09",
+   "sampled_on": "2026-12-18",
    "enterococci_per_100ml": null,
    "rain": null
   },
@@ -493,7 +493,7 @@
    "lat": -25.89261,
    "lon": -48.56216,
    "condition": "proper",
-   "sampled_on": "2026-02-09",
+   "sampled_on": "2026-12-18",
    "enterococci_per_100ml": null,
    "rain": null
   },
@@ -503,7 +503,7 @@
    "lat": -25.89721,
    "lon": -48.56453,
    "condition": "improper",
-   "sampled_on": "2026-02-09",
+   "sampled_on": "2026-12-18",
    "enterococci_per_100ml": null,
    "rain": null
   },
@@ -513,7 +513,7 @@
    "lat": -25.89981,
    "lon": -48.56613,
    "condition": "improper",
-   "sampled_on": "2026-02-09",
+   "sampled_on": "2026-12-18",
    "enterococci_per_100ml": null,
    "rain": null
   },
@@ -523,7 +523,7 @@
    "lat": -25.904,
    "lon": -48.56844,
    "condition": "proper",
-   "sampled_on": "2026-02-09",
+   "sampled_on": "2026-12-18",
    "enterococci_per_100ml": null,
    "rain": null
   },
@@ -533,7 +533,7 @@
    "lat": -25.91093,
    "lon": -48.572,
    "condition": "improper",
-   "sampled_on": "2026-02-09",
+   "sampled_on": "2026-12-18",
    "enterococci_per_100ml": null,
    "rain": null
   },
@@ -543,7 +543,7 @@
    "lat": -25.91288,
    "lon": -48.57287,
    "condition": "proper",
-   "sampled_on": "2026-02-09",
+   "sampled_on": "2026-12-18",
    "enterococci_per_100ml": null,
    "rain": null
   },
@@ -553,7 +553,7 @@
    "lat": -25.92541,
    "lon": -48.57855,
    "condition": "improper",
-   "sampled_on": "2026-02-09",
+   "sampled_on": "2026-12-18",
    "enterococci_per_100ml": null,
    "rain": null
   },
@@ -563,7 +563,7 @@
    "lat": -25.93065,
    "lon": -48.58098,
    "condition": "proper",
-   "sampled_on": "2026-02-09",
+   "sampled_on": "2026-12-18",
    "enterococci_per_100ml": null,
    "rain": null
   },
@@ -573,7 +573,7 @@
    "lat": -25.93269,
    "lon": -48.5817,
    "condition": "improper",
-   "sampled_on": "2026-02-09",
+   "sampled_on": "2026-12-18",
    "enterococci_per_100ml": null,
    "rain": null
   },
@@ -583,7 +583,7 @@
    "lat": -25.96744,
    "lon": -48.59412,
    "condition": "proper",
-   "sampled_on": "2026-02-09",
+   "sampled_on": "2026-12-18",
    "enterococci_per_100ml": null,
    "rain": null
   },
@@ -593,7 +593,7 @@
    "lat": -25.97484,
    "lon": -48.59518,
    "condition": "improper",
-   "sampled_on": "2026-02-09",
+   "sampled_on": "2026-12-18",
    "enterococci_per_100ml": null,
    "rain": null
   },
@@ -603,7 +603,7 @@
    "lat": -25.44403,
    "lon": -54.50282,
    "condition": "proper",
-   "sampled_on": "2026-02-09",
+   "sampled_on": "2026-12-18",
    "enterococci_per_100ml": null,
    "rain": null
   },
@@ -613,7 +613,7 @@
    "lat": -24.49163,
    "lon": -54.31631,
    "condition": "proper",
-   "sampled_on": "2026-02-09",
+   "sampled_on": "2026-12-18",
    "enterococci_per_100ml": null,
    "rain": null
   },
@@ -623,7 +623,7 @@
    "lat": -24.83939,
    "lon": -54.33628,
    "condition": "proper",
-   "sampled_on": "2026-02-09",
+   "sampled_on": "2026-12-18",
    "enterococci_per_100ml": null,
    "rain": null
   },
@@ -633,7 +633,7 @@
    "lat": -25.44455,
    "lon": -54.50438,
    "condition": "proper",
-   "sampled_on": "2026-02-09",
+   "sampled_on": "2026-12-18",
    "enterococci_per_100ml": null,
    "rain": null
   },
@@ -643,7 +643,7 @@
    "lat": -25.36609,
    "lon": -54.50191,
    "condition": "proper",
-   "sampled_on": "2026-02-09",
+   "sampled_on": "2026-12-18",
    "enterococci_per_100ml": null,
    "rain": null
   },
@@ -653,7 +653,7 @@
    "lat": -24.8382,
    "lon": -54.3346,
    "condition": "proper",
-   "sampled_on": "2026-02-09",
+   "sampled_on": "2026-12-18",
    "enterococci_per_100ml": null,
    "rain": null
   },
@@ -663,7 +663,7 @@
    "lat": -22.84704,
    "lon": -51.00468,
    "condition": "proper",
-   "sampled_on": "2026-02-09",
+   "sampled_on": "2026-12-18",
    "enterococci_per_100ml": null,
    "rain": null
   },
@@ -673,7 +673,7 @@
    "lat": -25.36531,
    "lon": -54.50163,
    "condition": "proper",
-   "sampled_on": "2026-02-09",
+   "sampled_on": "2026-12-18",
    "enterococci_per_100ml": null,
    "rain": null
   },
@@ -683,7 +683,7 @@
    "lat": -24.83652,
    "lon": -54.33437,
    "condition": "proper",
-   "sampled_on": "2026-02-09",
+   "sampled_on": "2026-12-18",
    "enterococci_per_100ml": null,
    "rain": null
   },
@@ -693,7 +693,7 @@
    "lat": -25.36461,
    "lon": -54.50138,
    "condition": "proper",
-   "sampled_on": "2026-02-09",
+   "sampled_on": "2026-12-18",
    "enterococci_per_100ml": null,
    "rain": null
   },
@@ -702,8 +702,8 @@
    "location": "São Miguel do Iguaçu",
    "lat": -25.2329,
    "lon": -54.22984,
-   "condition": "proper",
-   "sampled_on": "2026-02-09",
+   "condition": "improper",
+   "sampled_on": "2026-12-18",
    "enterococci_per_100ml": null,
    "rain": null
   },
@@ -713,7 +713,7 @@
    "lat": -25.04712,
    "lon": -54.344,
    "condition": "proper",
-   "sampled_on": "2026-02-09",
+   "sampled_on": "2026-12-18",
    "enterococci_per_100ml": null,
    "rain": null
   },
@@ -722,8 +722,8 @@
    "location": "Entre Rios do Oeste",
    "lat": -24.68256,
    "lon": -54.24693,
-   "condition": "improper",
-   "sampled_on": "2026-02-09",
+   "condition": "proper",
+   "sampled_on": "2026-12-18",
    "enterococci_per_100ml": null,
    "rain": null
   },
@@ -732,8 +732,8 @@
    "location": "São Miguel do Iguaçu",
    "lat": -25.2324,
    "lon": -54.22864,
-   "condition": "proper",
-   "sampled_on": "2026-02-09",
+   "condition": "improper",
+   "sampled_on": "2026-12-18",
    "enterococci_per_100ml": null,
    "rain": null
   },
@@ -742,8 +742,8 @@
    "location": "Entre Rios do Oeste",
    "lat": -24.68248,
    "lon": -54.24591,
-   "condition": "improper",
-   "sampled_on": "2026-02-09",
+   "condition": "proper",
+   "sampled_on": "2026-12-18",
    "enterococci_per_100ml": null,
    "rain": null
   },
@@ -752,8 +752,8 @@
    "location": "Itaipulândia",
    "lat": -25.18295,
    "lon": -54.29372,
-   "condition": "improper",
-   "sampled_on": "2026-02-09",
+   "condition": "proper",
+   "sampled_on": "2026-12-18",
    "enterococci_per_100ml": null,
    "rain": null
   },
@@ -763,7 +763,7 @@
    "lat": -24.49004,
    "lon": -54.31638,
    "condition": "proper",
-   "sampled_on": "2026-02-09",
+   "sampled_on": "2026-12-18",
    "enterococci_per_100ml": null,
    "rain": null
   }

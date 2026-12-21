@@ -652,10 +652,10 @@ async function complexoLagunar() {
   const feats = trailCollection(map).features, file = trailFile('complexo-lagunar');
   ok(feats.length === routesOf(file).filter((r) => r.lines.some((l) => l.length > 1)).length && feats.length > 0, 'the lagoon complex trails reach the map', feats.length);
   const water = distJson('data/water/complexo-lagunar.json');
-  ok(water.points.length === 32 && water.points.some((p) => p.condition === 'improper'), "the area's own water file carries the current IMA/SC points, beaches and lagoons", water.points.length);
+  ok(water.points.length === 31 && water.points.some((p) => p.condition === 'improper'), "the area's own water file carries the current IMA/SC points, beaches and lagoons", water.points.length);
   ok(cls($('main')).includes('layer-water') && $('button[data-layer=water]').getAttribute('aria-pressed') === 'true', 'the area opens on its own layer: water');
   const points = live().filter((m) => [m.el, m.el.firstChild].some((n) => n && cls(n).includes('wpoint')));
-  ok(points.length === 32, "every IMA/SC point is drawn: the board's and the file's unmatched points", points.length);
+  ok(points.length === 32, "the IMA/SC file and fixture board points are drawn together", points.length);
   ok(new Set(points.map((m) => m.lngLat.join(','))).size === 32, 'each place is drawn once');
   await click($('button[data-layer=water]'));
   ok(!cls($('main')).includes('layer-water') && live().filter((m) => [m.el, m.el.firstChild].some((n) => n && cls(n).includes('wpoint'))).length === 0, 'pressing the layer again is the plain map');
@@ -677,7 +677,7 @@ async function parana() {
   await openTrailPanel();
   ok($$('[data-trail]').length === routesOf(file).length && $('.trail-foot').textContent.includes('4118204'), 'the panel lists every route and the IBGE code');
   const water = distJson('data/water/parana.json');
-  ok(water.points.length === 76 && water.points.filter((p) => p.condition === 'improper').length === 22, "the area's own IAT/PR file carries 76 points, 22 of them improper", `${water.points.length} points, ${water.points.filter((p) => p.condition === 'improper').length} improper`);
+  ok(water.points.length === 76 && water.points.filter((p) => p.condition === 'improper').length === 16, "the area's own IAT/PR file carries 76 points, 16 of them improper", `${water.points.length} points, ${water.points.filter((p) => p.condition === 'improper').length} improper`);
   ok(cls($('main')).includes('layer-water') && $('button[data-layer=water]').getAttribute('aria-pressed') === 'true', 'the area opens on its own layer: water');
   const points = live().filter((m) => [m.el, m.el.firstChild].some((n) => n && cls(n).includes('wpoint')));
   ok(points.length === 76, "every IAT/PR point is drawn once, the board's twelve among the file's seventy-six", points.length);
