@@ -1,0 +1,19 @@
+name: water quality freshness
+
+on:
+  schedule:
+    # Monday 10:15 in Brazil (UTC-3), after the usual Friday bulletins.
+    - cron: "15 13 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+      - name: Check published bathing-water sample dates
+        run: python3 scripts/site_live_check.py --water-freshness
