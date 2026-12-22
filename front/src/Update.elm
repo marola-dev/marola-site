@@ -1153,9 +1153,9 @@ zoomForLayer model =
                     )
                 ]
 
-        ninoView =
+        wideView =
             if global then
-                [ MoveCamera (FitWorld base.reducedMotion) ]
+                [ MoveCamera (FitWaveCoast base.reducedMotion) ]
 
             else if nino then
                 [ MoveCamera (Pacific base.reducedMotion) ]
@@ -1185,7 +1185,7 @@ zoomForLayer model =
             else
                 []
     in
-    ( afterAlerts, minZoom ++ ninoView ++ alertEffects ++ beachView )
+    ( afterAlerts, minZoom ++ wideView ++ alertEffects ++ beachView )
 
 
 layerPressed : Model -> Layer -> ( Model, List Effect )

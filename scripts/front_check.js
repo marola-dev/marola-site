@@ -747,8 +747,8 @@ async function waveOwn() {
   ok(tip && tip.content.textContent.includes('o Marola Wave usa WAVEWATCH III') && tip.content.textContent.includes('h0ffmann/ww3-gpu'), "the popup says how Marola Wave is computed and links its source", tip && tip.content.textContent);
   ok(tip && tip.content.textContent.includes('aviso de banho'), 'the popup says a forecast is not a swimming advisory', tip && tip.content.textContent);
   const minZoom = map.calls.findIndex((c) => c.name === 'setMinZoom' && c.args[0] === -2);
-  const fitWorld = map.calls.findIndex((c) => c.name === 'fitBounds' && c.args[0][0][0] === -180 && c.args[0][1][0] === 180);
-  ok(minZoom >= 0 && fitWorld > minZoom, 'Marola Wave lowers the zoom limit before framing the globe');
+  const fitBrazil = map.calls.findIndex((c) => c.name === 'fitBounds' && c.args[0][0][0] === -55 && c.args[0][0][1] === -35 && c.args[0][1][0] === -28 && c.args[0][1][1] === 7);
+  ok(minZoom >= 0 && fitBrazil > minZoom, 'Marola Wave lowers the zoom limit before framing the entire Brazilian coast');
   for (const lng of [144, -179.9, 179.9]) {
     map.emit('click', { lngLat: { lng, lat: 15 } });
     await sleep(20);
