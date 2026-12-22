@@ -283,7 +283,7 @@
   "wave.diff.source": "calculado na página a partir dos dois campos",
   "wave.popup.own": "Marola Wave · {arm}",
   "wave.popup.gfs": "NOAA GFS-Wave · {arm}",
-  "wave.popup.about.ww3": "o Marola Wave usa WAVEWATCH III (ww3-gpu) com ventos de {forcing}. A incerteza aumenta com o prazo da previsão.",
+  "wave.popup.about.ww3": "o Marola Wave usa WAVEWATCH III (ww3-gpu) com ventos de {forcing}. a incerteza aumenta com o prazo da previsão.",
   "wave.popup.about.gfs": "o NOAA GFS-Wave é a previsão de ondas da NOAA, o National Oceanic and Atmospheric Administration dos Estados Unidos: WAVEWATCH III com o vento do GFS, quatro vezes por dia.",
   "wave.popup.note": "as duas previsões usam vento GFS. a comparação mostra quanto elas concordam nos mesmos pontos e horários, sem medições de boias.",
   "wave.popup.source": "fonte:",

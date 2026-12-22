@@ -283,7 +283,7 @@
   "wave.diff.source": "computed on the page from the two fields",
   "wave.popup.own": "Marola Wave · {arm}",
   "wave.popup.gfs": "NOAA GFS-Wave · {arm}",
-  "wave.popup.about.ww3": "Marola Wave uses WAVEWATCH III (ww3-gpu) with winds from {forcing}. Forecast uncertainty increases with lead time.",
+  "wave.popup.about.ww3": "Marola Wave uses WAVEWATCH III (ww3-gpu) with winds from {forcing}. forecast uncertainty increases with lead time.",
   "wave.popup.about.gfs": "NOAA GFS-Wave is the wave forecast of NOAA, the United States' National Oceanic and Atmospheric Administration: WAVEWATCH III run with GFS wind, four times a day.",
   "wave.popup.note": "both forecasts use GFS winds and are compared at the same time and locations. without buoy measurements, this comparison shows agreement between forecasts.",
   "wave.popup.source": "source:",
