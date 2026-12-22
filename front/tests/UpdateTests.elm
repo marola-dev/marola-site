@@ -346,6 +346,13 @@ suite =
                     , Expect.equal (List.any isFit more) False
                     , Expect.equal again.fitted True
                     ]
+        , test "the first beach board cannot override the global wave map camera" <|
+            \_ ->
+                let
+                    ( _, effects ) =
+                        loaded "?layer=waves-ww3"
+                in
+                Expect.equal (List.any isFit effects) False
         , test "?embed=1 is the chrome-less page, off by default" <|
             \_ ->
                 all

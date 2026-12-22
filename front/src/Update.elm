@@ -572,7 +572,7 @@ fit : Model -> ( Bool, List Effect )
 fit model =
     case model.board of
         Just board ->
-            if pinned model || model.layer == Layer.Alerts || model.layer == Layer.Platforms then
+            if pinned model || model.layer == Layer.Alerts || model.layer == Layer.Platforms || model.layer == Layer.WavesOwn then
                 ( model.fitted, [] )
 
             else if not (model.fitted || model.zoomedOut || not (active model)) then
