@@ -46,8 +46,8 @@ labels locale =
         ]
 
 
-popup : Locale -> String -> String -> E.Value
-popup locale model arm =
+popup : Locale -> String -> String -> String -> E.Value
+popup locale model arm forcing =
     E.object
         [ ( "title"
           , E.string
@@ -70,7 +70,7 @@ popup locale model arm =
                      else
                         "wave.popup.about.gfs"
                     )
-                    []
+                    [ I18n.arg "forcing" forcing ]
                 )
           )
         , ( "note", E.string (I18n.t locale "wave.popup.note" []) )
@@ -138,7 +138,7 @@ fieldJson locale index step =
             , ( "ramp", E.list E.string Config.waveForecastRamp )
             , ( "ticks", E.list (E.list E.float) (WaveTicks.segments { every = tickEvery step.grid, minHsCm = 30 } step) )
             , ( "labels", labels locale )
-            , ( "popup", popup locale index.model index.arm )
+            , ( "popup", popup locale index.model index.arm index.forcing.source )
             ]
     in
     case WaveField.box step.grid of

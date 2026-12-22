@@ -736,13 +736,15 @@ async function waveOwn() {
   ok(!$('button[data-layer=waves-ww3] .noaa-badge') && $('button[data-layer=waves-ww3] .logo-badge'), "marola's own run wears the marola badge and no other", $('button[data-layer=waves-ww3]').childNodes.map((n) => n.className).join());
   ok(map.sources['wave-ticks'] && map.sources['wave-ticks'].data.features.length > 0, 'the crest ticks are a line source', map.sources['wave-ticks'] && map.sources['wave-ticks'].data.features.length);
   const key = $('#flowkeys').textContent;
-  ok(key.includes('Marola Wave') && key.includes('rodada') && key.includes('por enquanto') && key.includes('GFS (NOAA) + WAVEWATCH III (ww3-gpu)') && key.includes('Global fixture') && key.includes('vem de SE') && key.includes('vai para NO'), 'the key names the run, what the model is for now, the global grid and the direction', key);
+  ok(key.includes('Marola Wave') && key.includes('rodada') && key.includes('NOAA CFSv2') && key.includes('WAVEWATCH III (ww3-gpu)') && key.includes('Global fixture') && key.includes('vem de SE') && key.includes('vai para NO'), 'the key names the run, the run’s wind source, the global grid and the direction', key);
   ok($('#wave-lead') && $$('#wave-lead option').length === 3, "the lead selector lists the run's three steps", $$('#wave-lead option').length);
+  ok($$('#wave-lead option').some((option) => option.getAttribute('value') === '720' && option.textContent === '+30 d'),
+    'the global wave selector displays forecast hour 720 as day 30');
   map.emit('click', { lngLat: { lng: -45, lat: -25 } });
   await sleep(40);
   const tip = ml.popups.filter((p) => p.open).pop();
   ok(tip && tip.content.textContent.includes('Marola Wave') && /m/.test(tip.content.textContent), 'a click on the field opens its cell reading', tip && tip.content.textContent.slice(0, 80));
-  ok(tip && tip.content.textContent.includes('o Marola Wave é, por enquanto') && tip.content.textContent.includes('h0ffmann/ww3-gpu'), "the popup says what Marola Wave is for now and links its source", tip && tip.content.textContent);
+  ok(tip && tip.content.textContent.includes('o Marola Wave usa WAVEWATCH III') && tip.content.textContent.includes('h0ffmann/ww3-gpu'), "the popup says how Marola Wave is computed and links its source", tip && tip.content.textContent);
   ok(tip && tip.content.textContent.includes('aviso de banho'), 'the popup says a forecast is not a swimming advisory', tip && tip.content.textContent);
   const minZoom = map.calls.findIndex((c) => c.name === 'setMinZoom' && c.args[0] === -2);
   const fitWorld = map.calls.findIndex((c) => c.name === 'fitBounds' && c.args[0][0][0] === -180 && c.args[0][1][0] === 180);
@@ -756,6 +758,10 @@ async function waveOwn() {
   map.emit('click', { lngLat: { lng: -10, lat: 10 } });
   await sleep(20);
   ok(lastUrl().searchParams.get('layer') === 'waves-ww3', 'the URL keeps the layer');
+  const lead = $('#wave-lead');
+  lead.value = '720';
+  fire(lead, 'change');
+  await until(() => $('#flowkeys').textContent.includes('+30 d'), 'the selected day-30 forecast');
 }
 
 async function waveRetired() {
