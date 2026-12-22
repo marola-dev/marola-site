@@ -37,10 +37,20 @@ def request(url, method="GET", data=None):
 
 
 def download(cycle, lead, destination):
-    filename = f"gfs.t00z.pgrb2.1p00.f{lead:03d}"
+    filename = f"gfs.t00z.pgrb2.0p25.f{lead:03d}"
     url = f"{NOAA}/gfs.{cycle:%Y%m%d}/00/atmos/{filename}"
-    with urlopen(url, timeout=180) as response:
-        destination.write_bytes(response.read())
+    with urlopen(url + ".idx", timeout=45) as response:
+        records = response.read().decode().splitlines()
+    (start,) = [i for i, row in enumerate(records) if ":UGRD:10 m above ground:" in row]
+    if ":VGRD:10 m above ground:" not in records[start + 1]:
+        raise ValueError("Expected adjacent GFS 10 m wind records")
+    first, stop = (int(records[i].split(":")[1]) for i in (start, start + 2))
+    request = Request(url, headers={"Range": f"bytes={first}-{stop - 1}"})
+    with urlopen(request, timeout=180) as response:
+        data = response.read()
+        if response.status != 206 or len(data) != stop - first:
+            raise ValueError("Incomplete GFS wind range")
+        destination.write_bytes(data)
 
 
 def decode(destination, cycle, lead):
@@ -62,15 +72,20 @@ def decode(destination, cycle, lead):
         rows = subprocess.check_output(
             ["grib_get_data", "-w", f"shortName={field}", destination], text=True
         ).splitlines()[1:]
-        if len(rows) != GRID["nx"] * GRID["ny"]:
+        # Hourly leads are available on the quarter-degree product.
+        # Sample every fourth point on both axes for the public 1-degree grid.
+        if len(rows) != 1440 * 721:
             raise ValueError(f"incomplete {field} grid for f{lead:03d}")
-        values = []
-        for index, row in enumerate(rows):
+        values = [0] * (GRID["nx"] * GRID["ny"])
+        for index, row in enumerate(rows[::4]):
+            if (index // GRID["nx"]) % 4:
+                continue
             lat, lon, value = map(float, row.split())
             y, x = divmod(index, GRID["nx"])
+            y = GRID["ny"] - 1 - y // 4
             if lat != GRID["lat0"] + y * GRID["dy"] or lon != GRID["lon0"] + x * GRID["dx"]:
                 raise ValueError(f"unexpected {field} grid coordinates for f{lead:03d}")
-            values.append(round(value * 100))
+            values[y * GRID["nx"] + x] = round(value * 100)
         components[key] = values
     return components
 
