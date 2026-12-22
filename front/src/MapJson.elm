@@ -48,15 +48,15 @@ cameraJson view =
         Pacific instant ->
             [ ( "kind", E.string "pacific" ), ( "instant", E.bool instant ) ]
 
-        FitWorld instant ->
+        FitWaveCoast instant ->
             [ ( "kind", E.string "fit" )
-            , ( "west", E.float -180 )
-            , ( "south", E.float -85 )
-            , ( "east", E.float 180 )
-            , ( "north", E.float 85 )
-            , ( "padding", E.int 16 )
+            , ( "west", E.float -55 )
+            , ( "south", E.float -35 )
+            , ( "east", E.float -28 )
+            , ( "north", E.float 7 )
+            , ( "padding", E.int 32 )
             , ( "min_zoom", E.int -2 )
-            , ( "max_zoom", E.int 3 )
+            , ( "max_zoom", E.int 5 )
             , ( "instant", E.bool instant )
             ]
 

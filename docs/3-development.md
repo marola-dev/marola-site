@@ -95,15 +95,12 @@ a missing branch means none of the three.
 ## Wave forecasts (MIP-0093)
 
 `waves/global/latest.json` is the Marola Wave feed. It points to a genuine global
-WW3 forecast exported under `waves/global/<run_init>/ww3-gpu/global-0p25/`. Each
+WW3 forecast exported under `waves/global/<run_init>/ww3-gpu/<arm>/`. Each
 step holds significant wave height, period and incoming direction on a periodic
-0.25° structured grid spanning both hemispheres and all longitudes. The global feed
-can advance independently of the regional comparison.
+structured grid spanning both hemispheres and all longitudes. The global feed
+covers the entire Brazilian coastline and remains available worldwide.
 
-`waves/latest.json` is the regional comparison feed for NOAA GFS-Wave, the
-difference layer and the agreement scores. Its `structured` Marola WW3 arm and
-`gsouth.0p25` NOAA arm must agree on the regional grid, GFS forcing and valid
-times. The scorecard lives at `waves/<run_init>/scores.json`.
+The regional comparison archive uses its own `waves/latest.json` manifest.
 
 Each arm has an `index.json` and one `step-<lead>.json` per forecast time. Fields
 include `hs_cm`, `tp_s`, `dir_deg` (the direction waves come from),
@@ -112,44 +109,39 @@ include `hs_cm`, `tp_s`, `dir_deg` (the direction waves come from),
 row-major, west to east and south to north. The schema also supports unstructured
 point lists.
 
+See [Operational forecast tracking in MLflow](forecast-mlflow.md) for the run catalog, artifact formats and rollout checks.
+
 ### Produce, archive and publish
 
-Dispatch the **Global Marola Wave forecast** workflow on the default branch with
-a NOAA 00 UTC cycle such as `2026-12-05T00Z`. The unattended forecast runs on
-`piabrota3` using
-the pinned ww3-gpu CUDA build and the resident Kokkos preset. Export requires
-positive counters for resident source terms, propagation and field output.
-The first 24 hours spin up the model with NOAA's native 0.25° GFS winds.
-The model uses the pinned WW3 quarter-degree global bathymetry, mask and obstruction
-files. Each cycle archives the exact U/V GRIB fields in the run's private
-`forcing-input/` artifacts. Decode each JSON artifact's `grib2` field from base64
-and compare its SHA-256 with the recorded value to recover the two original GRIB
-messages. MLflow retains these inputs with the cycle. The workflow exports forecast leads 24 through 48
-hours at three-hour intervals and saves the `marola-global-wave` artifact.
+The **Global Marola Wave forecast** workflow runs on piabrota3 four times
+a day with the CUDA-resident WW3 backend. It uses the NOAA CFSv2 control run's six-hourly 10 m winds for the
+00, 06, 12 and 18 UTC initializations. The hourly availability check selects the next six-hour cycle after the live
+manifest, with a one-day catch-up window. It waits for both wind components at
++720 h. The producer validates the complete set before starting WW3. An administrator can dispatch a specific cycle on
+the default branch using a value such as `2026-12-20T06Z`.
 
-The workflow uploads the `marola-global-wave` artifact. Download it and
-transfer it to piabrota2 using the hosting runbook. The global publisher
-validates the candidate and registers the wave fields and all 17 forcing
-frames in the `marola-wave` MLflow experiment. Once the run is finished,
-the publisher atomically replaces the public manifest. The original GFS
-artifacts stay in MLflow and the website serves the plotted wave fields.
+The manual resolution input selects the native 0.25° WW3 grid (1440 × 721,
+global-0p25) or the 1° grid (360 × 171, global-1deg). The scheduled workflow
+reads MAROLA_WAVE_RESOLUTION and defaults to 1 until a full benchmark fits
+the 330-minute runner limit. The native mesh uses the pinned 15mxt bathymetry,
+mask and obstructions. The producer interpolates global Gaussian-grid winds to
+a regular 1° forcing grid, starts WW3
+at forecast hour 6, and spends 24 hours on spinup. The site receives 116
+selectable six-hour steps from +30 h through +720 h. The run is a single
+subseasonal outlook, with increasing uncertainty at longer leads.
 
-Find the finished run by its `<run_init>/ww3-gpu/global-0p25` name. The run
-contains `latest.json`, the grid index, each plotted step, and the 17 GFS
-artifacts under the model's `forcing-input/` directory.
+On piabrota2, `marola-wave-global.service` downloads completed
+`marola-global-wave-30d` workflow artifacts, stores the complete forecast
+in the `marola-wave` MLflow experiment, and atomically advances the public
+manifest. Find the named cycle in **Runs** and download it from **Artifacts**.
+The index records the input URL, the checksum of the GRIB bytes used, the
+model revision and the wind interpolation. MLflow keeps its own PostgreSQL
+metadata and artifact storage.
 
-
-The page draws the fields with `front/src/WaveLayer.elm` and a MapLibre custom layer,
-`front/js/wave_particles_ffi.mjs`: the height grid as a grid texture and, on the forecast layers, the
-travel as short, curved crests that move perpendicular to their span. The height grid and crests
-are clipped to the basemap's ocean mask, which excludes islands and inland water. The grid uses
-the map's projection, so the colours stay on their cells through turns and tilts. The wind layer
-(`flow_layer_ffi.mjs`) uses fine, tapered streamlines aligned with the wind. Both layers share
-advection and stroke batching in `trails_ffi.mjs` and display a still frame for reduced motion. The difference is computed in Elm (`WaveDiff.elm`) and the producer's scorecard is read
-from `WaveScores.elm`. None of it names a winner, and the popups say a forecast is not a swimming
-advisory. The layer rail names marola's own run "Marola Wave" and wears marola's badge; NOAA GFS-Wave
-wears NOAA's own logo, and both keys and popups say what each model is, with the ww3-gpu and NOAA
-sources linked.
+The Marola Wave rail entry opens with the Brazilian coast in view. Drag or zoom
+the map to explore the worldwide grid. Select an available lead from the wave
+legend. The legend and popup show the wind source from the forecast index.
+The map overlay shows significant wave height and moving wave crests.
 
 ## The NOAA GFS wind feed
 
@@ -173,6 +165,14 @@ refresh leaves the previous forecast available. The fixture build serves
 link answers 200, `security.txt` has not expired),
 separate from the box's build on purpose: a red run here means upstream data is missing (a bulletin
 gone stale, a provider down), not that the build is broken, so it must never block a deploy.
+
+The water-quality freshness workflow runs on Mondays at 10:15 Brasília time. Run the same
+check with `python3 scripts/site_live_check.py --water-freshness`. It checks the latest dated
+classification per area using the published snapshots for Florianópolis, Complexo Lagunar and
+Paraná and the live boards for Rio and Salvador. The limits are 14 days, or 40 days for IMA/SC
+from April through September. Paraná uses its announced next bulletin date when present, with a
+14-day age limit during December–February. Minas Gerais has no configured bathing-water bulletin.
+The weekly run fails on stale or missing data and reports the affected areas in its log.
 
 ## i18n bundling
 

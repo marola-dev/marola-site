@@ -429,9 +429,9 @@ async function floripa() {
   ok(!shown($('#card')), 'a click on the empty map closes the card');
 
   const layers = $$('button[data-layer]');
-  ok(layers.length === 9, 'nine layer buttons: alerts, water, clouds, wind, the four wave entries and platforms', layers.length);
+  ok(layers.length === 6, 'six layer buttons: alerts, water, clouds, wind, Marola Wave and platforms', layers.length);
   const enabled = layers.filter((b) => !b.hasAttribute('disabled'));
-  ok(enabled.length === 9 && enabled.map((b) => b.getAttribute('data-layer')).join() === 'alerts,water,clouds,wind,waves-ww3,waves-gfs,waves-diff,waves-scores,platforms', 'the nine layers are enabled; scuba is its own toggle');
+  ok(enabled.length === 6 && enabled.map((b) => b.getAttribute('data-layer')).join() === 'alerts,water,clouds,wind,waves-ww3,platforms', 'the six layers are enabled; scuba is its own toggle');
   ok(layers.every((b) => b.getAttribute('aria-pressed') === 'false'), 'no layer starts pressed');
   const before = live().length;
   await click(enabled[1]);
@@ -469,7 +469,8 @@ async function floripa() {
   const hosts = new Set(fetched.map((u) => u.host));
   ok([...hosts].every((h) => h === '127.0.0.1:8000' || h === 'gibs.earthdata.nasa.gov'), 'every request stays on the origin or NASA GIBS', [...hosts].join());
   const paths = fetched.map((u) => u.pathname);
-  ok(['/data/areas.json', '/i18n/en.json', '/i18n/pt-BR.json', '/i18n/ja.json', '/i18n/zh-Hant.json', '/data/floripa/latest.json', '/data/trails/floripa.json', '/data/waterways/sao-francisco.json', '/data/waterways/amazonas.json', '/alerts.json', '/waves/latest.json'].every((p) => paths.includes(p)), 'the page fetched the four catalogs, areas, latest, trails, the rivers and the alerts snapshot');
+  ok(['/data/areas.json', '/i18n/en.json', '/i18n/pt-BR.json', '/i18n/ja.json', '/i18n/zh-Hant.json', '/data/floripa/latest.json', '/data/trails/floripa.json', '/data/waterways/sao-francisco.json', '/data/waterways/amazonas.json', '/alerts.json'].every((p) => paths.includes(p)), 'the page fetched the four catalogs, areas, latest, trails, the rivers and the alerts snapshot');
+  ok(paths.every((p) => !p.startsWith("/waves/")), "the default map does not request wave forecasts");
   ok(!JSON.stringify({ ...map.opts, container: null }).includes('pk.'), 'no token in the map options');
 }
 
@@ -629,7 +630,7 @@ async function nearDenied() {
 async function embed() {
   ok(!$('.top') && !$('.bar') && !$('.footer'), 'an embed has no nav, tool row or footer');
   ok($('.embed') && $('.embedbar') && $('.embedbar button[lang=pt-BR]'), 'the embed strip carries the language switch');
-  ok($('#map') && $('#watermark') && $('#sos') && $$('button[data-layer]').length === 9, 'the map, the watermark, the layer rail and the emergency button stay');
+  ok($('#map') && $('#watermark') && $('#sos') && $$('button[data-layer]').length === 6, 'the map, the watermark, the layer rail and the emergency button stay');
   ok($$('a[href=news.html]').length === 0, 'no site navigation leaks into the embed');
 }
 
@@ -652,10 +653,10 @@ async function complexoLagunar() {
   const feats = trailCollection(map).features, file = trailFile('complexo-lagunar');
   ok(feats.length === routesOf(file).filter((r) => r.lines.some((l) => l.length > 1)).length && feats.length > 0, 'the lagoon complex trails reach the map', feats.length);
   const water = distJson('data/water/complexo-lagunar.json');
-  ok(water.points.length === 32 && water.points.some((p) => p.condition === 'improper'), "the area's own water file carries the current IMA/SC points, beaches and lagoons", water.points.length);
+  ok(water.points.length === 31 && water.points.some((p) => p.condition === 'improper'), "the area's own water file carries the current IMA/SC points, beaches and lagoons", water.points.length);
   ok(cls($('main')).includes('layer-water') && $('button[data-layer=water]').getAttribute('aria-pressed') === 'true', 'the area opens on its own layer: water');
   const points = live().filter((m) => [m.el, m.el.firstChild].some((n) => n && cls(n).includes('wpoint')));
-  ok(points.length === 32, "every IMA/SC point is drawn: the board's and the file's unmatched points", points.length);
+  ok(points.length === 32, "the IMA/SC file and fixture board points are drawn together", points.length);
   ok(new Set(points.map((m) => m.lngLat.join(','))).size === 32, 'each place is drawn once');
   await click($('button[data-layer=water]'));
   ok(!cls($('main')).includes('layer-water') && live().filter((m) => [m.el, m.el.firstChild].some((n) => n && cls(n).includes('wpoint'))).length === 0, 'pressing the layer again is the plain map');
@@ -677,7 +678,7 @@ async function parana() {
   await openTrailPanel();
   ok($$('[data-trail]').length === routesOf(file).length && $('.trail-foot').textContent.includes('4118204'), 'the panel lists every route and the IBGE code');
   const water = distJson('data/water/parana.json');
-  ok(water.points.length === 76 && water.points.filter((p) => p.condition === 'improper').length === 22, "the area's own IAT/PR file carries 76 points, 22 of them improper", `${water.points.length} points, ${water.points.filter((p) => p.condition === 'improper').length} improper`);
+  ok(water.points.length === 76 && water.points.filter((p) => p.condition === 'improper').length === 16, "the area's own IAT/PR file carries 76 points, 16 of them improper", `${water.points.length} points, ${water.points.filter((p) => p.condition === 'improper').length} improper`);
   ok(cls($('main')).includes('layer-water') && $('button[data-layer=water]').getAttribute('aria-pressed') === 'true', 'the area opens on its own layer: water');
   const points = live().filter((m) => [m.el, m.el.firstChild].some((n) => n && cls(n).includes('wpoint')));
   ok(points.length === 76, "every IAT/PR point is drawn once, the board's twelve among the file's seventy-six", points.length);
@@ -736,17 +737,19 @@ async function waveOwn() {
   ok(!$('button[data-layer=waves-ww3] .noaa-badge') && $('button[data-layer=waves-ww3] .logo-badge'), "marola's own run wears the marola badge and no other", $('button[data-layer=waves-ww3]').childNodes.map((n) => n.className).join());
   ok(map.sources['wave-ticks'] && map.sources['wave-ticks'].data.features.length > 0, 'the crest ticks are a line source', map.sources['wave-ticks'] && map.sources['wave-ticks'].data.features.length);
   const key = $('#flowkeys').textContent;
-  ok(key.includes('Marola Wave') && key.includes('rodada') && key.includes('por enquanto') && key.includes('GFS (NOAA) + WAVEWATCH III (ww3-gpu)') && key.includes('Global fixture') && key.includes('vem de SE') && key.includes('vai para NO'), 'the key names the run, what the model is for now, the global grid and the direction', key);
+  ok(key.includes('Marola Wave') && key.includes('rodada') && key.includes('NOAA CFSv2') && key.includes('WAVEWATCH III (ww3-gpu)') && key.includes('Global fixture') && key.includes('vem de SE') && key.includes('vai para NO'), 'the key names the run, the run’s wind source, the global grid and the direction', key);
   ok($('#wave-lead') && $$('#wave-lead option').length === 3, "the lead selector lists the run's three steps", $$('#wave-lead option').length);
+  ok($$('#wave-lead option').some((option) => option.getAttribute('value') === '720' && option.textContent === '+30 d'),
+    'the global wave selector displays forecast hour 720 as day 30');
   map.emit('click', { lngLat: { lng: -45, lat: -25 } });
   await sleep(40);
   const tip = ml.popups.filter((p) => p.open).pop();
   ok(tip && tip.content.textContent.includes('Marola Wave') && /m/.test(tip.content.textContent), 'a click on the field opens its cell reading', tip && tip.content.textContent.slice(0, 80));
-  ok(tip && tip.content.textContent.includes('o Marola Wave é, por enquanto') && tip.content.textContent.includes('h0ffmann/ww3-gpu'), "the popup says what Marola Wave is for now and links its source", tip && tip.content.textContent);
+  ok(tip && tip.content.textContent.includes('o Marola Wave usa WAVEWATCH III') && tip.content.textContent.includes('h0ffmann/ww3-gpu'), "the popup says how Marola Wave is computed and links its source", tip && tip.content.textContent);
   ok(tip && tip.content.textContent.includes('aviso de banho'), 'the popup says a forecast is not a swimming advisory', tip && tip.content.textContent);
   const minZoom = map.calls.findIndex((c) => c.name === 'setMinZoom' && c.args[0] === -2);
-  const fitWorld = map.calls.findIndex((c) => c.name === 'fitBounds' && c.args[0][0][0] === -180 && c.args[0][1][0] === 180);
-  ok(minZoom >= 0 && fitWorld > minZoom, 'Marola Wave lowers the zoom limit before framing the globe');
+  const fitBrazil = map.calls.findIndex((c) => c.name === 'fitBounds' && c.args[0][0][0] === -55 && c.args[0][0][1] === -35 && c.args[0][1][0] === -28 && c.args[0][1][1] === 7);
+  ok(minZoom >= 0 && fitBrazil > minZoom, 'Marola Wave lowers the zoom limit before framing the entire Brazilian coast');
   for (const lng of [144, -179.9, 179.9]) {
     map.emit('click', { lngLat: { lng, lat: 15 } });
     await sleep(20);
@@ -756,53 +759,17 @@ async function waveOwn() {
   map.emit('click', { lngLat: { lng: -10, lat: 10 } });
   await sleep(20);
   ok(lastUrl().searchParams.get('layer') === 'waves-ww3', 'the URL keeps the layer');
+  const lead = $('#wave-lead');
+  lead.value = '720';
+  fire(lead, 'change');
+  await until(() => $('#flowkeys').textContent.includes('+30 d'), 'the selected day-30 forecast');
 }
 
-async function waveGfs() {
-  const map = ml.maps[0];
-  await until(() => waveLayer(), 'the NOAA GFS-Wave field');
-  ok($('button[data-layer=waves-gfs]').getAttribute('aria-pressed') === 'true', '?layer=waves-gfs starts pressed');
-  ok(!!waveLayer() && waveLayer().type === 'custom' && underLabels(), 'the NOAA GFS-Wave field and its travel reach the map as one custom layer under the labels');
-  ok(!!$('button[data-layer=waves-gfs] .noaa-badge') && !$('button[data-layer=waves-gfs] .logo-badge'), 'the NOAA entry wears the NOAA mark and no other');
-  ok(map.sources['wave-ticks'] && map.sources['wave-ticks'].data.features.length > 0, 'NOAA GFS-Wave draws its own crest ticks');
-  const key = $('#flowkeys').textContent;
-  ok(key.includes('NOAA GFS-Wave') && key.includes('WAVEWATCH III da NOAA') && key.includes('mesmo vento GFS'), 'the key names NOAA GFS-Wave and whose model it is', key);
-  map.emit('click', { lngLat: { lng: -45, lat: -25 } });
-  await sleep(40);
-  const tip = ml.popups.filter((p) => p.open).pop();
-  ok(tip && tip.content.textContent.includes('o NOAA GFS-Wave é a previsão de ondas da NOAA') && tip.content.textContent.includes('National Oceanic and Atmospheric Administration') && tip.content.textContent.includes('NOAA NCEP, GFS-Wave'), 'the popup explains NOAA GFS-Wave with the agency\'s full name beside its mark', tip && tip.content.textContent);
-}
-
-async function waveDiff() {
-  const map = ml.maps[0];
-  await until(() => waveLayer(), 'the difference field');
-  ok($('button[data-layer=waves-diff]').getAttribute('aria-pressed') === 'true', '?layer=waves-diff starts pressed');
-  ok(!map.sources['wave-ticks'], 'the difference draws no crest ticks');
-  const key = $('#flowkeys').textContent;
-  ok(key.includes('mesma entrada GFS') && key.includes('concordância') && key.includes('RMSE') && key.includes('dentro de 0,2 m'), 'the difference key proves the shared GFS input and carries the agreement numbers', key);
-}
-
-async function waveDiffForcing() {
-  await sleep(700);
-  ok(!waveLayer() && !ml.maps[0].sources['wave-ticks'], 'two different GFS inputs draw no difference and no ticks');
-  ok($('#flowkeys').textContent.includes('entrada GFS diferente'), 'the key says the GFS input differs, so no comparison', $('#flowkeys').textContent);
-}
-
-async function waveScores() {
-  const map = ml.maps[0];
-  await until(() => shown($('#wave-scores')), 'the scorecard');
-  ok($('button[data-layer=waves-scores]').getAttribute('aria-pressed') === 'true', '?layer=waves-scores starts pressed');
-  ok(!waveLayer(), 'the scorecard entry paints no field');
-  ok($$('#wave-scores tbody tr').length === 3, 'the scorecard has one row per lead', $$('#wave-scores tbody tr').length);
-  ok($('#wave-scores').textContent.includes('concordância') && $('#wave-scores').textContent.includes('não é uma pontuação'), 'the scorecard says agreement, not a score', $('#wave-scores').textContent.slice(0, 120));
-  await click($('button[data-layer=water]'));
-  ok(!shown($('#wave-scores')) && $('button[data-layer=water]').getAttribute('aria-pressed') === 'true', 'another layer closes the scorecard');
-  await click($('button[data-layer=waves-scores]'));
-  ok(shown($('#wave-scores')), 'the scorecard opens again');
-  document.dispatchEvent(Object.assign(new Event('keydown', { bubbles: true }), { key: 'Escape' }));
-  await sleep(40);
-  ok(!shown($('#wave-scores')), 'Escape closes the scorecard');
-  ok(lastUrl().searchParams.get('layer') === 'off', 'closing the scorecard drops layer= from the URL', lastUrl().search);
+async function waveRetired() {
+  await until(() => ml.maps[0], 'the map');
+  ok(!waveLayer(), 'a retired comparison link does not draw a wave field');
+  ok($$('button[data-layer]').filter((b) => b.getAttribute('data-layer').startsWith('waves-')).map((b) => b.getAttribute('data-layer')).join() === 'waves-ww3',
+    'Marola Wave is the only wave layer in the rail');
 }
 
 async function waveMissing() {
@@ -894,14 +861,9 @@ const SCENARIOS = {
   'minas-gerais': { search: '?area=minas-gerais', run: minasGerais },
   playlist: { search: '?area=floripa', run: playlist },
   'wave-own': { search: '?area=floripa&layer=waves-ww3', run: waveOwn },
-  'wave-gfs': { search: '?area=floripa&layer=waves-gfs', run: waveGfs },
-  'wave-diff': { search: '?area=floripa&layer=waves-diff', run: waveDiff },
-  'wave-diff-forcing': { search: '?area=floripa&layer=waves-diff', run: waveDiffForcing, overrides: () => {
-    const p = 'waves/2026-12-02T00Z/gfs-wave/gsouth-0p25/index.json';
-    const index = distJson(p);
-    return { [p]: { ...index, forcing: { ...index.forcing, cycle: '2026-12-01T00Z' } } };
-  } },
-  'wave-scores': { search: '?area=floripa&layer=waves-scores', run: waveScores },
+  'wave-gfs': { search: '?area=floripa&layer=waves-gfs', run: waveRetired },
+  'wave-diff': { search: '?area=floripa&layer=waves-diff', run: waveRetired },
+  'wave-scores': { search: '?area=floripa&layer=waves-scores', run: waveRetired },
   'wave-missing': { search: '?area=floripa&layer=waves-ww3', run: waveMissing, overrides: () => ({ 'waves/global/latest.json': 404 }) },
   'wave-missing-on-regional-only': { search: '?area=floripa&layer=waves-ww3', run: waveMissing, overrides: () => ({
     'waves/global/latest.json': distJson('waves/latest.json'),

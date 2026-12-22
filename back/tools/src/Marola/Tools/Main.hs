@@ -62,9 +62,9 @@ main =
     ("smoke-submit" : rest) -> SmokeSubmit.main rest
     ("smoke-board" : rest) -> SmokeBoard.main rest
     ("package-smoke" : rest) -> PackageSmoke.main rest
-    ("wave-sync-global" : rest) -> WaveTrack.globalMain rest
     ("wave-import" : rest) -> WaveTrack.importMain rest
     ("wave-publish" : rest) -> WaveTrack.publishMain rest
+    ("wave-sync-global" : rest) -> WaveTrack.syncGlobalMain rest
     ("wave-sync" : rest) -> WaveTrack.syncMain rest
     ("wave-track" : rest) -> WaveTrack.main rest
     _ -> hPutStrLn stderr usage >> exitFailure

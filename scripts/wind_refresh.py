@@ -37,10 +37,20 @@ def request(url, method="GET", data=None):
 
 
 def download(cycle, lead, destination):
-    filename = f"gfs.t00z.pgrb2.1p00.f{lead:03d}"
+    filename = f"gfs.t00z.pgrb2.0p25.f{lead:03d}"
     url = f"{NOAA}/gfs.{cycle:%Y%m%d}/00/atmos/{filename}"
-    with urlopen(url, timeout=180) as response:
-        destination.write_bytes(response.read())
+    with urlopen(url + ".idx", timeout=45) as response:
+        records = response.read().decode().splitlines()
+    (start,) = [i for i, row in enumerate(records) if ":UGRD:10 m above ground:" in row]
+    if ":VGRD:10 m above ground:" not in records[start + 1]:
+        raise ValueError("Expected adjacent GFS 10 m wind records")
+    first, stop = (int(records[i].split(":")[1]) for i in (start, start + 2))
+    request = Request(url, headers={"Range": f"bytes={first}-{stop - 1}"})
+    with urlopen(request, timeout=180) as response:
+        data = response.read()
+        if response.status != 206 or len(data) != stop - first:
+            raise ValueError("Incomplete GFS wind range")
+        destination.write_bytes(data)
 
 
 def decode(destination, cycle, lead):
@@ -62,15 +72,20 @@ def decode(destination, cycle, lead):
         rows = subprocess.check_output(
             ["grib_get_data", "-w", f"shortName={field}", destination], text=True
         ).splitlines()[1:]
-        if len(rows) != GRID["nx"] * GRID["ny"]:
+        # Hourly leads are available on the quarter-degree product.
+        # Sample every fourth point on both axes for the public 1-degree grid.
+        if len(rows) != 1440 * 721:
             raise ValueError(f"incomplete {field} grid for f{lead:03d}")
-        values = []
-        for index, row in enumerate(rows):
+        values = [0] * (GRID["nx"] * GRID["ny"])
+        for index, row in enumerate(rows[::4]):
+            if (index // GRID["nx"]) % 4:
+                continue
             lat, lon, value = map(float, row.split())
             y, x = divmod(index, GRID["nx"])
+            y = GRID["ny"] - 1 - y // 4
             if lat != GRID["lat0"] + y * GRID["dy"] or lon != GRID["lon0"] + x * GRID["dx"]:
                 raise ValueError(f"unexpected {field} grid coordinates for f{lead:03d}")
-            values.append(round(value * 100))
+            values[y * GRID["nx"] + x] = round(value * 100)
         components[key] = values
     return components
 
@@ -106,20 +121,44 @@ def publish(tracking, output, document):
             raise
         experiment = post("experiments/create", {"name": EXPERIMENT})["experiment_id"]
 
-    run = post(
-        "runs/create",
+    cycle = datetime.fromisoformat(document["run_init"]).astimezone(UTC)
+    slot = f"cycle{cycle.hour // 6 + 1}"
+    span = f"{document['steps'][-1]['lead_h']}h"
+
+    cycle_key = f"{iso(cycle)}/global-1deg"
+    existing = post(
+        "runs/search",
         {
-            "experiment_id": experiment,
-            "run_name": f"NOAA GFS 10 m wind {document['run_init']}",
-            "start_time": time.time_ns() // 1_000_000,
-            "tags": [
-                {"key": "forecast.source", "value": "NOAA GFS 1°"},
-                {"key": "forecast.grid", "value": "global 1°"},
-                {"key": "forecast.run_init", "value": document["run_init"]},
-                {"key": "forecast.valid_from", "value": document["steps"][0]["valid_time"]},
-            ],
+            "experiment_ids": [experiment],
+            "filter": f"tags.`forecast.cycle_key` = '{cycle_key}'",
+            "max_results": 2,
         },
-    )["run"]["info"]
+    ).get("runs", [])
+    if len(existing) > 1:
+        raise ValueError(f"Multiple MLflow runs for wind cycle {cycle_key}")
+    if existing:
+        run = existing[0]["info"]
+    else:
+        run = post(
+            "runs/create",
+            {
+                "experiment_id": experiment,
+                "run_name": f"{cycle:%Y-%m-%d}-{slot}-1deg-{span}",
+                "start_time": time.time_ns() // 1_000_000,
+                "tags": [
+                    {"key": "forecast.cycle_key", "value": cycle_key},
+                    {"key": "forecast.source", "value": "NOAA GFS 1°"},
+                    {"key": "forecast.product", "value": "marola-wind"},
+                    {"key": "forecast.domain", "value": "global"},
+                    {"key": "forecast.kind", "value": "operational-forecast"},
+                    {"key": "forecast.grid", "value": "1deg"},
+                    {"key": "forecast.cycle", "value": slot},
+                    {"key": "forecast.span", "value": span},
+                    {"key": "forecast.run_init", "value": document["run_init"]},
+                    {"key": "forecast.valid_from", "value": document["steps"][0]["valid_time"]},
+                ],
+            },
+        )["run"]["info"]
     run_id = run["run_id"]
 
     def finish(status):
@@ -129,16 +168,21 @@ def publish(tracking, output, document):
         )
 
     payload = json.dumps(document, separators=(",", ":")).encode()
-    try:
-        uri = run["artifact_uri"]
-        if not uri.startswith("mlflow-artifacts:/"):
-            raise ValueError("marola-wind requires proxied MLflow artifacts")
-        artifact = quote(uri.removeprefix("mlflow-artifacts:/").strip("/"))
-        request(api + f"mlflow-artifacts/artifacts/{artifact}/latest.json", "PUT", payload)
-    except (OSError, ValueError):
-        finish("FAILED")
-        raise
-    finish("FINISHED")
+    uri = run["artifact_uri"]
+    if not uri.startswith("mlflow-artifacts:/"):
+        raise ValueError("marola-wind requires proxied MLflow artifacts")
+    artifact = quote(uri.removeprefix("mlflow-artifacts:/").strip("/"))
+    artifact_url = api + f"mlflow-artifacts/artifacts/{artifact}/latest.json"
+    if run["status"] == "FINISHED":
+        if request(artifact_url) != document:
+            raise ValueError(f"Completed wind cycle {cycle_key} has different forecast data")
+    else:
+        try:
+            request(artifact_url, "PUT", payload)
+        except (OSError, ValueError):
+            finish("FAILED")
+            raise
+        finish("FINISHED")
 
     output.parent.mkdir(parents=True, exist_ok=True)
     with tempfile.NamedTemporaryFile(dir=output.parent, delete=False) as temporary:
