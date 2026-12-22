@@ -125,7 +125,7 @@ suite =
                     , Expect.equal model.showBeaches False
                     , Expect.equal model.showTrails False
                     , Expect.equal model.loc.language Language.En
-                    , Expect.equal effects [ FetchCatalog Language.PtBr, FetchCatalog Language.En, FetchCatalog Language.Ja, FetchCatalog Language.ZhHant, FetchAlerts, FetchWaveLatest, FetchWaterways "sao-francisco", FetchWaterways "amazonas" ]
+                    , Expect.equal effects [ FetchCatalog Language.PtBr, FetchCatalog Language.En, FetchCatalog Language.Ja, FetchCatalog Language.ZhHant, FetchAlerts, FetchWaterways "sao-francisco", FetchWaterways "amazonas" ]
                     ]
         , test "GFS is fetched when Wind is picked and a failed request can be retried" <|
             \_ ->

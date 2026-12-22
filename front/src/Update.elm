@@ -1470,7 +1470,7 @@ init env =
         , zoomedOut = layer == Layer.Elnino
       }
     , List.map FetchCatalog Language.all
-        ++ (FetchAlerts :: FetchWaveLatest :: List.map FetchWaterways waterwayFiles)
+        ++ (FetchAlerts :: List.map FetchWaterways waterwayFiles)
         ++ (if layer == Layer.WavesOwn then
                 [ FetchWaveFile "global/latest.json" ]
 
