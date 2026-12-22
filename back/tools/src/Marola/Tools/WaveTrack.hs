@@ -343,11 +343,11 @@ requireGlobal :: [Input] -> IO ()
 requireGlobal inputs =
   case inputs of
     [(_, index, _)]
-      | index.model == "ww3-gpu" && index.arm == "global-1deg" ->
-          unless (parseEither globalGrid index.grid == Right True) (die "wave-sync: expected a full-world 1-degree WW3 grid")
+      | index.model == "ww3-gpu" && index.arm `elem` ["global-1deg", "global-0p25"] ->
+          unless (parseEither (globalGrid index.arm) index.grid == Right True) (die "wave-sync: expected a full-world WW3 grid matching the resolution")
     _ -> die "wave-sync: expected one global WW3 forecast"
   where
-    globalGrid = A.withObject "global grid" $ \grid -> do
+    globalGrid arm = A.withObject "global grid" $ \grid -> do
       kind <- grid A..: "type"
       nx <- grid A..: "nx"
       ny <- grid A..: "ny"
@@ -357,15 +357,11 @@ requireGlobal inputs =
       dy <- grid A..: "dy"
       pure
         ( kind == ("structured" :: Text)
-            && nx == (360 :: Int)
-            && dx == (1 :: Double)
-            && dy == (1 :: Double)
-            && lon >= (-180 :: Double)
-            && lon <= -179.5
-            && lat >= (-90 :: Double)
-            && lat <= -85
-            && lat + fromIntegral (ny - 1 :: Int) >= 85
-            && lat + fromIntegral (ny - 1) <= 90
+            && lon == (-180 :: Double)
+            && dx == (dy :: Double)
+            && case arm of
+              "global-0p25" -> nx == (1440 :: Int) && ny == (721 :: Int) && lat == (-90 :: Double) && dx == 0.25
+              _ -> nx == 360 && ny == 171 && lat == -85 && dx == 1
         )
 
 syncForecast :: Bool -> String -> Text -> FilePath -> FilePath -> FilePath -> ([Input] -> IO ()) -> IO ()

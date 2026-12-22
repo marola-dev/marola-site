@@ -95,9 +95,9 @@ a missing branch means none of the three.
 ## Wave forecasts (MIP-0093)
 
 `waves/global/latest.json` is the Marola Wave feed. It points to a genuine global
-WW3 forecast exported under `waves/global/<run_init>/ww3-gpu/global-1deg/`. Each
+WW3 forecast exported under `waves/global/<run_init>/ww3-gpu/<arm>/`. Each
 step holds significant wave height, period and incoming direction on a periodic
-1° structured grid spanning both hemispheres and all longitudes. The global feed
+structured grid spanning both hemispheres and all longitudes. The global feed
 covers the entire Brazilian coastline and remains available worldwide.
 
 The regional comparison archive uses its own `waves/latest.json` manifest.
@@ -115,11 +115,17 @@ See [Operational forecast tracking in MLflow](forecast-mlflow.md) for the run ca
 
 The **Global Marola Wave forecast** workflow runs on piabrota3 four times
 a day with the CUDA-resident WW3 backend. It uses the NOAA CFSv2 control run's six-hourly 10 m winds for the
-00, 06, 12 and 18 UTC initializations. The schedule allows 12 hours for
-upstream data to arrive. An administrator can dispatch a specific cycle on
+00, 06, 12 and 18 UTC initializations. The hourly availability check selects the next six-hour cycle after the live
+manifest, with a one-day catch-up window. It waits for both wind components at
++720 h. The producer validates the complete set before starting WW3. An administrator can dispatch a specific cycle on
 the default branch using a value such as `2026-12-20T06Z`.
 
-The producer interpolates global Gaussian-grid winds to 1°, starts WW3
+The manual resolution input selects the native 0.25° WW3 grid (1440 × 721,
+global-0p25) or the 1° grid (360 × 171, global-1deg). The scheduled workflow
+reads MAROLA_WAVE_RESOLUTION and defaults to 1 until a full benchmark fits
+the 330-minute runner limit. The native mesh uses the pinned 15mxt bathymetry,
+mask and obstructions. The producer interpolates global Gaussian-grid winds to
+a regular 1° forcing grid, starts WW3
 at forecast hour 6, and spends 24 hours on spinup. The site receives 116
 selectable six-hour steps from +30 h through +720 h. The run is a single
 subseasonal outlook, with increasing uncertainty at longer leads.

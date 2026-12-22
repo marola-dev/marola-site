@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Run and export a global 1-degree Marola Wave cycle on the ww3-gpu CUDA backend."""
+"""Run and export a global Marola Wave cycle on the ww3-gpu CUDA backend."""
 
 import argparse
 import hashlib
@@ -8,6 +8,7 @@ import os
 import re
 import shutil
 import subprocess
+from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from urllib.request import Request, urlopen
@@ -16,13 +17,45 @@ import netCDF4 as nc
 import numpy as np
 
 MODEL = "ww3-gpu"
-ARM = "global-1deg"
-GRID_LABEL = "global · 1°"
-GRID = {"type": "structured", "nx": 360, "ny": 171, "lon0": -180, "lat0": -85, "dx": 1, "dy": 1}
+
+
+@dataclass(frozen=True)
+class Mesh:
+    arm: str
+    label: str
+    grid: dict
+    stem: str
+    files: tuple[str, ...]
+
+    @property
+    def namelist(self):
+        return f"ww3_grid_{self.stem}.nml"
+
+    @property
+    def parameters(self):
+        return f"namelists_{self.stem}.nml"
+
+
+MESHES = {
+    "0.25": Mesh(
+        "global-0p25",
+        "global · 0.25°",
+        dict(type="structured", nx=1440, ny=721, lon0=-180, lat0=-90, dx=0.25, dy=0.25),
+        "glo_15mxt",
+        ("glo_15mxt.bot", "glo_15mxt.mask", "glo_15mxt.obs"),
+    ),
+    "1": Mesh(
+        "global-1deg",
+        "global · 1°",
+        dict(type="structured", nx=360, ny=171, lon0=-180, lat0=-85, dx=1, dy=1),
+        "glo_1deg",
+        ("glo_1deg.depth", "glo_1deg.mask", "glo_1deg.obst"),
+    ),
+}
 LEADS = range(6, 721, 6)
 SPINUP_HOURS = 24
 OUTPUT_LEADS = LEADS[SPINUP_HOURS // LEADS.step :]
-GRID_INPUTS = ("glo_1deg.depth", "glo_1deg.mask", "glo_1deg.obst", "namelists_glo_1deg.nml")
+GRID_CASE = Path("ww3_ufs1.1/input")
 NOAA = "https://nomads.ncep.noaa.gov/pub/data/nccf/com/cfs/prod"
 
 
@@ -133,12 +166,14 @@ def resident_evidence(work):
     return evidence
 
 
-def run_model(init, work, repo, binaries):
+def run_model(init, work, repo, binaries, mesh, grid_data):
     work.mkdir(parents=True, exist_ok=False)
-    inputs = repo / "WW3/regtests/ww3_ufs1.1/input"
-    for name in GRID_INPUTS:
-        shutil.copyfile(inputs / name, work / name)
-    grid = (inputs / "ww3_grid_glo_1deg.nml").read_text()
+    inputs = repo / "WW3/regtests" / GRID_CASE
+    data = inputs if mesh.arm == "global-1deg" else grid_data / "data_regtests" / GRID_CASE
+    for name in mesh.files:
+        shutil.copyfile(data / name, work / name)
+    shutil.copyfile(inputs / mesh.parameters, work / mesh.parameters)
+    grid = (inputs / mesh.namelist).read_text()
     (work / "ww3_grid.nml").write_text(grid.replace("../input/", ""))
 
     download_wind(init, work)
@@ -244,9 +279,9 @@ def write_json(path, value):
     path.write_text(json.dumps(value, allow_nan=False, separators=(",", ":")) + "\n")
 
 
-def export(init, work, output, repo, binaries):
+def export(init, work, output, repo, binaries, mesh):
     cycle = init.strftime("%Y-%m-%dT%HZ")
-    relative = Path(cycle) / MODEL / ARM
+    relative = Path(cycle) / MODEL / mesh.arm
     target = output / relative
     forcing = {
         "source": "NOAA CFSv2",
@@ -267,9 +302,9 @@ def export(init, work, output, repo, binaries):
         "wind_archive": wind_url(init),
         "wind_grib_sha256": sha256(work / "cfs-wind.grib2"),
         "wind_regrid": "linear to a 1° global grid with periodic longitude",
-        "grid_source": "WW3/regtests/ww3_ufs1.1/input/ww3_grid_glo_1deg.nml",
+        "grid_source": f"WW3/regtests/{GRID_CASE}/{mesh.namelist}",
         "grid_inputs_sha256": {
-            name: sha256(work / name) for name in ("ww3_grid.nml", *GRID_INPUTS)
+            name: sha256(work / name) for name in ("ww3_grid.nml", mesh.parameters, *mesh.files)
         },
     }
 
@@ -277,18 +312,22 @@ def export(init, work, output, repo, binaries):
     with nc.Dataset(work / "ww3.field.nc") as field:
         lon = np.asarray(field["longitude"][:])
         lat = np.asarray(field["latitude"][:])
-        # NetCDF's single-precision coordinates can differ from the native centres by a few ulps.
-        if not np.allclose(lon, np.rint(lon), atol=1e-4, rtol=0) or not np.allclose(
-            lat, np.rint(lat), atol=1e-4, rtol=0
+        # Recover the exact native coordinate lattice after NetCDF float32 export.
+        scale = 1 / mesh.grid["dx"]
+        lon_ticks, lat_ticks = np.rint(lon * scale), np.rint(lat * scale)
+        if not np.allclose(lon * scale, lon_ticks, atol=1e-3, rtol=0) or not np.allclose(
+            lat * scale, lat_ticks, atol=1e-3, rtol=0
         ):
-            raise ValueError("WW3 output is not centred on integer degrees")
-        lon = (np.rint(lon) + 180) % 360 - 180
-        lat = np.rint(lat)
-        x_order, y_order = np.argsort(lon), np.argsort(lat)
-        if not np.array_equal(lon[x_order], np.arange(-180, 180)) or not np.array_equal(
-            lat[y_order], np.arange(-85, 86)
+            raise ValueError("WW3 output is not on the native spatial grid")
+        half = mesh.grid["nx"] // 2
+        north = mesh.grid["ny"] // 2
+        lon_ticks = (lon_ticks + half) % (2 * half) - half
+        x_order, y_order = np.argsort(lon_ticks), np.argsort(lat_ticks)
+        if not np.array_equal(lon_ticks[x_order], np.arange(-half, half)) or not np.array_equal(
+            lat_ticks[y_order], np.arange(-north, north + 1)
         ):
-            raise ValueError("WW3 output does not have the expected global 1-degree grid")
+            raise ValueError("WW3 output does not have the expected global grid coverage")
+        lon, lat = lon_ticks / scale, lat_ticks / scale
         clock = field["time"]
         units = f"hours since {init:%Y-%m-%d %H:%M:%S}"
         dates = nc.num2date(clock[:], clock.units, getattr(clock, "calendar", "standard"))
@@ -338,7 +377,7 @@ def export(init, work, output, repo, binaries):
                 ]
             write_json(
                 target / name,
-                {"schema": 1, "grid": GRID, "valid_time": valid_time, "lead_h": lead, **data},
+                {"schema": 1, "grid": mesh.grid, "valid_time": valid_time, "lead_h": lead, **data},
             )
             steps.append({"lead_h": lead, "valid_time": valid_time, "file": name})
 
@@ -347,16 +386,16 @@ def export(init, work, output, repo, binaries):
         {
             "schema": 1,
             "model": MODEL,
-            "arm": ARM,
+            "arm": mesh.arm,
             "run_init": cycle,
             "cycle": f"{init:%H}Z",
-            "grid": GRID,
-            "grid_label": GRID_LABEL,
+            "grid": mesh.grid,
+            "grid_label": mesh.label,
             "steps": steps,
             "forcing": forcing,
             "source": f"https://github.com/h0ffmann/ww3-gpu/tree/{revision}",
             "licence": "MIT + LGPL-3.0",
-            "note": "WW3 global 1° wind-forced run with a 24 h calm spinup. CFSv2-forced subseasonal outlook. Sea ice and currents are excluded.",
+            "note": f"WW3 {mesh.label} wind-forced run with a 24 h calm spinup. CFSv2-forced subseasonal outlook. Sea ice and currents are excluded.",
             "provenance": provenance,
         },
     )
@@ -370,8 +409,8 @@ def export(init, work, output, repo, binaries):
             "models": [
                 {
                     "model": MODEL,
-                    "arm": ARM,
-                    "grid_label": GRID_LABEL,
+                    "arm": mesh.arm,
+                    "grid_label": mesh.label,
                     "index": (relative / "index.json").as_posix(),
                 }
             ],
@@ -392,7 +431,12 @@ def main():
     parser.add_argument(
         "--export-only", action="store_true", help="export a completed case in --work-dir"
     )
+    parser.add_argument("--grid-data", type=Path)
+    parser.add_argument("--resolution", choices=MESHES, default="1")
     args = parser.parse_args()
+    mesh = MESHES[args.resolution]
+    if args.resolution == "0.25" and not args.export_only and not args.grid_data:
+        parser.error("--grid-data is required for native 0.25° preprocessing")
     init = datetime.strptime(args.cycle, "%Y-%m-%dT%HZ").replace(tzinfo=UTC)
     if init.hour not in {0, 6, 12, 18}:
         parser.error("use a NOAA cycle hour of 00, 06, 12 or 18")
@@ -400,8 +444,8 @@ def main():
     binaries = (args.ww3_bin or repo / "build/ww3-gpu-cuda/ww3/bin").resolve()
     work = args.work_dir.resolve()
     if not args.export_only:
-        run_model(init, work, repo, binaries)
-    export(init, work, args.output.resolve(), repo, binaries)
+        run_model(init, work, repo, binaries, mesh, args.grid_data)
+    export(init, work, args.output.resolve(), repo, binaries, mesh)
 
 
 if __name__ == "__main__":
