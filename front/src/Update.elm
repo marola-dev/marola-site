@@ -572,7 +572,7 @@ fit : Model -> ( Bool, List Effect )
 fit model =
     case model.board of
         Just board ->
-            if pinned model || model.layer == Layer.Alerts || model.layer == Layer.Platforms then
+            if pinned model || model.layer == Layer.Alerts || model.layer == Layer.Platforms || model.layer == Layer.WavesOwn then
                 ( model.fitted, [] )
 
             else if not (model.fitted || model.zoomedOut || not (active model)) then
@@ -1153,9 +1153,9 @@ zoomForLayer model =
                     )
                 ]
 
-        ninoView =
+        wideView =
             if global then
-                [ MoveCamera (FitWorld base.reducedMotion) ]
+                [ MoveCamera (FitWaveCoast base.reducedMotion) ]
 
             else if nino then
                 [ MoveCamera (Pacific base.reducedMotion) ]
@@ -1185,7 +1185,7 @@ zoomForLayer model =
             else
                 []
     in
-    ( afterAlerts, minZoom ++ ninoView ++ alertEffects ++ beachView )
+    ( afterAlerts, minZoom ++ wideView ++ alertEffects ++ beachView )
 
 
 layerPressed : Model -> Layer -> ( Model, List Effect )
@@ -1470,7 +1470,7 @@ init env =
         , zoomedOut = layer == Layer.Elnino
       }
     , List.map FetchCatalog Language.all
-        ++ (FetchAlerts :: FetchWaveLatest :: List.map FetchWaterways waterwayFiles)
+        ++ (FetchAlerts :: List.map FetchWaterways waterwayFiles)
         ++ (if layer == Layer.WavesOwn then
                 [ FetchWaveFile "global/latest.json" ]
 

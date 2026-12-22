@@ -125,7 +125,7 @@ suite =
                     , Expect.equal model.showBeaches False
                     , Expect.equal model.showTrails False
                     , Expect.equal model.loc.language Language.En
-                    , Expect.equal effects [ FetchCatalog Language.PtBr, FetchCatalog Language.En, FetchCatalog Language.Ja, FetchCatalog Language.ZhHant, FetchAlerts, FetchWaveLatest, FetchWaterways "sao-francisco", FetchWaterways "amazonas" ]
+                    , Expect.equal effects [ FetchCatalog Language.PtBr, FetchCatalog Language.En, FetchCatalog Language.Ja, FetchCatalog Language.ZhHant, FetchAlerts, FetchWaterways "sao-francisco", FetchWaterways "amazonas" ]
                     ]
         , test "GFS is fetched when Wind is picked and a failed request can be retried" <|
             \_ ->
@@ -346,6 +346,13 @@ suite =
                     , Expect.equal (List.any isFit more) False
                     , Expect.equal again.fitted True
                     ]
+        , test "the first beach board cannot override the global wave map camera" <|
+            \_ ->
+                let
+                    ( _, effects ) =
+                        loaded "?layer=waves-ww3"
+                in
+                Expect.equal (List.any isFit effects) False
         , test "?embed=1 is the chrome-less page, off by default" <|
             \_ ->
                 all
@@ -481,14 +488,14 @@ suite =
                     , \_ -> Expect.equal ( off.scuba, Params.get off.query "scuba" ) ( False, Just "0" )
                     ]
                     ()
-        , test "the rail ships alerts, water, clouds, wind, the four wave entries and platforms" <|
+        , test "the rail ships alerts, water, clouds, wind, Marola Wave and platforms" <|
             \_ ->
                 all
-                    [ Expect.equal Layer.all [ Layer.Alerts, Layer.Water, Layer.Clouds, Layer.Wind, Layer.WavesOwn, Layer.WavesGfs, Layer.WavesDiff, Layer.WavesScores, Layer.Platforms ]
+                    [ Expect.equal Layer.all [ Layer.Alerts, Layer.Water, Layer.Clouds, Layer.Wind, Layer.WavesOwn, Layer.Platforms ]
                     , Expect.equal (Layer.enabled Layer.Alerts) True
                     , Expect.equal (Layer.enabled Layer.Platforms) True
                     , Expect.equal (Layer.enabled Layer.Wind) True
-                    , Expect.equal (Layer.enabled Layer.WavesDiff) True
+                    , Expect.equal (Layer.enabled Layer.WavesDiff) False
                     , Expect.equal (Layer.ofKey "wind") (Just Layer.Wind)
                     ]
         , test "opening the alerts layer fetches the bulletin when it is not loaded" <|
@@ -805,7 +812,7 @@ suite =
                         True
                     , unchanged model (AreaPicked "nowhere")
                     ]
-        , test "the scorecard asks for scores.json when the run names it" <|
+        , test "the hidden scorecard does not request scores.json" <|
             \_ ->
                 let
                     latest : WaveField.Latest
@@ -822,7 +829,7 @@ suite =
                     ( _, effects ) =
                         Update.update (WaveLatestLoaded (Ok latest)) opened
                 in
-                Expect.equal (has effects (FetchWaveFile "2026-12-02T00Z/scores.json")) True
+                Expect.equal (has effects (FetchWaveFile "2026-12-02T00Z/scores.json")) False
         , test "the platforms layer fetches lazily, fits the offshore bounds, picks a unit and restores beaches on exit" <|
             \_ ->
                 let

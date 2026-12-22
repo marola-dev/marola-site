@@ -22,12 +22,11 @@ type Layer
     | Platforms
 
 
-{-| The layers of the rail, in order. The four wave entries are MIP-0093's: the two forecast
-fields, their difference, and the scorecard button that paints nothing.
+{-| The layers of the rail, in order. The wave entry shows the global Marola forecast.
 -}
 all : List Layer
 all =
-    [ Alerts, Water, Clouds, Wind, WavesOwn, WavesGfs, WavesDiff, WavesScores, Platforms ]
+    [ Alerts, Water, Clouds, Wind, WavesOwn, Platforms ]
 
 
 key : Layer -> String

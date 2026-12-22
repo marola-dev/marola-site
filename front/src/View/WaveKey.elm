@@ -21,7 +21,22 @@ import Words
 
 leadLabel : Int -> String
 leadLabel lead =
-    "+" ++ String.padLeft 2 '0' (String.fromInt lead) ++ " h"
+    if lead < 24 then
+        "+" ++ String.fromInt lead ++ " h"
+
+    else
+        let
+            hours =
+                modBy 24 lead
+
+            days =
+                "+" ++ String.fromInt (lead // 24) ++ " d"
+        in
+        if hours == 0 then
+            days
+
+        else
+            days ++ " " ++ String.fromInt hours ++ " h"
 
 
 runLabel : String -> String
@@ -208,7 +223,15 @@ ready model run =
         _ ->
             [ fieldLine model run "ww3-gpu", leadSelector model run ]
                 ++ directionLine model (modelStep "ww3-gpu" run)
-                ++ [ aboutLine model "wave.key.about.ww3" ]
+                ++ (case run.ownIndex of
+                        Just index ->
+                            [ Html.span [ attr "class" "wave-about" ]
+                                [ Html.text (Words.ta model "wave.key.about.ww3" [ I18n.arg "forcing" index.forcing.source ]) ]
+                            ]
+
+                        Nothing ->
+                            []
+                   )
 
 
 key : Model -> List (Html Msg)
