@@ -1,15 +1,21 @@
 name: Global Marola Wave forecast
 
 on:
+  schedule:
+    - cron: "45 0 * * *"
+    - cron: "45 6 * * *"
+    - cron: "45 12 * * *"
+    - cron: "45 18 * * *"
   workflow_dispatch:
     inputs:
       cycle:
-        description: NOAA GFS 00 UTC cycle in YYYY-MM-DDT00Z format
+        description: CFSv2 UTC cycle in YYYY-MM-DDTHHZ format
         required: true
         type: string
 
 permissions:
   contents: read
+  actions: read
 
 concurrency:
   group: marola-global-wave
@@ -20,21 +26,39 @@ jobs:
     if: github.ref_type == 'branch' && github.ref_name == github.event.repository.default_branch
     runs-on: ubuntu-latest
     timeout-minutes: 2
+    outputs:
+      cycle: ${{ steps.cycle.outputs.cycle }}
     steps:
-      - name: Check dispatch permissions and cycle
+      - name: Resolve the CFSv2 cycle
+        id: cycle
         env:
           GH_TOKEN: ${{ github.token }}
           ACTOR: ${{ github.triggering_actor }}
           CYCLE: ${{ inputs.cycle }}
+          SCHEDULE: ${{ github.event.schedule }}
         run: |
-          [[ "$CYCLE" =~ ^[0-9]{4}-[0-9]{2}-[0-9]{2}T00Z$ ]]
-          date -u -d "${CYCLE%T00Z}" +%F
-          test "$(gh api "repos/$GITHUB_REPOSITORY/collaborators/$ACTOR/permission" --jq .permission)" = admin
+          set -euo pipefail
+          if [[ "$GITHUB_EVENT_NAME" == workflow_dispatch ]]; then
+            test "$(gh api "repos/$GITHUB_REPOSITORY/collaborators/$ACTOR/permission" --jq .permission)" = admin
+            [[ "$CYCLE" =~ ^([0-9]{4}-[0-9]{2}-[0-9]{2})T(00|06|12|18)Z$ ]]
+            date -u -d "${BASH_REMATCH[1]} ${BASH_REMATCH[2]}:00:00 UTC" +%F >/dev/null
+          else
+            # Allow twelve hours for upstream production, using the original cron slot on reruns.
+            [[ "$SCHEDULE" =~ ^45\ (0|6|12|18)\  ]]
+            hour=${BASH_REMATCH[1]}
+            created=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID" --jq .created_at)
+            epoch=$(date -u -d "$created" +%s)
+            slot=$(( epoch / 86400 * 86400 + hour * 3600 + 45 * 60 ))
+            if (( slot > epoch )); then slot=$(( slot - 86400 )); fi
+            cycle_epoch=$(( slot - 12 * 3600 - 45 * 60 ))
+            CYCLE=$(date -u -d "@$cycle_epoch" +%Y-%m-%dT%HZ)
+          fi
+          echo "cycle=$CYCLE" >> "$GITHUB_OUTPUT"
 
   forecast:
     needs: owner
     runs-on: [self-hosted, Linux, X64, piabrota3]
-    timeout-minutes: 720
+    timeout-minutes: 330
     steps:
       - uses: actions/checkout@v7
         with:
@@ -43,36 +67,35 @@ jobs:
       - uses: actions/checkout@v7
         with:
           repository: h0ffmann/ww3-gpu
-          ref: 8a18100e850fea571417f8a7361e6334a7798267
+          ref: be2ead53bbc0553fa6ac8d408bf3c269c210d1be
           path: ww3-source
           persist-credentials: false
 
       - name: Set up WW3 and its pinned toolchain
         working-directory: ww3-source
         run: |
-          git -c 'url.https://github.com/.insteadOf=git@github.com:' submodule update --init WW3 picasso
+          git -c 'url.https://github.com/.insteadOf=git@github.com:' submodule update --init --no-recommend-shallow WW3 picasso
           command -v nix
+          nvidia-smi -L
 
       - name: Run global WW3 and export the map feed
         env:
-          CYCLE: ${{ inputs.cycle }}
+          CYCLE: ${{ needs.owner.outputs.cycle }}
         run: |
           export WW3_CHECKOUT="$GITHUB_WORKSPACE/ww3-source"
           export CASE_ROOT
           CASE_ROOT=$(mktemp -d "$RUNNER_TEMP/marola-wave.XXXXXXXX")
           echo "CASE_ROOT=$CASE_ROOT" >> "$GITHUB_ENV"
-          nix develop "path:$WW3_CHECKOUT/picasso/labs/pratico#ww3" --command bash -euo pipefail -s <<'WW3_JOB'
-            ranks=$(nproc)
-            if (( ranks > 16 )); then ranks=16; fi
-            WW3GPU_SWITCH=switch_lab_mpi WW3GPU_MPI_RANKS=$ranks \
-              "$WW3_CHECKOUT/scripts/ww3-gpu.sh" --ww3-gpu smoke --cpu --build-only
+          nix develop "path:$WW3_CHECKOUT/picasso/labs/pratico#cuda" --command bash -euo pipefail -s <<'WW3_JOB'
+            WW3GPU_SWITCH=switch_lab_ompg \
+              "$WW3_CHECKOUT/scripts/ww3-gpu.sh" --ww3-gpu smoke --gpu --kokkos resident --build-only
             python3 "$GITHUB_WORKSPACE/scripts/global_wave_forecast.py" --cycle "$CYCLE" \
-              --ww3 "$WW3_CHECKOUT" --work-dir "$CASE_ROOT/run" --output "$CASE_ROOT/feed" --ranks "$ranks"
+              --ww3 "$WW3_CHECKOUT" --work-dir "$CASE_ROOT/run" --output "$CASE_ROOT/feed"
           WW3_JOB
 
       - uses: actions/upload-artifact@v7
         with:
-          name: marola-global-wave
+          name: marola-global-wave-30d
           path: ${{ env.CASE_ROOT }}/feed/
           if-no-files-found: error
           retention-days: 14

@@ -98,12 +98,9 @@ a missing branch means none of the three.
 WW3 forecast exported under `waves/global/<run_init>/ww3-gpu/global-1deg/`. Each
 step holds significant wave height, period and incoming direction on a periodic
 1° structured grid spanning both hemispheres and all longitudes. The global feed
-can advance independently of the regional comparison.
+covers the entire Brazilian coastline and remains available worldwide.
 
-`waves/latest.json` is the regional comparison feed for NOAA GFS-Wave, the
-difference layer and the agreement scores. Its `structured` Marola WW3 arm and
-`gsouth.0p25` NOAA arm must agree on the regional grid, GFS forcing and valid
-times. The scorecard lives at `waves/<run_init>/scores.json`.
+The regional comparison archive uses its own `waves/latest.json` manifest.
 
 Each arm has an `index.json` and one `step-<lead>.json` per forecast time. Fields
 include `hs_cm`, `tp_s`, `dir_deg` (the direction waves come from),
@@ -114,57 +111,29 @@ point lists.
 
 ### Produce, archive and publish
 
-Dispatch the **Global Marola Wave forecast** workflow on the default branch with
-a NOAA 00 UTC cycle such as `2026-12-04T00Z`. Its WW3 computation runs on the
-`piabrota3` runner, using pinned ww3-gpu source and real GFS winds. The first
-24 hours spin up the model. The workflow exports forecast leads 24 through 48
-hours at three-hour intervals and saves the `marola-global-wave` artifact.
+The **Global Marola Wave forecast** workflow runs on piabrota3 four times
+a day with the CUDA-resident WW3 backend. It uses the NOAA CFSv2 control run's six-hourly 10 m winds for the
+00, 06, 12 and 18 UTC initializations. The schedule allows 12 hours for
+upstream data to arrive. An administrator can dispatch a specific cycle on
+the default branch using a value such as `2026-12-20T06Z`.
 
-Download the artifact and copy its extracted directory to piabrota2 so the
-`marola` service account can read it. After deploying the PostgreSQL publisher,
-run the following as the host operator with the packaged `marola-tools` on PATH.
+The producer interpolates global Gaussian-grid winds to 1°, starts WW3
+at forecast hour 6, and spends 24 hours on spinup. The site receives 116
+selectable six-hour steps from +30 h through +720 h. The run is a single
+subseasonal outlook, with increasing uncertainty at longer leads.
 
-```sh
-sudo -u marola marola-tools wave-import 'host=/run/postgresql dbname=marola' global /path/to/extracted-feed
-sudo systemctl start marola-wave-sync.service
-```
+On piabrota2, `marola-wave-global.service` downloads completed
+`marola-global-wave-30d` workflow artifacts, stores the complete forecast
+in the `marola-wave` MLflow experiment, and atomically advances the public
+manifest. Check MLflow for the run named `<run_init>/ww3-gpu/global-1deg`.
+The index records the input URL, the checksum of the GRIB bytes used, the
+model revision and the wind interpolation. MLflow keeps its own PostgreSQL
+metadata and artifact storage.
 
-For migration, import the already published regional cycle with the same command,
-using `regional /var/lib/marola-waves` in place of `global /path/to/extracted-feed`.
-Import future regional products with the `regional` feed name. The site fixtures
-are bundled for local checks.
-
-PostgreSQL stores every imported cycle, including its manifest and every plotted
-field. Rows are immutable per feed and cycle. The publisher loads each feed's
-latest cycle, registers its artifacts in the `marola-wave` MLflow experiment and
-atomically updates the served files. Inspect a global MLflow run by its
-`<run_init>/ww3-gpu/global-1deg` name.
-
-The `marola_wave_steps` view exposes each archived field as JSONB. For a
-structured grid, the zero-based row and column give the cell index
-`row * nx + column`. The grid, valid time and cell values are queryable for older
-cycles as well as the current one.
-
-```sql
-SELECT run_init, field->>'valid_time' AS valid_time, field->'grid' AS grid,
-       field->'hs_cm'->0 AS first_cell_height_cm
-FROM marola_wave_steps
-WHERE feed = 'global'
-ORDER BY run_init DESC, path
-LIMIT 10;
-```
-
-The page draws the fields with `front/src/WaveLayer.elm` and a MapLibre custom layer,
-`front/js/wave_particles_ffi.mjs`: the height grid as a grid texture and, on the forecast layers, the
-travel as short, curved crests that move perpendicular to their span. The height grid and crests
-are clipped to the basemap's ocean mask, which excludes islands and inland water. The grid uses
-the map's projection, so the colours stay on their cells through turns and tilts. The wind layer
-(`flow_layer_ffi.mjs`) uses fine, tapered streamlines aligned with the wind. Both layers share
-advection and stroke batching in `trails_ffi.mjs` and display a still frame for reduced motion. The difference is computed in Elm (`WaveDiff.elm`) and the producer's scorecard is read
-from `WaveScores.elm`. None of it names a winner, and the popups say a forecast is not a swimming
-advisory. The layer rail names marola's own run "Marola Wave" and wears marola's badge; NOAA GFS-Wave
-wears NOAA's own logo, and both keys and popups say what each model is, with the ww3-gpu and NOAA
-sources linked.
+The Marola Wave rail entry opens with the Brazilian coast in view. Drag or zoom
+the map to explore the worldwide grid. Select an available lead from the wave
+legend. The legend and popup show the wind source from the forecast index.
+The map overlay shows significant wave height and moving wave crests.
 
 ## The NOAA GFS wind feed
 

@@ -1,5 +1,5 @@
 -- | Record the completed artifacts for each forecast model in an MLflow experiment.
-module Marola.Tools.WaveTrack (main, syncMain, importMain, publishMain) where
+module Marola.Tools.WaveTrack (main, syncMain, syncGlobalMain, importMain, publishMain) where
 
 import Control.Exception (bracket, finally)
 import Control.Monad (forM, forM_, unless, when)
@@ -300,8 +300,8 @@ requireGlobal inputs =
             && lat + fromIntegral (ny - 1) <= 90
         )
 
-syncForecast :: String -> Text -> FilePath -> FilePath -> FilePath -> ([Input] -> IO ()) -> IO ()
-syncForecast url experimentName staging remote public validate = do
+syncForecast :: Bool -> String -> Text -> FilePath -> FilePath -> FilePath -> ([Input] -> IO ()) -> IO ()
+syncForecast archiveOlder url experimentName staging remote public validate = do
   (cycle, manifest, inputs) <- loadCycle remote
   newTime <- cycleTime cycle
   let publicManifest = public </> "latest.json"
@@ -309,7 +309,11 @@ syncForecast url experimentName staging remote public validate = do
   live <- if exists then Just <$> readArtifact public "latest.json" else pure Nothing
   previous <- traverse (\bytes -> decode parseCycle bytes >>= cycleTime) live
   if maybe False (> newTime) previous || live == Just manifest
-    then TIO.putStrLn ("wave-sync: deployed cycle is current at " <> T.pack public)
+    then do
+      -- A delayed cycle still belongs in MLflow even when the public feed is newer.
+      when (maybe False (> newTime) previous && archiveOlder) $
+        validate inputs >> trackCycle url experimentName cycle manifest inputs
+      TIO.putStrLn ("wave-sync: deployed cycle is current at " <> T.pack public)
     else do
       when (previous == Just newTime) (die "wave-sync: a candidate changes the current immutable cycle")
       validate inputs
@@ -325,8 +329,23 @@ syncMain [repository, url, publicDir, workDir, experimentName] = do
     let checkout = staging </> "candidate"
         remote = checkout </> "waves"
     callProcess "git" ["clone", "--quiet", "--depth=1", "--filter=blob:none", "--sparse", "--branch", "site-data", "--", repository, checkout]
-    syncForecast url (T.pack experimentName) staging remote public requireComparable
+    syncForecast False url (T.pack experimentName) staging remote public requireComparable
 syncMain _ = die "usage: marola-tools wave-sync <site-data-git-url> <tracking-url> <public-wave-dir> <private-work-dir> <experiment-name>"
+
+-- Publish only after MLflow records the complete global cycle.
+syncGlobalMain :: [String] -> IO ()
+syncGlobalMain [remote, url, publicDir, workDir, experimentName] = do
+  let public = publicDir </> "global"
+  createDirectoryIfMissing True public
+  withTempDirectory workDir "global-" $ \staging ->
+    syncForecast True url (T.pack experimentName) staging remote public requireThirtyDays
+  where
+    requireThirtyDays inputs = do
+      requireGlobal inputs
+      unless
+        ([map (.lead) index.steps | (_, index, _) <- inputs] == [[30, 36 .. 720]])
+        (die "wave-sync-global: expected six-hourly leads from +30 h to +720 h")
+syncGlobalMain _ = die "usage: marola-tools wave-sync-global <wave-dir> <tracking-url> <public-wave-dir> <private-work-dir> <experiment-name>"
 
 data Feed = Regional | Global
 
@@ -410,6 +429,6 @@ publishMain [dsn, url, publicDir, workDir, experimentName] = withDatabase dsn $ 
               let destination = candidate </> T.unpack path
               createDirectoryIfMissing True (takeDirectory destination)
               BL.writeFile destination (BL.fromStrict payload)
-            syncForecast url (T.pack experimentName) staging candidate target (validateFeed feed)
+            syncForecast False url (T.pack experimentName) staging candidate target (validateFeed feed)
     publishFeed Regional public `finally` publishFeed Global (public </> "global")
 publishMain _ = die "usage: marola-tools wave-publish <postgres-conninfo> <tracking-url> <public-wave-dir> <private-work-dir> <experiment-name>"

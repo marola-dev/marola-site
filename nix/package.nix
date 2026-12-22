@@ -146,6 +146,7 @@ stdenv.mkDerivation {
     inherit pages server;
     windRefresh = true;
     wavePostgres = true;
+    waveGlobalMlflow = true;
   };
 
   meta = {
