@@ -1,6 +1,7 @@
 -- | Record the completed artifacts for each forecast model in an MLflow experiment.
 module Marola.Tools.WaveTrack (main, syncMain, syncGlobalMain, importMain, publishMain) where
 
+import Codec.Compression.GZip qualified as GZip
 import Control.Exception (bracket, finally)
 import Control.Monad (forM, forM_, unless, when)
 import Data.Aeson qualified as A
@@ -14,6 +15,7 @@ import Data.Text (Text)
 import Data.Text qualified as T
 import Data.Text.Encoding (encodeUtf8)
 import Data.Text.IO qualified as TIO
+import Data.Text.Read (decimal)
 import Data.Time (UTCTime, defaultTimeLocale, formatTime, parseTimeM)
 import Data.Time.Clock.POSIX (getPOSIXTime)
 import Database.PostgreSQL.Simple qualified as PG
@@ -76,17 +78,17 @@ readArtifact root path = do
   _ <- decode pure bytes
   pure bytes
 
-type Request = ByteString -> ByteString -> ByteString -> BL.ByteString -> IO A.Value
+type Request = ByteString -> ByteString -> ByteString -> BL.ByteString -> IO BL.ByteString
 
 request :: H.Manager -> String -> Request
 request manager url method path content body = do
   response <- C.send manager url method path [("Content-Type", content)] (H.RequestBodyLBS body)
   unless (response.status >= 200 && response.status < 300) $
     die ("wave-track: MLflow returned HTTP " <> show response.status <> " for " <> show path)
-  pure (C.json response)
+  pure response.body
 
 post :: Request -> ByteString -> [Pair] -> IO A.Value
-post send path = send "POST" ("/api/2.0/mlflow/" <> path) "application/json" . A.encode . A.object
+post send path pairs = send "POST" ("/api/2.0/mlflow/" <> path) "application/json" (A.encode (A.object pairs)) >>= decode pure
 
 pair :: Text -> Text -> A.Value
 pair key value = A.object ["key" A..= key, "value" A..= value]
@@ -110,16 +112,73 @@ requiredText :: Text -> A.Value -> IO Text
 requiredText key value =
   maybe (die ("wave-track: MLflow response is missing " <> T.unpack key)) pure (C.str (C.field key value))
 
+forecastMetadata :: Index -> [(Text, BL.ByteString)] -> Maybe (Text, [A.Value], [A.Value])
+forecastMetadata index artifacts = do
+  (date, clock) <- nonemptyClock (T.breakOn "T" index.initTime)
+  (hour, "Z") <- either (const Nothing) Just (decimal clock)
+  if hour `notElem` ([0, 6, 12, 18] :: [Int]) then Nothing else pure ()
+  resolution <- T.stripPrefix "global-" index.arm
+  first : rest <- pure (sortOn (.lead) index.steps)
+  let final = foldl (\_ step -> step) first rest
+      number :: (Show a) => a -> Text
+      number = T.pack . show
+      slot = "cycle" <> number (hour `div` 6 + 1)
+      spacing = case resolution of
+        "0p25" -> "0.25deg"
+        other -> other
+      spanName = if final.lead `mod` 24 == 0 then number (final.lead `div` 24) <> "d" else number final.lead <> "h"
+      name = T.intercalate "-" [date, slot, spacing, spanName]
+      tags =
+        [ pair "forecast.product" "marola-wave",
+          pair "forecast.domain" "global",
+          pair "forecast.kind" "operational-forecast",
+          pair "forecast.run_init" index.initTime,
+          pair "forecast.cycle" slot,
+          pair "forecast.grid" spacing,
+          pair "forecast.span" spanName,
+          pair "mlflow.note.content" $
+            T.unlines
+              [ "**Marola Wave · global forecast**",
+                "",
+                "Open **Artifacts** for the forecast index and the complete cycle download.",
+                "",
+                "Run initialized at " <> index.initTime <> ". Valid from " <> first.validTime <> " to " <> final.validTime <> "."
+              ]
+        ]
+      params =
+        [ pair "forecast_lead_count" (number (length index.steps)),
+          pair "forecast_first_lead_h" (number first.lead),
+          pair "forecast_last_lead_h" (number final.lead),
+          pair "forecast_first_valid_utc" first.validTime,
+          pair "forecast_last_valid_utc" final.validTime,
+          pair "forecast_artifact_bytes" (number (sum (map (BL.length . snd) artifacts)))
+        ]
+          <> maybe [] (pure . pair "forecast_wind_source") (C.str (C.field "source" index.forcing))
+  pure (name, params, tags)
+  where
+    nonemptyClock (date, clock) = fmap (date,) (T.stripPrefix "T" clock)
+
+-- Assemble validated JSON directly so a whole grid never has to be decoded into an AST at once.
+forecastBundle :: [(Text, BL.ByteString)] -> BL.ByteString
+forecastBundle files =
+  "{\"schema\":1,\"files\":{" <> BL.intercalate "," [A.encode path <> ":" <> bytes | (path, bytes) <- files] <> "}}"
+
 track :: Request -> Text -> Cycle -> BL.ByteString -> (Model, Index, [(Text, BL.ByteString)]) -> IO ()
 track send experimentId cycle manifest (model, index, files) = do
   let runKey = T.intercalate "/" [cycle.initTime, model.name, model.arm]
+      filesWithManifest = ("latest.json", manifest) : files
+      bundle = forecastBundle filesWithManifest
+      metadata = forecastMetadata index filesWithManifest
+      (name, params, tags) = fromMaybe (runKey, [], []) metadata
+      formatTag = "forecast.archive_format"
+      formatName = "json-gzip-v1"
   response <-
     post
       send
       "runs/search"
       ["experiment_ids" A..= [experimentId], "filter" A..= ("tags.wave_cycle = '" <> runKey <> "'"), "max_results" A..= (2 :: Int)]
   runs <- either die (pure . fromMaybe []) (parseEither (A.withObject "runs" (A..:? "runs")) response)
-  info <- case runs of
+  (info, bundled) <- case runs of
     [] -> do
       now <- millis
       created <-
@@ -127,12 +186,15 @@ track send experimentId cycle manifest (model, index, files) = do
           send
           "runs/create"
           [ "experiment_id" A..= experimentId,
-            "run_name" A..= runKey,
+            "run_name" A..= name,
             "start_time" A..= now,
-            "tags" A..= [pair "wave_cycle" runKey]
+            "tags" A..= (pair "wave_cycle" runKey : tags <> [pair formatTag formatName | Just _ <- [metadata]])
           ]
-      pure (C.field "info" (C.field "run" created))
-    [existing] -> pure (C.field "info" existing)
+      pure (C.field "info" (C.field "run" created), maybe False (const True) metadata)
+    [existing] ->
+      let storedTags = C.field "tags" (C.field "data" existing)
+          hasBundle = any (\tag -> C.str (C.field "key" tag) == Just formatTag && C.str (C.field "value" tag) == Just formatName) (fromMaybe [] (A.decode (A.encode storedTags)))
+       in pure (C.field "info" existing, hasBundle)
     _ -> die "wave-track: multiple runs have the same cycle, model and arm"
   runId <- requiredText "run_id" info
   uri <- requiredText "artifact_uri" info
@@ -143,22 +205,28 @@ track send experimentId cycle manifest (model, index, files) = do
       (T.stripPrefix "mlflow-artifacts:/" uri)
   unless (all safePart (T.splitOn "/" path)) (die "wave-track: invalid MLflow artifact URI")
   let remote file = "/api/2.0/mlflow-artifacts/artifacts/" <> encodeUtf8 (path <> "/" <> file)
-      artifacts = ("latest.json", manifest) : files
+      artifacts
+        | bundled = ("forecast.json.gz", GZip.compress bundle) : [("index.json", bytes) | (file, bytes) <- files, file == model.indexPath]
+        | otherwise = filesWithManifest
+      content file = if file == "forecast.json.gz" then "application/gzip" else "application/octet-stream"
   if C.str (C.field "status" info) == Just "FINISHED"
     then forM_ artifacts $ \(file, bytes) -> do
-      existing <- send "GET" (remote file) "application/octet-stream" ""
-      expected <- decode pure bytes
-      unless (existing == expected) (die "wave-track: a completed cycle has different artifacts")
+      existing <- send "GET" (remote file) (content file) ""
+      same <-
+        if file == "forecast.json.gz"
+          then pure (GZip.decompress existing == bundle)
+          else (==) <$> decode pure existing <*> decode pure bytes
+      unless same (die "wave-track: a completed cycle has different artifacts")
     else do
       _ <-
         post
           send
           "runs/log-batch"
           [ "run_id" A..= runId,
-            "params" A..= [pair "model" model.name, pair "arm" model.arm, pair "run_init" cycle.initTime, pair "source" index.source]
+            "params" A..= ([pair "model" model.name, pair "arm" model.arm, pair "run_init" cycle.initTime, pair "source" index.source] <> params)
           ]
       forM_ artifacts $ \(file, bytes) -> do
-        _ <- send "PUT" (remote file) "application/octet-stream" bytes
+        _ <- send "PUT" (remote file) (content file) bytes
         pure ()
       now <- millis
       _ <- post send "runs/update" ["run_id" A..= runId, "status" A..= ("FINISHED" :: Text), "end_time" A..= now]

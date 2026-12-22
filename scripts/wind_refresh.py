@@ -106,20 +106,44 @@ def publish(tracking, output, document):
             raise
         experiment = post("experiments/create", {"name": EXPERIMENT})["experiment_id"]
 
-    run = post(
-        "runs/create",
+    cycle = datetime.fromisoformat(document["run_init"]).astimezone(UTC)
+    slot = f"cycle{cycle.hour // 6 + 1}"
+    span = f"{document['steps'][-1]['lead_h']}h"
+
+    cycle_key = f"{iso(cycle)}/global-1deg"
+    existing = post(
+        "runs/search",
         {
-            "experiment_id": experiment,
-            "run_name": f"NOAA GFS 10 m wind {document['run_init']}",
-            "start_time": time.time_ns() // 1_000_000,
-            "tags": [
-                {"key": "forecast.source", "value": "NOAA GFS 1°"},
-                {"key": "forecast.grid", "value": "global 1°"},
-                {"key": "forecast.run_init", "value": document["run_init"]},
-                {"key": "forecast.valid_from", "value": document["steps"][0]["valid_time"]},
-            ],
+            "experiment_ids": [experiment],
+            "filter": f"tags.`forecast.cycle_key` = '{cycle_key}'",
+            "max_results": 2,
         },
-    )["run"]["info"]
+    ).get("runs", [])
+    if len(existing) > 1:
+        raise ValueError(f"Multiple MLflow runs for wind cycle {cycle_key}")
+    if existing:
+        run = existing[0]["info"]
+    else:
+        run = post(
+            "runs/create",
+            {
+                "experiment_id": experiment,
+                "run_name": f"{cycle:%Y-%m-%d}-{slot}-1deg-{span}",
+                "start_time": time.time_ns() // 1_000_000,
+                "tags": [
+                    {"key": "forecast.cycle_key", "value": cycle_key},
+                    {"key": "forecast.source", "value": "NOAA GFS 1°"},
+                    {"key": "forecast.product", "value": "marola-wind"},
+                    {"key": "forecast.domain", "value": "global"},
+                    {"key": "forecast.kind", "value": "operational-forecast"},
+                    {"key": "forecast.grid", "value": "1deg"},
+                    {"key": "forecast.cycle", "value": slot},
+                    {"key": "forecast.span", "value": span},
+                    {"key": "forecast.run_init", "value": document["run_init"]},
+                    {"key": "forecast.valid_from", "value": document["steps"][0]["valid_time"]},
+                ],
+            },
+        )["run"]["info"]
     run_id = run["run_id"]
 
     def finish(status):
@@ -129,16 +153,21 @@ def publish(tracking, output, document):
         )
 
     payload = json.dumps(document, separators=(",", ":")).encode()
-    try:
-        uri = run["artifact_uri"]
-        if not uri.startswith("mlflow-artifacts:/"):
-            raise ValueError("marola-wind requires proxied MLflow artifacts")
-        artifact = quote(uri.removeprefix("mlflow-artifacts:/").strip("/"))
-        request(api + f"mlflow-artifacts/artifacts/{artifact}/latest.json", "PUT", payload)
-    except (OSError, ValueError):
-        finish("FAILED")
-        raise
-    finish("FINISHED")
+    uri = run["artifact_uri"]
+    if not uri.startswith("mlflow-artifacts:/"):
+        raise ValueError("marola-wind requires proxied MLflow artifacts")
+    artifact = quote(uri.removeprefix("mlflow-artifacts:/").strip("/"))
+    artifact_url = api + f"mlflow-artifacts/artifacts/{artifact}/latest.json"
+    if run["status"] == "FINISHED":
+        if request(artifact_url) != document:
+            raise ValueError(f"Completed wind cycle {cycle_key} has different forecast data")
+    else:
+        try:
+            request(artifact_url, "PUT", payload)
+        except (OSError, ValueError):
+            finish("FAILED")
+            raise
+        finish("FINISHED")
 
     output.parent.mkdir(parents=True, exist_ok=True)
     with tempfile.NamedTemporaryFile(dir=output.parent, delete=False) as temporary:
