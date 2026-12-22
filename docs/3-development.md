@@ -112,7 +112,7 @@ point lists.
 ### Produce, archive and publish
 
 The **Global Marola Wave forecast** workflow runs on piabrota3 four times
-a day. It uses the NOAA CFSv2 control run's six-hourly 10 m winds for the
+a day with the CUDA-resident WW3 backend. It uses the NOAA CFSv2 control run's six-hourly 10 m winds for the
 00, 06, 12 and 18 UTC initializations. The schedule allows 12 hours for
 upstream data to arrive. An administrator can dispatch a specific cycle on
 the default branch using a value such as `2026-12-20T06Z`.
