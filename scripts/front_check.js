@@ -429,9 +429,9 @@ async function floripa() {
   ok(!shown($('#card')), 'a click on the empty map closes the card');
 
   const layers = $$('button[data-layer]');
-  ok(layers.length === 9, 'nine layer buttons: alerts, water, clouds, wind, the four wave entries and platforms', layers.length);
+  ok(layers.length === 6, 'six layer buttons: alerts, water, clouds, wind, Marola Wave and platforms', layers.length);
   const enabled = layers.filter((b) => !b.hasAttribute('disabled'));
-  ok(enabled.length === 9 && enabled.map((b) => b.getAttribute('data-layer')).join() === 'alerts,water,clouds,wind,waves-ww3,waves-gfs,waves-diff,waves-scores,platforms', 'the nine layers are enabled; scuba is its own toggle');
+  ok(enabled.length === 6 && enabled.map((b) => b.getAttribute('data-layer')).join() === 'alerts,water,clouds,wind,waves-ww3,platforms', 'the six layers are enabled; scuba is its own toggle');
   ok(layers.every((b) => b.getAttribute('aria-pressed') === 'false'), 'no layer starts pressed');
   const before = live().length;
   await click(enabled[1]);
@@ -629,7 +629,7 @@ async function nearDenied() {
 async function embed() {
   ok(!$('.top') && !$('.bar') && !$('.footer'), 'an embed has no nav, tool row or footer');
   ok($('.embed') && $('.embedbar') && $('.embedbar button[lang=pt-BR]'), 'the embed strip carries the language switch');
-  ok($('#map') && $('#watermark') && $('#sos') && $$('button[data-layer]').length === 9, 'the map, the watermark, the layer rail and the emergency button stay');
+  ok($('#map') && $('#watermark') && $('#sos') && $$('button[data-layer]').length === 6, 'the map, the watermark, the layer rail and the emergency button stay');
   ok($$('a[href=news.html]').length === 0, 'no site navigation leaks into the embed');
 }
 
@@ -758,51 +758,11 @@ async function waveOwn() {
   ok(lastUrl().searchParams.get('layer') === 'waves-ww3', 'the URL keeps the layer');
 }
 
-async function waveGfs() {
-  const map = ml.maps[0];
-  await until(() => waveLayer(), 'the NOAA GFS-Wave field');
-  ok($('button[data-layer=waves-gfs]').getAttribute('aria-pressed') === 'true', '?layer=waves-gfs starts pressed');
-  ok(!!waveLayer() && waveLayer().type === 'custom' && underLabels(), 'the NOAA GFS-Wave field and its travel reach the map as one custom layer under the labels');
-  ok(!!$('button[data-layer=waves-gfs] .noaa-badge') && !$('button[data-layer=waves-gfs] .logo-badge'), 'the NOAA entry wears the NOAA mark and no other');
-  ok(map.sources['wave-ticks'] && map.sources['wave-ticks'].data.features.length > 0, 'NOAA GFS-Wave draws its own crest ticks');
-  const key = $('#flowkeys').textContent;
-  ok(key.includes('NOAA GFS-Wave') && key.includes('WAVEWATCH III da NOAA') && key.includes('mesmo vento GFS'), 'the key names NOAA GFS-Wave and whose model it is', key);
-  map.emit('click', { lngLat: { lng: -45, lat: -25 } });
-  await sleep(40);
-  const tip = ml.popups.filter((p) => p.open).pop();
-  ok(tip && tip.content.textContent.includes('o NOAA GFS-Wave é a previsão de ondas da NOAA') && tip.content.textContent.includes('National Oceanic and Atmospheric Administration') && tip.content.textContent.includes('NOAA NCEP, GFS-Wave'), 'the popup explains NOAA GFS-Wave with the agency\'s full name beside its mark', tip && tip.content.textContent);
-}
-
-async function waveDiff() {
-  const map = ml.maps[0];
-  await until(() => waveLayer(), 'the difference field');
-  ok($('button[data-layer=waves-diff]').getAttribute('aria-pressed') === 'true', '?layer=waves-diff starts pressed');
-  ok(!map.sources['wave-ticks'], 'the difference draws no crest ticks');
-  const key = $('#flowkeys').textContent;
-  ok(key.includes('mesma entrada GFS') && key.includes('concordância') && key.includes('RMSE') && key.includes('dentro de 0,2 m'), 'the difference key proves the shared GFS input and carries the agreement numbers', key);
-}
-
-async function waveDiffForcing() {
-  await sleep(700);
-  ok(!waveLayer() && !ml.maps[0].sources['wave-ticks'], 'two different GFS inputs draw no difference and no ticks');
-  ok($('#flowkeys').textContent.includes('entrada GFS diferente'), 'the key says the GFS input differs, so no comparison', $('#flowkeys').textContent);
-}
-
-async function waveScores() {
-  const map = ml.maps[0];
-  await until(() => shown($('#wave-scores')), 'the scorecard');
-  ok($('button[data-layer=waves-scores]').getAttribute('aria-pressed') === 'true', '?layer=waves-scores starts pressed');
-  ok(!waveLayer(), 'the scorecard entry paints no field');
-  ok($$('#wave-scores tbody tr').length === 3, 'the scorecard has one row per lead', $$('#wave-scores tbody tr').length);
-  ok($('#wave-scores').textContent.includes('concordância') && $('#wave-scores').textContent.includes('não é uma pontuação'), 'the scorecard says agreement, not a score', $('#wave-scores').textContent.slice(0, 120));
-  await click($('button[data-layer=water]'));
-  ok(!shown($('#wave-scores')) && $('button[data-layer=water]').getAttribute('aria-pressed') === 'true', 'another layer closes the scorecard');
-  await click($('button[data-layer=waves-scores]'));
-  ok(shown($('#wave-scores')), 'the scorecard opens again');
-  document.dispatchEvent(Object.assign(new Event('keydown', { bubbles: true }), { key: 'Escape' }));
-  await sleep(40);
-  ok(!shown($('#wave-scores')), 'Escape closes the scorecard');
-  ok(lastUrl().searchParams.get('layer') === 'off', 'closing the scorecard drops layer= from the URL', lastUrl().search);
+async function waveRetired() {
+  await until(() => ml.maps[0], 'the map');
+  ok(!waveLayer(), 'a retired comparison link does not draw a wave field');
+  ok($$('button[data-layer]').filter((b) => b.getAttribute('data-layer').startsWith('waves-')).map((b) => b.getAttribute('data-layer')).join() === 'waves-ww3',
+    'Marola Wave is the only wave layer in the rail');
 }
 
 async function waveMissing() {
@@ -894,14 +854,9 @@ const SCENARIOS = {
   'minas-gerais': { search: '?area=minas-gerais', run: minasGerais },
   playlist: { search: '?area=floripa', run: playlist },
   'wave-own': { search: '?area=floripa&layer=waves-ww3', run: waveOwn },
-  'wave-gfs': { search: '?area=floripa&layer=waves-gfs', run: waveGfs },
-  'wave-diff': { search: '?area=floripa&layer=waves-diff', run: waveDiff },
-  'wave-diff-forcing': { search: '?area=floripa&layer=waves-diff', run: waveDiffForcing, overrides: () => {
-    const p = 'waves/2026-12-02T00Z/gfs-wave/gsouth-0p25/index.json';
-    const index = distJson(p);
-    return { [p]: { ...index, forcing: { ...index.forcing, cycle: '2026-12-01T00Z' } } };
-  } },
-  'wave-scores': { search: '?area=floripa&layer=waves-scores', run: waveScores },
+  'wave-gfs': { search: '?area=floripa&layer=waves-gfs', run: waveRetired },
+  'wave-diff': { search: '?area=floripa&layer=waves-diff', run: waveRetired },
+  'wave-scores': { search: '?area=floripa&layer=waves-scores', run: waveRetired },
   'wave-missing': { search: '?area=floripa&layer=waves-ww3', run: waveMissing, overrides: () => ({ 'waves/global/latest.json': 404 }) },
   'wave-missing-on-regional-only': { search: '?area=floripa&layer=waves-ww3', run: waveMissing, overrides: () => ({
     'waves/global/latest.json': distJson('waves/latest.json'),

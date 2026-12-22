@@ -484,7 +484,7 @@ suite =
         , test "the rail ships alerts, water, clouds, wind, the four wave entries and platforms" <|
             \_ ->
                 all
-                    [ Expect.equal Layer.all [ Layer.Alerts, Layer.Water, Layer.Clouds, Layer.Wind, Layer.WavesOwn, Layer.WavesGfs, Layer.WavesDiff, Layer.WavesScores, Layer.Platforms ]
+                    [ Expect.equal Layer.all [ Layer.Alerts, Layer.Water, Layer.Clouds, Layer.Wind, Layer.WavesOwn, Layer.Platforms ]
                     , Expect.equal (Layer.enabled Layer.Alerts) True
                     , Expect.equal (Layer.enabled Layer.Platforms) True
                     , Expect.equal (Layer.enabled Layer.Wind) True
