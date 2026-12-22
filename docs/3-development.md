@@ -109,6 +109,8 @@ include `hs_cm`, `tp_s`, `dir_deg` (the direction waves come from),
 row-major, west to east and south to north. The schema also supports unstructured
 point lists.
 
+See [Operational forecast tracking in MLflow](forecast-mlflow.md) for the run catalog, artifact formats and rollout checks.
+
 ### Produce, archive and publish
 
 The **Global Marola Wave forecast** workflow runs on piabrota3 four times
@@ -125,7 +127,7 @@ subseasonal outlook, with increasing uncertainty at longer leads.
 On piabrota2, `marola-wave-global.service` downloads completed
 `marola-global-wave-30d` workflow artifacts, stores the complete forecast
 in the `marola-wave` MLflow experiment, and atomically advances the public
-manifest. Check MLflow for the run named `<run_init>/ww3-gpu/global-1deg`.
+manifest. Find the named cycle in **Runs** and download it from **Artifacts**.
 The index records the input URL, the checksum of the GRIB bytes used, the
 model revision and the wind interpolation. MLflow keeps its own PostgreSQL
 metadata and artifact storage.
