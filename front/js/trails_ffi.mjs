@@ -47,16 +47,7 @@ export function createTrails(style) {
       const m = pts.length - 1;
       if (m < 1 || gain <= 0.04) return;
       if (crest) {
-        const [x, y] = pts[m], [prevX, prevY] = pts[m - 1];
-        const dx = x - prevX, dy = y - prevY, distance = Math.hypot(dx, dy);
-        if (distance < 0.001) return;
-        const half = 3.5 + 5 * speed;
-        const sideX = -dy * half / distance, sideY = dx * half / distance;
-        // The middle leads the tips, making the direction legible even in a still frame.
-        const backX = dx * half * 0.28 / distance, backY = dy * half * 0.28 / distance;
-        bands[Math.min(BANDS.length - 1, Math.floor(gain * BANDS.length))].push(
-          x - sideX - backX, y - sideY - backY, x + backX, y + backY, x + sideX - backX, y + sideY - backY,
-        );
+        crest(bands, pts[m], pts[m - 1], gain, speed);
         return;
       }
       const elapsed = pts[m][2] - pts[0][2];

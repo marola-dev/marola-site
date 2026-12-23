@@ -1099,3 +1099,23 @@ html:lang(pt) .addr:empty::before { content: "ainda não publicado"; }
   .sitenav { -webkit-mask-image: linear-gradient(90deg, black calc(100% - 28px), transparent); mask-image: linear-gradient(90deg, black calc(100% - 28px), transparent); }
   .main { min-height: 66vh; min-height: 66svh; }
 }
+
+/* Forecast loading stays clear of the map controls and never intercepts gestures. */
+.map-progress {
+  position: absolute; z-index: 5; top: 50%; left: 50%; transform: translate(-50%, -50%);
+  display: flex; align-items: center; gap: 12px; padding: 12px 18px;
+  border: 1px solid var(--glass-line); border-radius: var(--r-control);
+  background: var(--glass); color: var(--glass-ink); box-shadow: var(--shadow-float);
+  font-size: 14px; font-weight: 600; pointer-events: none;
+}
+.map-progress span {
+  width: 4px; height: 18px; margin: 0 8px; border-radius: 4px; background: var(--accent);
+  box-shadow: -7px 3px var(--accent-hover), 7px -3px var(--accent-hover);
+  animation: map-swell 850ms ease-in-out infinite alternate;
+}
+@keyframes map-swell {
+  to { transform: scaleY(.7); box-shadow: -7px -6px var(--accent-hover), 7px 6px var(--accent-hover); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .map-progress span { animation: none; }
+}

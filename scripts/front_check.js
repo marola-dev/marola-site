@@ -732,6 +732,13 @@ const underLabels = () => ml.maps[0].layers.indexOf(waveLayer()) < ml.maps[0].la
 async function waveOwn() {
   const map = ml.maps[0];
   await until(() => waveLayer(), 'the Marola Wave field');
+  ok(!$('.map-progress'), 'a ready field clears the loading indicator');
+  const { waveBudget } = await import('../front/js/wave_particles_ffi.mjs');
+  const desktop = waveBudget(1280, false, 16, 8);
+  const phone = waveBudget(390, true, 8, 8);
+  const low = waveBudget(1280, false, 4, 4);
+  ok(phone.max < desktop.max && phone.fps < desktop.fps && phone.scale < desktop.scale, 'phones cap particles, frame rate and texture resolution');
+  ok(low.max < phone.max && waveBudget(1024, true, 8, 8).max === phone.max, 'low-end desktops and touch tablets use smaller budgets');
   ok($('button[data-layer=waves-ww3]').getAttribute('aria-pressed') === 'true', '?layer=waves-ww3 starts pressed');
   ok(!!waveLayer() && waveLayer().type === 'custom' && waveLayer().renderingMode === '2d' && underLabels(), 'the Marola Wave field and its travel reach the map as one custom layer under the labels');
   ok(!$('button[data-layer=waves-ww3] .noaa-badge') && $('button[data-layer=waves-ww3] .logo-badge'), "marola's own run wears the marola badge and no other", $('button[data-layer=waves-ww3]').childNodes.map((n) => n.className).join());
@@ -776,6 +783,7 @@ async function waveMissing() {
   await sleep(120);
   ok($('#flowkeys').textContent.includes('sem rodada publicada'), 'a missing global manifest leaves the key saying no run', $('#flowkeys').textContent);
   ok(!waveLayer(), 'a missing artifact draws no field');
+  ok(!$('.map-progress'), 'a missing forecast clears the loading indicator');
 }
 
 async function playlist() {

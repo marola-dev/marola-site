@@ -240,5 +240,8 @@ key model =
         WavesReady run ->
             ready model run
 
-        _ ->
+        WavesPending ->
+            [ line (Words.t model "wave.key.loading") ]
+
+        WavesNoRun ->
             [ line (Words.t model "wave.key.no_run") ]
