@@ -75,18 +75,10 @@ uses reanalysis winds and compares model output with buoys and altimetry.
 Brazil's [PNBOIA](https://www.marinha.mil.br/chm/dados-do-goos-brasil/pnboia)
 provides coastal wave and wind observations for local verification.
 
-## Native 0.25° rollout
+## Native global rollout
 
-A native 0.25° global WW3 run uses roughly 17 times as many cells as the current
-1° feed. Reuse the native grid inputs already shown in [Marola's 0.25° prototype](https://github.com/marola-dev/marola-site/pull/321)
-and keep the 30-day forcing. A true resolution increase requires solving on
-that grid. Before enabling four daily runs, verify the full +720 h solve on
-piabrota3, its peak GPU memory and wall time, a working ingest on piabrota2,
-browser performance, and storage growth. Measure artifact compression and
-archive replay too. Benchmark a chunked NetCDF artifact for the finer grid so
-readers can access subsets without loading the whole cycle. If the complete
-cycle exceeds six hours on the runner, the
-four-cycle cadence requires additional compute or another agreed tradeoff.
+See [Marola Wave operations and benchmarks](marola-wave.md) for the current
+grid, forcing, run timings, and reproduction commands.
 
 ## Public examples
 

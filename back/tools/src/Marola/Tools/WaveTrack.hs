@@ -402,13 +402,13 @@ syncGlobalMain [remote, url, publicDir, workDir, experimentName] = do
   let public = publicDir </> "global"
   createDirectoryIfMissing True public
   withTempDirectory workDir "global-" $ \staging ->
-    syncForecast True url (T.pack experimentName) staging remote public requireThirtyDays
+    syncForecast True url (T.pack experimentName) staging remote public requireSupportedHorizon
   where
-    requireThirtyDays inputs = do
+    requireSupportedHorizon inputs = do
       requireGlobal inputs
       unless
-        ([map (.lead) index.steps | (_, index, _) <- inputs] == [[30, 36 .. 720]])
-        (die "wave-sync-global: expected six-hourly leads from +30 h to +720 h")
+        ([map (.lead) index.steps | (_, index, _) <- inputs] `elem` [[[30, 36 .. 168]], [[30, 36 .. 720]]])
+        (die "wave-sync-global: expected a complete seven-day or thirty-day six-hourly forecast")
 syncGlobalMain _ = die "usage: marola-tools wave-sync-global <wave-dir> <tracking-url> <public-wave-dir> <private-work-dir> <experiment-name>"
 
 data Feed = Regional | Global

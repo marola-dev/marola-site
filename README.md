@@ -38,6 +38,11 @@ The repo holds two builds of the site:
 > What is still left: the chat widget is not ported yet. `site/static/` stays the live site until the
 > owners switch over. Then come the other marola-dev repos, each with its own ADR.
 
+## Marola Wave
+
+See [forecast operations and benchmarks](docs/marola-wave.md) for the production configuration,
+CI and publication flow, device timings, and commands to reproduce a forecast.
+
 ## What the new site is
 
 | Part | What it does | Where |
