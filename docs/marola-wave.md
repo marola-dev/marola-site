@@ -22,6 +22,27 @@ Piabrota3 has an Intel Core i9-14900 and an NVIDIA GeForce RTX 4090 with 24 GiB 
 
 The 15-day row records an earlier experiment with CFSv2 winds and a smaller spectrum. Use the seven-day row to assess the current configuration.
 
+### Seven-day run by stage
+
+| Stage | Dec 22 18:00 UTC wall time | What it measures |
+|---|---:|---|
+| CUDA toolchain and WW3 build | Reused binaries | Nix environment and compilation are reported separately by Actions |
+| GFS sea ice | ~0.2 s decode | ecCodes decode, excluding the HTTP request |
+| GFS wind download | ~31 s | Fetch exact u10 and v10 messages for all 131 forecast times |
+| Wind GRIB decode | ~4.3 s | ecCodes converts the selected messages to NetCDF |
+| Wind normalization | ~0.7 s | Order the latitude axis and check the time and grid |
+| `ww3_grid` | ~8.4 s | Prepare the native model grid and masks |
+| `ww3_prnc` | ~6.3 s | Convert the wind fields to WW3 forcing |
+| `ww3_shel` | Running | Integrate the wave spectrum on the GPU |
+| `ww3_ounf` | Pending | Convert WW3 output to NetCDF |
+| Map export | Pending | Serialize 24 forecast fields and write the forecast index |
+| Transfer, MLflow archive, public verification | Pending | Transfer completed files, archive them on piabrota2, and read them back |
+
+The estimates above come from consecutive output file timestamps. Future forecast indices record
+monotonic wall seconds in `provenance.stage_wall_seconds` for sea ice and mask preparation,
+wind download, GRIB decode, wind normalization, each WW3 executable, and map export.
+Actions supplies separate step timestamps for queueing, setup, and artifact upload.
+
 ## Reproduce a cycle
 
 For an operational rerun, a repository admin can dispatch the workflow on the default branch. Choose a UTC cycle with inputs still available and avoid replacing a published cycle.

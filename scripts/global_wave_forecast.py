@@ -10,6 +10,7 @@ import shutil
 import subprocess
 import time
 from concurrent.futures import ThreadPoolExecutor
+from contextlib import contextmanager
 from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
@@ -205,7 +206,17 @@ def prepare_native_grid(init, work, grid):
     return grid
 
 
-def run_model(init, work, repo, binaries, mesh, grid_data):
+@contextmanager
+def timed_stage(timings, name):
+    start = time.perf_counter()
+    try:
+        yield
+    finally:
+        timings[name] = round(time.perf_counter() - start, 3)
+        print(f"{name}: {timings[name]:.3f} s", flush=True)
+
+
+def run_model(init, work, repo, binaries, mesh, grid_data, timings):
     work.mkdir(parents=True, exist_ok=False)
     inputs = repo / "WW3/regtests" / GRID_CASE
     data = inputs if mesh.arm == "global-1deg" else grid_data / "data_regtests" / GRID_CASE
@@ -214,10 +225,12 @@ def run_model(init, work, repo, binaries, mesh, grid_data):
     shutil.copyfile(inputs / mesh.parameters, work / mesh.parameters)
     grid = (inputs / mesh.namelist).read_text()
     if mesh.arm == "global-0p25":
-        grid = prepare_native_grid(init, work, grid)
+        with timed_stage(timings, "sea_ice_and_mask"):
+            grid = prepare_native_grid(init, work, grid)
     (work / "ww3_grid.nml").write_text(grid.replace("../input/", ""))
 
-    download_wind(init, work)
+    with timed_stage(timings, "wind_download"):
+        download_wind(init, work)
     start = (init + timedelta(hours=LEADS[0])).strftime("%Y%m%d %H%M%S")
     end = (init + timedelta(hours=LEADS[-1])).strftime("%Y%m%d %H%M%S")
     first_output = (init + timedelta(hours=OUTPUT_LEADS[0])).strftime("%Y%m%d %H%M%S")
@@ -298,7 +311,7 @@ def run_model(init, work, repo, binaries, mesh, grid_data):
     }
     for name, command in commands.items():
         print(f"Running {name}, log at {work / (name + '.out')}", flush=True)
-        with (work / f"{name}.out").open("w") as log:
+        with timed_stage(timings, name), (work / f"{name}.out").open("w") as log:
             subprocess.run(
                 command,
                 cwd=work,
@@ -308,7 +321,8 @@ def run_model(init, work, repo, binaries, mesh, grid_data):
                 stderr=subprocess.STDOUT,
             )
         if name == "ecCodes":
-            normalize_winds(init, work, mesh)
+            with timed_stage(timings, "wind_normalization"):
+                normalize_winds(init, work, mesh)
 
 
 def sha256(path):
@@ -320,7 +334,8 @@ def write_json(path, value):
     path.write_text(json.dumps(value, allow_nan=False, separators=(",", ":")) + "\n")
 
 
-def export(init, work, output, repo, binaries, mesh):
+def export(init, work, output, repo, binaries, mesh, timings):
+    export_start = time.perf_counter()
     cycle = init.strftime("%Y-%m-%dT%HZ")
     relative = Path(cycle) / MODEL / mesh.arm
     target = output / relative
@@ -431,6 +446,9 @@ def export(init, work, output, repo, binaries, mesh):
             )
             steps.append({"lead_h": lead, "valid_time": valid_time, "file": name})
 
+    timings["map_export"] = round(time.perf_counter() - export_start, 3)
+    provenance["stage_wall_seconds"] = timings
+    print(f"map_export: {timings['map_export']:.3f} s", flush=True)
     write_json(
         target / "index.json",
         {
@@ -493,9 +511,10 @@ def main():
     repo = args.ww3.resolve()
     binaries = (args.ww3_bin or repo / "build/ww3-gpu-cuda/ww3/bin").resolve()
     work = args.work_dir.resolve()
+    timings = {}
     if not args.export_only:
-        run_model(init, work, repo, binaries, mesh, args.grid_data)
-    export(init, work, args.output.resolve(), repo, binaries, mesh)
+        run_model(init, work, repo, binaries, mesh, args.grid_data, timings)
+    export(init, work, args.output.resolve(), repo, binaries, mesh, timings)
 
 
 if __name__ == "__main__":
