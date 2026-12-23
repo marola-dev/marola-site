@@ -21,6 +21,8 @@ import netCDF4 as nc
 import numpy as np
 
 MODEL = "ww3-gpu"
+DEFAULT_PROPAGATION_BATCH_MIB = 1024
+DEFAULT_SOURCE_TERM_BATCH_MIB = 512
 
 
 @dataclass(frozen=True)
@@ -216,7 +218,7 @@ def timed_stage(timings, name):
         print(f"{name}: {timings[name]:.3f} s", flush=True)
 
 
-def run_model(init, work, repo, binaries, mesh, grid_data, timings):
+def run_model(init, work, repo, binaries, mesh, grid_data, timings, gpu_batches):
     work.mkdir(parents=True, exist_ok=False)
     inputs = repo / "WW3/regtests" / GRID_CASE
     data = inputs if mesh.arm == "global-1deg" else grid_data / "data_regtests" / GRID_CASE
@@ -294,7 +296,10 @@ def run_model(init, work, repo, binaries, mesh, grid_data, timings):
         "WW_KOKKOS_PROP3_COUNT": "1",
         "WW_KOKKOS_SRCE_COUNT": "1",
         "WW_KOKKOS_OUTG_COUNT": "1",
+        "WW_KOKKOS_PROP3_BATCH_MIB": str(gpu_batches["propagation_mib"]),
+        "WW_KOKKOS_SRCE_BATCH_MIB": str(gpu_batches["source_terms_mib"]),
     }
+    write_json(work / "gpu-batches.json", gpu_batches)
     commands = {
         "ecCodes": [
             "grib_to_netcdf",
@@ -448,6 +453,9 @@ def export(init, work, output, repo, binaries, mesh, timings):
 
     timings["map_export"] = round(time.perf_counter() - export_start, 3)
     provenance["stage_wall_seconds"] = timings
+    batch_path = work / "gpu-batches.json"
+    if batch_path.is_file():
+        provenance["gpu_batches"] = json.loads(batch_path.read_text())
     print(f"map_export: {timings['map_export']:.3f} s", flush=True)
     write_json(
         target / "index.json",
@@ -487,6 +495,16 @@ def export(init, work, output, repo, binaries, mesh, timings):
     pointer.replace(output / "latest.json")
 
 
+def positive_mib(value):
+    try:
+        amount = int(value)
+    except ValueError as error:
+        raise argparse.ArgumentTypeError("enter a positive integer in MiB") from error
+    if amount <= 0:
+        raise argparse.ArgumentTypeError("enter a positive integer in MiB")
+    return amount
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--cycle", required=True, help="NOAA cycle in YYYY-MM-DDTHHZ form")
@@ -501,6 +519,18 @@ def main():
     )
     parser.add_argument("--grid-data", type=Path)
     parser.add_argument("--resolution", choices=MESHES, default="1")
+    parser.add_argument(
+        "--propagation-batch-mib",
+        type=positive_mib,
+        default=os.environ.get("WW_KOKKOS_PROP3_BATCH_MIB") or DEFAULT_PROPAGATION_BATCH_MIB,
+        help="GPU propagation batch cap in MiB (default: 1024)",
+    )
+    parser.add_argument(
+        "--source-term-batch-mib",
+        type=positive_mib,
+        default=os.environ.get("WW_KOKKOS_SRCE_BATCH_MIB") or DEFAULT_SOURCE_TERM_BATCH_MIB,
+        help="GPU source-term batch cap in MiB (default: 512)",
+    )
     args = parser.parse_args()
     mesh = MESHES[args.resolution]
     if args.resolution == "0.25" and not args.export_only and not args.grid_data:
@@ -513,7 +543,11 @@ def main():
     work = args.work_dir.resolve()
     timings = {}
     if not args.export_only:
-        run_model(init, work, repo, binaries, mesh, args.grid_data, timings)
+        gpu_batches = {
+            "propagation_mib": args.propagation_batch_mib,
+            "source_terms_mib": args.source_term_batch_mib,
+        }
+        run_model(init, work, repo, binaries, mesh, args.grid_data, timings, gpu_batches)
     export(init, work, args.output.resolve(), repo, binaries, mesh, timings)
 
 

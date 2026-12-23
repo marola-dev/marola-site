@@ -89,7 +89,18 @@ try one variable at a time in the `ww3_shel` process environment:
 | Larger source-term batch | `WW_KOKKOS_SRCE_BATCH_MIB=1024` | Wall time, source-term launch counts, output bytes |
 
 Run these trials serially on the same device and compare forecast output hashes.
-Use `nvidia-smi` to record peak device memory. The forecast wrapper sanitizes
-Kokkos variables, so these experimental overrides belong on the direct
-`ww3_shel` command, inside the pinned Nix shell. Leave room for the model's
-other allocations and any workloads that share the GPU.
+Use `nvidia-smi` to record peak device memory. Leave room for the model's other
+allocations and any workloads that share the GPU.
+
+#### Set batch limits in the forecast runner
+
+The defaults are defined near the top of [the Python runner](../scripts/global_wave_forecast.py).
+Pass `--propagation-batch-mib 4096 --source-term-batch-mib 1024` to override them
+for one run. Alternatively, set `WW_KOKKOS_PROP3_BATCH_MIB` and
+`WW_KOKKOS_SRCE_BATCH_MIB` in the environment. CLI flags take priority.
+For scheduled runs, set GitHub Actions repository variables with those same
+names. Unset variables use the defaults.
+
+Both values are positive integers in MiB. They cap work batches rather than
+the entire GPU allocation. The forecast index records the actual configuration
+under `provenance.gpu_batches`.

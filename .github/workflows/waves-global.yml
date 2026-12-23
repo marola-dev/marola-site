@@ -95,6 +95,8 @@ jobs:
         env:
           CYCLE: ${{ needs.owner.outputs.cycle }}
           RESOLUTION: ${{ inputs.resolution || '0.25' }}
+          WW_KOKKOS_PROP3_BATCH_MIB: ${{ vars.WW_KOKKOS_PROP3_BATCH_MIB }}
+          WW_KOKKOS_SRCE_BATCH_MIB: ${{ vars.WW_KOKKOS_SRCE_BATCH_MIB }}
         run: |
           export WW3_CHECKOUT="$GITHUB_WORKSPACE/ww3-source"
           export CASE_ROOT
