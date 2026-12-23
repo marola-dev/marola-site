@@ -5,7 +5,7 @@ module View.Page exposing (view)
 
 import Html exposing (Html)
 import Layer
-import Model exposing (MapState(..), Model)
+import Model exposing (MapState(..), Model, WaveState(..))
 import Msg exposing (Msg)
 import Ui exposing (attr, cls, idAttr)
 import View.Alerts
@@ -89,6 +89,41 @@ rail model =
             [ View.Layers.rail model, View.Layers.player model, View.Layers.key model ]
 
 
+mapProgress : Model -> Html Msg
+mapProgress model =
+    let
+        pending =
+            case model.globalWaves of
+                WavesPending ->
+                    True
+
+                WavesReady run ->
+                    run.ownStep == Nothing
+
+                WavesNoRun ->
+                    False
+
+        indicator key =
+            Html.div [ cls "map-progress", attr "role" "status" ]
+                [ Html.span [ attr "aria-hidden" "true" ] []
+                , Html.text (Words.t model key)
+                ]
+    in
+    case model.map of
+        MapLoading ->
+            indicator "status.loading"
+
+        MapReady ->
+            if model.layer == Layer.WavesOwn && pending then
+                indicator "wave.key.loading"
+
+            else
+                Html.text ""
+
+        _ ->
+            Html.text ""
+
+
 stage : Model -> Html Msg
 stage model =
     Html.main_ [ cls (mainClass model) ]
@@ -96,7 +131,7 @@ stage model =
             [ [ Html.div [ idAttr "map", attr "role" "application", attr "aria-label" (Words.t model "map.label") ] [], View.Watermark.view model ]
             , rail model
             , View.Sos.view model
-            , [ mapNote model, View.List.view model, View.Trails.panel model, cardSlot model, View.WaveScores.scorecard model ]
+            , [ mapNote model, View.List.view model, View.Trails.panel model, cardSlot model, View.WaveScores.scorecard model, mapProgress model ]
             ]
         )
 

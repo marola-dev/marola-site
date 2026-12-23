@@ -43,20 +43,11 @@ export function createTrails(style) {
       ctx.clearRect(0, 0, w, h);
       for (const b of bands) b.length = 0;
     },
-    addPath(pts, gain, speed) {
+    addPath(pts, gain, speed, life) {
       const m = pts.length - 1;
       if (m < 1 || gain <= 0.04) return;
       if (crest) {
-        const [x, y] = pts[m], [prevX, prevY] = pts[m - 1];
-        const dx = x - prevX, dy = y - prevY, distance = Math.hypot(dx, dy);
-        if (distance < 0.001) return;
-        const half = 3.5 + 5 * speed;
-        const sideX = -dy * half / distance, sideY = dx * half / distance;
-        // The middle leads the tips, making the direction legible even in a still frame.
-        const backX = dx * half * 0.28 / distance, backY = dy * half * 0.28 / distance;
-        bands[Math.min(BANDS.length - 1, Math.floor(gain * BANDS.length))].push(
-          x - sideX - backX, y - sideY - backY, x + backX, y + backY, x + sideX - backX, y + sideY - backY,
-        );
+        crest(bands, pts[m], pts[m - 1], gain, speed, life);
         return;
       }
       const elapsed = pts[m][2] - pts[0][2];
@@ -107,10 +98,10 @@ function screenPaths(map, feature) {
 }
 
 /** The sea as the base map draws it: its water polygons, minus its land polygons, painted white in
- * screen pixels and kept as paths, so a particle can ask whether a point is on water. */
+ * a cached mask for constant-time point queries. */
 export function createSeaMask(map, waterLayer, landLayer) {
   const canvas = document.createElement("canvas"), ctx = canvas.getContext("2d");
-  let w = 0, h = 0, scale = 1, water = [], land = [], ox = 0, oy = 0, at = -1e9;
+  let w = 0, h = 0, scale = 1, rgba, ox = 0, oy = 0, at = -1e9;
   const api = {
     canvas, stale: true, changed: true,
     size(width, height, ratio) {
@@ -123,21 +114,23 @@ export function createSeaMask(map, waterLayer, landLayer) {
       if (!api.stale || now - at < 120) return;
       at = now; api.stale = false; api.changed = true; ox = oy = 0;
       const on = (layer) => (map.getLayer(layer) ? map.queryRenderedFeatures({ layers: [layer] }) : []);
-      water = on(waterLayer)
+      const water = on(waterLayer)
         .filter((f) => !INLAND.includes(f.properties.kind) && !INLAND.includes(f.properties.kind_detail))
         .flatMap((f) => screenPaths(map, f));
-      land = on(landLayer).flatMap((f) => screenPaths(map, f));
+      const land = on(landLayer).flatMap((f) => screenPaths(map, f));
       ctx.clearRect(0, 0, w, h);
       ctx.fillStyle = "#fff";
       for (const path of water) ctx.fill(path, "evenodd");
       ctx.globalCompositeOperation = "destination-out";
       for (const path of land) ctx.fill(path, "evenodd");
       ctx.globalCompositeOperation = "source-over";
+      // Cache the raster once per tile refresh instead of testing every polygon on every frame.
+      rgba = canvas.width && canvas.height ? ctx.getImageData(0, 0, canvas.width, canvas.height).data : null;
       return true;
     },
     water(x, y) {
-      const x1 = (x - ox) * scale, y1 = (y - oy) * scale;
-      return water.some((p) => ctx.isPointInPath(p, x1, y1, "evenodd")) && !land.some((p) => ctx.isPointInPath(p, x1, y1, "evenodd"));
+      const i = Math.floor((x - ox) * scale), j = Math.floor((y - oy) * scale);
+      return rgba && i >= 0 && i < canvas.width && j >= 0 && j < canvas.height && rgba[4 * (j * canvas.width + i) + 3] > 128;
     },
   };
   return api;
@@ -172,10 +165,13 @@ export function createParticles(map, trails, o) {
     while (p.pts.length > 2 && p.pts[1][2] <= p.time - o.trail) p.pts.shift();
     return true;
   }
-  function spawn(b, kx, warm) {
+  function spawn(b, kx, warm, i, n) {
     if (!(b[2] > b[0] && b[3] > b[1])) return null;
-    for (let tries = 0; tries < 18; tries++) {
-      const lon = b[0] + Math.random() * (b[2] - b[0]), lat = b[1] + Math.random() * (b[3] - b[1]), hit = o.sample(lon, lat);
+    for (let tries = 0; tries < (o.seed ? 1 : 18); tries++) {
+      const seed = o.seed?.(i, n);
+      if (o.seed && !seed) return null;
+      const lon = seed?.lng ?? b[0] + Math.random() * (b[2] - b[0]);
+      const lat = seed?.lat ?? b[1] + Math.random() * (b[3] - b[1]), hit = o.sample(lon, lat);
       if (!hit || (hit.weight !== undefined && Math.random() > hit.weight)) continue;
       const q = map.project([lon, lat]);
       if (o.water && !o.water(q.x, q.y)) continue;
@@ -193,7 +189,7 @@ export function createParticles(map, trails, o) {
       spawnBounds = bounds();
       kx = (512 * Math.pow(2, map.getZoom())) / 360;
       const n = Math.min(o.max || 900, Math.max(48, Math.round((c.clientWidth * c.clientHeight) / o.density)));
-      P = Array.from({ length: n }, () => { const p = spawn(spawnBounds, kx, true); if (p) p.age = Math.random() * p.life; return p; });
+      P = Array.from({ length: n }, (_, i) => { const p = spawn(spawnBounds, kx, true, i, n); if (p) p.age = Math.random() * p.life; return p; });
     },
     shift(dx, dy) {
       spawnBounds = bounds();
@@ -211,13 +207,13 @@ export function createParticles(map, trails, o) {
         const head = p && p.pts[p.pts.length - 1];
         const out = !head || head[0] < -40 || head[0] > c.clientWidth + 40 || head[1] < -40 || head[1] > c.clientHeight + 40;
         if (!p || p.age >= p.life || out || p.dying >= 10) {
-          P[i] = p = spawn(spawnBounds, kx, false);
+          P[i] = p = spawn(spawnBounds, kx, false, i, P.length);
           if (!p) continue;
         } else if (p.dying || !advance(p, dt, kx)) {
           p.dying ||= dt;
         }
         const env = Math.sin(Math.PI * Math.max(0, Math.min(1, p.age / p.life)));
-        trails.addPath(p.pts, env * (1 - p.dying / 10) * p.weight * (0.72 + 0.28 * p.speed), p.speed);
+        trails.addPath(p.pts, env * (1 - p.dying / 10) * p.weight * (0.72 + 0.28 * p.speed), p.speed, p.life);
       }
       trails.stroke(alpha);
     },

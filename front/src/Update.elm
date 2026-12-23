@@ -1607,6 +1607,9 @@ update message model =
         WaveScoresLoaded result ->
             waveScoresLoaded model result
 
+        WavePeriodPicked period ->
+            ( { model | wavePeriod = period }, [ SetWavePeriod period ] )
+
         WaveLeadPicked lead ->
             waveLeadPicked model lead
 

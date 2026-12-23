@@ -28,11 +28,16 @@ bearing dir =
         turned
 
 
-segmentLength : Grid -> Float
-segmentLength grid =
+segmentLength : Grid -> Float -> Float
+segmentLength grid latitude =
     case grid of
         Structured g ->
-            0.35 * sqrt ((Mercator.x (g.lon0 + g.dx) - Mercator.x g.lon0) ^ 2 + (Mercator.y (g.lat0 + g.dy) - Mercator.y g.lat0) ^ 2)
+            -- A global grid starts at the pole. Measure at the visible cell instead.
+            let
+                lat =
+                    clamp -85 85 latitude
+            in
+            0.35 * sqrt ((g.dx / 360) ^ 2 + (Mercator.y (lat + g.dy / 2) - Mercator.y (lat - g.dy / 2)) ^ 2)
 
         Unstructured _ ->
             0.35 * sqrt 2 * 0.02
@@ -46,12 +51,6 @@ segments options step =
         n =
             WaveField.pointCount step.grid
 
-        length =
-            segmentLength step.grid
-
-        half =
-            length / 2
-
         every =
             max 1 options.every
 
@@ -63,6 +62,9 @@ segments options step =
 
                     else
                         let
+                            half =
+                                segmentLength step.grid lat / 2
+
                             theta =
                                 bearing reading.dirDeg * pi / 180
 

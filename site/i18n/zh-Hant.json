@@ -266,6 +266,8 @@
   "flow.waves-scores": "浪、一致度",
   "wave.name.ww3": "Marola Wave",
   "wave.name.gfs": "NOAA GFS-Wave",
+  "wave.key.height": "示性波高",
+  "wave.key.period": "尖峰週期",
   "wave.key.run": "{model} · {grid} · 執行 {run} · {lead}",
   "wave.key.arm": "{arm} {grid}",
   "wave.key.loading": "正在載入場…",

@@ -62,6 +62,28 @@ suite =
 
                         [] ->
                             Expect.fail "no segment"
+            , test "a polar grid origin does not stretch a tropical crest across the ocean" <|
+                \_ ->
+                    let
+                        sample =
+                            step 0 [ Just 180 ]
+
+                        global =
+                            { sample
+                                | grid = Structured { lon0 = -49, lat0 = -90, dx = 0.25, dy = 0.25, nx = 1, ny = 361 }
+                                , hsCm = Array.push (Just 180) (Array.repeat 360 Nothing)
+                                , dirDeg = Array.repeat 361 (Just 0)
+                                , tpS = Array.repeat 361 (Just 9)
+                                , u10Cms = Array.repeat 361 (Just 0)
+                                , v10Cms = Array.repeat 361 (Just 0)
+                            }
+                    in
+                    case WaveTicks.segments { every = 1, minHsCm = 20 } global of
+                        [ [ west, _, east, _ ] ] ->
+                            Expect.lessThan 0.25 (abs (east - west))
+
+                        _ ->
+                            Expect.fail "expected one local crest"
             , test "every nth cell" <|
                 \_ ->
                     Expect.equal (List.length (WaveTicks.segments { every = 2, minHsCm = 20 } (step 90 [ Just 120, Just 180, Just 240, Just 300 ]))) 2

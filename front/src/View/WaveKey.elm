@@ -128,7 +128,7 @@ fieldLine model run name =
                 (Words.ta model
                     "wave.key.run"
                     [ I18n.arg "model" (Words.t model (WaveField.nameKey name))
-                    , I18n.arg "grid" (Words.ta model "wave.key.arm" [ I18n.arg "arm" index.arm, I18n.arg "grid" index.gridLabel ])
+                    , I18n.arg "grid" index.gridLabel
                     , I18n.arg "run" (runLabel index.runInit)
                     , I18n.arg "lead" (leadLabel step.leadH)
                     ]
@@ -206,6 +206,47 @@ diffKey model run =
             [ line (Words.t model "wave.key.loading") ]
 
 
+oceanScale : Model -> WaveRun -> List (Html Msg)
+oceanScale model run =
+    let
+        tab period label =
+            Html.button
+                [ attr "type" "button"
+                , attr "aria-pressed"
+                    (if period == model.wavePeriod then
+                        "true"
+
+                     else
+                        "false"
+                    )
+                , Html.Events.onClick (WavePeriodPicked period)
+                ]
+                [ Html.text (Words.t model label) ]
+
+        marks =
+            if model.wavePeriod then
+                [ "0", "5", "10", "15", "20+ s" ]
+
+            else
+                [ "0", "1", "2", "3", "4+ m" ]
+    in
+    [ Html.span [ attr "class" "ocean-tabs" ]
+        [ tab False "wave.key.height", tab True "wave.key.period" ]
+    , Html.span [ attr "class" "ramp ocean-ramp" ] []
+    , Html.span [ attr "class" "ends" ] (List.map line marks)
+    , Html.span [ attr "class" "ocean-valid" ]
+        [ Html.text
+            (case run.ownStep of
+                Just step ->
+                    String.left 16 (runLabel step.validTime) ++ " UTC"
+
+                Nothing ->
+                    Words.t model "wave.key.loading"
+            )
+        ]
+    ]
+
+
 ready : Model -> WaveRun -> List (Html Msg)
 ready model run =
     case model.layer of
@@ -221,7 +262,8 @@ ready model run =
                 ++ [ aboutLine model "wave.key.about.gfs", line (Words.t model "wave.key.same_wind") ]
 
         _ ->
-            [ fieldLine model run "ww3-gpu", leadSelector model run ]
+            oceanScale model run
+                ++ [ leadSelector model run, fieldLine model run "ww3-gpu" ]
                 ++ directionLine model (modelStep "ww3-gpu" run)
                 ++ (case run.ownIndex of
                         Just index ->
@@ -240,5 +282,8 @@ key model =
         WavesReady run ->
             ready model run
 
-        _ ->
+        WavesPending ->
+            [ line (Words.t model "wave.key.loading") ]
+
+        WavesNoRun ->
             [ line (Words.t model "wave.key.no_run") ]

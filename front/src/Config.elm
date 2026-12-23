@@ -143,7 +143,7 @@ rather than as the old purple wind-and-wave wash.
 -}
 waveForecastRamp : List String
 waveForecastRamp =
-    [ "#08306b", "#2171b5", "#41b6c4", "#9ed9c7", "#f7e6a6", "#f4b942" ]
+    [ "#101d4a", "#173e88", "#126fb2", "#029da9", "#24b78b", "#b4d968", "#ffcf54", "#fa8145", "#c73660" ]
 
 
 {-| The third layer's diverging ramp, centred at zero: blue is marola below NOAA, red above.
@@ -153,11 +153,11 @@ waveDiffRamp =
     [ "#1f4fa8", "#7fa7e8", "#f4f4f4", "#e88f8f", "#b02a3c" ]
 
 
-{-| The top of the height ramp: 3 m, as the old wave key's.
+{-| The upper bound of the global wave-height colour scale, in metres.
 -}
 waveMaxM : Float
 waveMaxM =
-    3
+    4
 
 
 {-| The picker's two-letter code; `areas.json` is shared with the app, so the codes live here.

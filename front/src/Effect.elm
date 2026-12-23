@@ -44,6 +44,7 @@ type Effect
       -- The flow layer's field as JSON, or `null` for none.
     | SetFlow String
       -- A wave forecast field, its difference, or `null` for none.
+    | SetWavePeriod Bool
     | SetWave String
     | MoveCamera Camera
     | Locate

@@ -266,6 +266,8 @@
   "flow.waves-scores": "ondas, concordância",
   "wave.name.ww3": "Marola Wave",
   "wave.name.gfs": "NOAA GFS-Wave",
+  "wave.key.height": "altura de onda",
+  "wave.key.period": "período de pico",
   "wave.key.run": "{model} · {grid} · rodada {run} · {lead}",
   "wave.key.arm": "{arm} {grid}",
   "wave.key.loading": "carregando o campo…",

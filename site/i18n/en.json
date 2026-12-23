@@ -266,6 +266,8 @@
   "flow.waves-scores": "waves, agreement",
   "wave.name.ww3": "Marola Wave",
   "wave.name.gfs": "NOAA GFS-Wave",
+  "wave.key.height": "wave height",
+  "wave.key.period": "peak period",
   "wave.key.run": "{model} · {grid} · run {run} · {lead}",
   "wave.key.arm": "{arm} {grid}",
   "wave.key.loading": "loading the field…",

@@ -732,6 +732,22 @@ const underLabels = () => ml.maps[0].layers.indexOf(waveLayer()) < ml.maps[0].la
 async function waveOwn() {
   const map = ml.maps[0];
   await until(() => waveLayer(), 'the Marola Wave field');
+  ok(!$('.map-progress'), 'a ready field clears the loading indicator');
+  const { waveBudget, fieldPixels } = await import('../front/js/wave_particles_ffi.mjs');
+  const grid = { w: 2, h: 1, ramp: ['#000000', '#ffffff'], hs_cm: [100, 200], max_m: 4, tp_s: [15, null] };
+  const height = fieldPixels(grid), period = fieldPixels(grid, true);
+  ok(height[0] === 64 && period[0] === 191 && period[7] === 0, 'height and period use distinct scales and missing periods stay transparent');
+  const tabs = $$('.ocean-tabs button');
+  ok(tabs.length === 2 && tabs[0].getAttribute('aria-pressed') === 'true', 'height opens by default');
+  await click(tabs[1]);
+  ok(tabs[1].getAttribute('aria-pressed') === 'true' && $('#flowkeys').textContent.includes('20+ s'), 'peak period switches the scale to seconds');
+  await click(tabs[0]);
+  ok($('#flowkeys').textContent.includes('4+ m'), 'returning to height restores metres');
+  const desktop = waveBudget(1280, false, 16, 8);
+  const phone = waveBudget(390, true, 8, 8);
+  const low = waveBudget(1280, false, 4, 4);
+  ok(phone.max < desktop.max && phone.fps < desktop.fps && phone.scale < desktop.scale, 'phones cap particles, frame rate and texture resolution');
+  ok(low.max < phone.max && waveBudget(1024, true, 8, 8).max === phone.max, 'low-end desktops and touch tablets use smaller budgets');
   ok($('button[data-layer=waves-ww3]').getAttribute('aria-pressed') === 'true', '?layer=waves-ww3 starts pressed');
   ok(!!waveLayer() && waveLayer().type === 'custom' && waveLayer().renderingMode === '2d' && underLabels(), 'the Marola Wave field and its travel reach the map as one custom layer under the labels');
   ok(!$('button[data-layer=waves-ww3] .noaa-badge') && $('button[data-layer=waves-ww3] .logo-badge'), "marola's own run wears the marola badge and no other", $('button[data-layer=waves-ww3]').childNodes.map((n) => n.className).join());
@@ -776,6 +792,7 @@ async function waveMissing() {
   await sleep(120);
   ok($('#flowkeys').textContent.includes('sem rodada publicada'), 'a missing global manifest leaves the key saying no run', $('#flowkeys').textContent);
   ok(!waveLayer(), 'a missing artifact draws no field');
+  ok(!$('.map-progress'), 'a missing forecast clears the loading indicator');
 }
 
 async function playlist() {

@@ -266,6 +266,8 @@
   "flow.waves-scores": "the rail button of the fourth wave entry: the agreement scorecard (it paints nothing)",
   "wave.name.ww3": "Marola Wave, the name of marola's own run (the ww3-gpu artifact) in the wave key, the diff popup and the scorecard",
   "wave.name.gfs": "NOAA GFS-Wave, the name of the reference run in the wave key, the diff popup and the scorecard",
+  "wave.key.height": "significant wave height colour scale in metres",
+  "wave.key.period": "peak wave period colour scale in seconds",
   "wave.key.run": "the wave key: model, arm and grid, run, lead; grid is the arm and resolution, lead is like +24 h",
   "wave.key.arm": "the arm and its grid inside the wave key; arm is structured or gsouth, grid is the resolution label",
   "wave.key.loading": "the wave key while the index or step is still loading",

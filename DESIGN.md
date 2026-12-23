@@ -107,6 +107,7 @@ these rows. Do not change a row without the same change in `:root`.
 | `--flow-wind-3` | `#8fa64a` | wind field and key ramp, step 3 of 5 (calm to 40 km/h) |
 | `--flow-wind-4` | `#b5904a` | wind field and key ramp, step 4 of 5 (calm to 40 km/h) |
 | `--flow-wind-5` | `#a8566a` | wind field and key ramp, step 5 of 5 (calm to 40 km/h) |
+| `--ocean-colors` | `#101d4a, #173e88, #126fb2, #029da9, #24b78b, #b4d968, #ffcf54, #fa8145, #c73660` | Marola Wave significant height (0–4 m) and peak period (0–20 s), nine evenly spaced stops |
 | `--flow-wave-0` | `#2f5a9e` | wave field and key ramp, step 0 of 5 (flat to 3 m) |
 | `--flow-wave-1` | `#4a63b8` | wave field and key ramp, step 1 of 5 (flat to 3 m) |
 | `--flow-wave-2` | `#6b55b3` | wave field and key ramp, step 2 of 5 (flat to 3 m) |
