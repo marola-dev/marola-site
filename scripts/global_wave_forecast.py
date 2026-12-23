@@ -512,7 +512,10 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--cycle", required=True, help="NOAA cycle in YYYY-MM-DDTHHZ form")
     parser.add_argument(
-        "--ww3", required=True, type=Path, help="ww3-gpu checkout with WW3 and WW3-kokkos initialized"
+        "--ww3",
+        required=True,
+        type=Path,
+        help="ww3-gpu checkout with WW3 and WW3-kokkos initialized",
     )
     parser.add_argument("--ww3-bin", type=Path, help="compiled WW3 CUDA executables")
     parser.add_argument("--work-dir", required=True, type=Path)
