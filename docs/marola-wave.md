@@ -73,8 +73,9 @@ Keep the hardware, WW3 revision, wind checksum, solver time, total time, and pea
 
 ### GPU tuning without changing the forecast
 
-The CUDA defaults cap propagation batches at 1,024 MiB and source-term batches
-at 512 MiB. The full-spectrum run used roughly 7.4 GiB of 24 GiB during the first
+The WW3-GPU binary defaults cap propagation batches at 1,024 MiB and source-term
+batches at 512 MiB. Marola's Python runner defaults to the tested 4,096 MiB and
+1,024 MiB caps. The full-spectrum run used roughly 7.4 GiB of 24 GiB during the first
 four simulated hours. More space for batches may reduce kernel launches and
 copies. Measure the effect before changing the scheduled runner.
 
@@ -100,7 +101,7 @@ Pass `--propagation-batch-mib 4096 --source-term-batch-mib 1024` to override the
 for one run. Alternatively, set `WW_KOKKOS_PROP3_BATCH_MIB` and
 `WW_KOKKOS_SRCE_BATCH_MIB` in the environment. CLI flags take priority.
 For scheduled runs, set GitHub Actions repository variables with those same
-names. Unset variables use the defaults.
+names. Unset variables use 4,096 MiB for propagation and 1,024 MiB for source terms.
 
 Both values are positive integers in MiB. They cap work batches rather than
 the entire GPU allocation. The forecast index records the actual configuration

@@ -21,8 +21,8 @@ import netCDF4 as nc
 import numpy as np
 
 MODEL = "ww3-gpu"
-DEFAULT_PROPAGATION_BATCH_MIB = 1024
-DEFAULT_SOURCE_TERM_BATCH_MIB = 512
+DEFAULT_PROPAGATION_BATCH_MIB = 4096
+DEFAULT_SOURCE_TERM_BATCH_MIB = 1024
 
 
 @dataclass(frozen=True)
@@ -523,13 +523,13 @@ def main():
         "--propagation-batch-mib",
         type=positive_mib,
         default=os.environ.get("WW_KOKKOS_PROP3_BATCH_MIB") or DEFAULT_PROPAGATION_BATCH_MIB,
-        help="GPU propagation batch cap in MiB (default: 1024)",
+        help="GPU propagation batch cap in MiB (default: 4096)",
     )
     parser.add_argument(
         "--source-term-batch-mib",
         type=positive_mib,
         default=os.environ.get("WW_KOKKOS_SRCE_BATCH_MIB") or DEFAULT_SOURCE_TERM_BATCH_MIB,
-        help="GPU source-term batch cap in MiB (default: 512)",
+        help="GPU source-term batch cap in MiB (default: 1024)",
     )
     args = parser.parse_args()
     mesh = MESHES[args.resolution]
