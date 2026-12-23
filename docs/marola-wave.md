@@ -18,9 +18,10 @@ Piabrota3 has an Intel Core i9-14900 and an NVIDIA GeForce RTX 4090 with 24 GiB 
 | Cycle (UTC) | Global grid | Spectrum | Horizon | Compute and export | Through publication and verification |
 |---|---|---|---:|---:|---:|
 | 2026-12-22 06:00 | 0.25° native | 24 frequencies × 12 directions | 15 days | 2h 08m 10s | 2h 13m 10s |
-| 2026-12-22 18:00 | 0.25° native | 50 frequencies × 36 directions | 7 days | In progress | Pending |
+| 2026-12-22 18:00 | 0.25° native | 50 frequencies × 36 directions | 7 days | Canceled after about one hour of solver time | No publication |
 
-The 15-day row records an earlier experiment with CFSv2 winds and a smaller spectrum. Use the seven-day row to assess the current configuration.
+The 15-day row records an earlier experiment with CFSv2 winds and a smaller spectrum.
+The seven-day run did not finish. The controlled batch benchmark below measures the full-spectrum solver over a shorter interval.
 
 ### Seven-day run by stage
 
@@ -33,10 +34,10 @@ The 15-day row records an earlier experiment with CFSv2 winds and a smaller spec
 | Wind normalization | ~0.7 s | Order the latitude axis and check the time and grid |
 | `ww3_grid` | ~8.4 s | Prepare the native model grid and masks |
 | `ww3_prnc` | ~6.3 s | Convert the wind fields to WW3 forcing |
-| `ww3_shel` | Running | Integrate the wave spectrum on the GPU |
-| `ww3_ounf` | Pending | Convert WW3 output to NetCDF |
-| Map export | Pending | Serialize 24 forecast fields and write the forecast index |
-| Transfer, MLflow archive, public verification | Pending | Transfer completed files, archive them on piabrota2, and read them back |
+| `ww3_shel` | Canceled after about one hour | Integrate the wave spectrum on the GPU |
+| `ww3_ounf` | Not reached | Convert WW3 output to NetCDF |
+| Map export | Not reached | Serialize 24 forecast fields and write the forecast index |
+| Transfer, MLflow archive, public verification | Not reached | Transfer completed files, archive them on piabrota2, and read them back |
 
 The estimates above come from consecutive output file timestamps. Future forecast indices record
 monotonic wall seconds in `provenance.stage_wall_seconds` for sea ice and mask preparation,
@@ -104,3 +105,23 @@ names. Unset variables use the defaults.
 Both values are positive integers in MiB. They cap work batches rather than
 the entire GPU allocation. The forecast index records the actual configuration
 under `provenance.gpu_batches`.
+
+#### Measured batch comparison
+
+[WW3-GPU #512](https://github.com/h0ffmann/ww3-gpu/issues/512) was reproduced
+on piabrota3 on December 23, 2026. Each trial started from the same prepared
+GFS case, used the same CUDA executable and namelist, and simulated one hour.
+The mesh was native global 0.25° and the spectrum had 50 frequencies and 36
+directions. Only the two batch caps varied.
+
+| Trial | Propagation cap | Source-term cap | Solver wall time | Peak solver VRAM | XYP3 / KTP3 / SRCE launches |
+|---|---:|---:|---:|---:|---:|
+| Baseline | 1,024 MiB | 512 MiB | 759.775 s | 6,786 MiB | 180 / 100 / 519 |
+| Larger batches | 4,096 MiB | 1,024 MiB | 257.586 s | 11,670 MiB | 44 / 28 / 261 |
+
+The larger batches were 2.95× faster and increased sampled peak solver VRAM by
+4,884 MiB. VRAM was sampled every 250 ms by process ID. The two 15,404,310-byte
+`out_grd.ww3` files matched byte for byte and had SHA-256
+`71d8f823211da9e0b345ba5f7aee8118cead5dfb9e2055b3a57cbd2029b0ae56`.
+This short trial does not establish sustained seven-day runtime or the
+contribution of each cap independently.
