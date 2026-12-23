@@ -56,6 +56,7 @@ type Msg
     | WaveIndexLoaded String (Result FetchError WaveField.Index)
     | WaveStepLoaded String (Result FetchError WaveField.Step)
     | WaveScoresLoaded (Result FetchError WaveScores.Scores)
+    | WavePeriodPicked Bool
     | WaveLeadPicked Int
     | WaveScoresClosed
     | AreaPicked String

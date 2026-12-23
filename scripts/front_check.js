@@ -733,7 +733,16 @@ async function waveOwn() {
   const map = ml.maps[0];
   await until(() => waveLayer(), 'the Marola Wave field');
   ok(!$('.map-progress'), 'a ready field clears the loading indicator');
-  const { waveBudget } = await import('../front/js/wave_particles_ffi.mjs');
+  const { waveBudget, fieldPixels } = await import('../front/js/wave_particles_ffi.mjs');
+  const grid = { w: 2, h: 1, ramp: ['#000000', '#ffffff'], hs_cm: [100, 200], max_m: 4, tp_s: [15, null] };
+  const height = fieldPixels(grid), period = fieldPixels(grid, true);
+  ok(height[0] === 64 && period[0] === 191 && period[7] === 0, 'height and period use distinct scales and missing periods stay transparent');
+  const tabs = $$('.ocean-tabs button');
+  ok(tabs.length === 2 && tabs[0].getAttribute('aria-pressed') === 'true', 'height opens by default');
+  await click(tabs[1]);
+  ok(tabs[1].getAttribute('aria-pressed') === 'true' && $('#flowkeys').textContent.includes('20+ s'), 'peak period switches the scale to seconds');
+  await click(tabs[0]);
+  ok($('#flowkeys').textContent.includes('4+ m'), 'returning to height restores metres');
   const desktop = waveBudget(1280, false, 16, 8);
   const phone = waveBudget(390, true, 8, 8);
   const low = waveBudget(1280, false, 4, 4);

@@ -9,6 +9,7 @@
 @font-face { font-family: "JetBrains Mono"; font-style: normal; font-weight: 100 800; font-display: swap;
   src: url(vendor/fonts/jetbrains-mono-latin-wght-normal.woff2) format("woff2"); }
 :root {
+  --ocean-colors: #101d4a, #173e88, #126fb2, #029da9, #24b78b, #b4d968, #ffcf54, #fa8145, #c73660;
   --c70: #1b9e77;   /* ≥70 good */
   --c40: #e6ab02;   /* 40-69 fair */
   --c1:  #d95f02;   /* 1-39 poor */
@@ -1118,4 +1119,32 @@ html:lang(pt) .addr:empty::before { content: "ainda não publicado"; }
 }
 @media (prefers-reduced-motion: reduce) {
   .map-progress span { animation: none; }
+}
+
+/* Hs and Tp share the same normalized palette as the wave field. */
+.flowkey[data-key="waves-ww3"]:has(.ocean-tabs) {
+  width: min(17rem, calc(100vw - 86px)); max-width: none; padding: 12px;
+  gap: 6px; background: var(--glass); color: var(--glass-muted);
+}
+.ocean-tabs { display: flex; gap: 3px; padding: 3px; border-radius: var(--r-inner); background: var(--bg); }
+.ocean-tabs button {
+  flex: 1; padding: 5px 3px; min-height: 32px; border: none; border-radius: 6px;
+  color: var(--muted); font: 600 12px/1.25 Inter, sans-serif; background: transparent;
+}
+.ocean-tabs button[aria-pressed="true"] { background: var(--raised); color: var(--accent); }
+.flowkey .ocean-ramp { margin-top: 4px; height: 7px;
+  background: linear-gradient(90deg, var(--ocean-colors)); }
+.flowkey .ocean-valid { font: 600 14px/1.4 var(--mono); color: var(--glass-ink); }
+.ocean-tabs ~ .wave-lead select { min-height: 30px; font-size: 12px; }
+@media (max-width: 640px) {
+  .flowkeys:has(.ocean-tabs) { bottom: 44px; }
+  .flowkey[data-key="waves-ww3"]:has(.ocean-tabs) { width: min(15rem, calc(100vw - 78px)); gap: 3px; padding: 8px; }
+  .ocean-tabs button { font-size: 11px; }
+  .flowkey[data-key="waves-ww3"] .ocean-valid { grid-column: 1; align-self: center; font-size: 10px; }
+  .flowkey[data-key="waves-ww3"]:has(.ocean-tabs) { grid-template-columns: 1fr auto; }
+  .flowkey[data-key="waves-ww3"] > :is(.ocean-tabs, .ocean-ramp, .ends) { grid-column: 1 / -1; }
+  .ocean-tabs ~ .wave-lead { grid-column: 2; font-size: 0; gap: 0; }
+  .ocean-tabs ~ .wave-lead select { font-size: 10px; padding: 2px; }
+  .ocean-tabs ~ .wave-lead ~ span { position: absolute; width: 1px; height: 1px; clip-path: inset(50%); overflow: hidden; }
+  .flowkey .ocean-valid { font-size: 12px; }
 }

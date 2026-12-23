@@ -149,6 +149,7 @@ type alias Model =
     , wind : WindState
     , windRequest : Bool
     , waves : WaveState
+    , wavePeriod : Bool
     , globalWaves : WaveState
     , loreOpen : Bool
     , blurbOpen : Bool
@@ -226,6 +227,7 @@ initial loc path query reducedMotion =
     , wind = WindPending
     , windRequest = False
     , waves = WavesPending
+    , wavePeriod = False
     , globalWaves = WavesPending
     , loreOpen = False
     , blurbOpen = False

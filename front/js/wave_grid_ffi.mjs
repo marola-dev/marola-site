@@ -125,7 +125,13 @@ function tip(field, n) {
   return box;
 }
 
-let current = null;
+let current = null, showPeriod = false;
+
+// Switch the existing texture without fetching or serializing the global grid again.
+export function selectPeriod(period) {
+  showPeriod = period;
+  current?.setPeriod(period);
+}
 
 export function applyWave(map, lib, json) {
   const field = JSON.parse(json);
@@ -165,6 +171,10 @@ export function createWaveLayer(map, lib) {
       popup = null;
       field = null;
     },
+    setPeriod(period) {
+      layer?.setPeriod(period);
+      map.triggerRepaint();
+    },
     setField(next) {
       field = next;
       if (field.w) {
@@ -172,6 +182,7 @@ export function createWaveLayer(map, lib) {
           layer = createWaveFieldLayer(map, FIELD_LAYER);
           map.addLayer(layer, beforeLabels(map));
         }
+        layer.setPeriod(showPeriod);
         layer.setField(field);
       }
       updateVectors(map, field);

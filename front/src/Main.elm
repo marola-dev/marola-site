@@ -189,6 +189,9 @@ run effect =
         SetFlow json ->
             send "setFlow" (text "json" json)
 
+        SetWavePeriod period ->
+            send "setWavePeriod" [ ( "period", E.bool period ) ]
+
         SetWave json ->
             send "setWave" (text "json" json)
 
