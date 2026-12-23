@@ -8,9 +8,12 @@ import os
 import re
 import shutil
 import subprocess
+import time
+from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
+from urllib.error import HTTPError, URLError
 from urllib.request import Request, urlopen
 
 import netCDF4 as nc
@@ -52,70 +55,86 @@ MESHES = {
         ("glo_1deg.depth", "glo_1deg.mask", "glo_1deg.obst"),
     ),
 }
-LEADS = range(6, 721, 6)
+LEADS = range(6, 169, 6)
 SPINUP_HOURS = 24
 OUTPUT_LEADS = LEADS[SPINUP_HOURS // LEADS.step :]
 GRID_CASE = Path("ww3_ufs1.1/input")
-NOAA = "https://nomads.ncep.noaa.gov/pub/data/nccf/com/cfs/prod"
+GFS_WIND_HOURS = (*range(6, 121), *range(123, 169, 3))
 
 
-def wind_url(init):
-    return f"{NOAA}/cfs.{init:%Y%m%d}/{init:%H}/time_grib_01/wnd10m.01.{init:%Y%m%d%H}.daily.grb2"
+def gfs_url(init, lead):
+    return (
+        "https://noaa-gfs-bdp-pds.s3.amazonaws.com/"
+        f"gfs.{init:%Y%m%d}/{init:%H}/atmos/gfs.t{init:%H}z.pgrb2.0p25.f{lead:03d}"
+    )
+
+
+def gfs_field(init, lead, fields, level):
+    url = gfs_url(init, lead)
+    with urlopen(url + ".idx", timeout=60) as response:
+        rows = [line.split(":") for line in response.read().decode("ascii").splitlines()]
+    ranges = {}
+    expected_time = f"{lead} hour fcst" if lead else "anl"
+    for row, following in zip(rows, rows[1:], strict=False):
+        if row[3] in fields and row[4] == level:
+            if row[2] != f"d={init:%Y%m%d%H}" or row[5] != expected_time or row[3] in ranges:
+                raise ValueError(f"Unexpected GFS inventory for {url}")
+            ranges[row[3]] = (int(row[1]), int(following[1]))
+    if set(ranges) != set(fields):
+        raise ValueError(f"Missing GFS fields at {url}")
+    start = min(first for first, _ in ranges.values())
+    stop = max(last for _, last in ranges.values())
+    request = Request(url, headers={"Range": f"bytes={start}-{stop - 1}"})
+    with urlopen(request, timeout=120) as response:
+        if not response.headers.get("Content-Range", "").startswith(f"bytes {start}-{stop - 1}/"):
+            raise ValueError(f"GFS returned the wrong byte range for {url}")
+        data = response.read(stop - start + 1)
+    if len(data) != stop - start:
+        raise ValueError(f"GFS returned truncated data for {url}")
+    return b"".join(data[first - start : last - start] for first, last in ranges.values())
 
 
 def download_wind(init, work):
-    url = wind_url(init)
-    with urlopen(url + ".idx", timeout=60) as response:
-        rows = [line.split(":") for line in response.read().decode("ascii").splitlines()]
-    expected = {(field, f"{lead} hour fcst") for lead in LEADS for field in ("UGRD", "VGRD")}
-    found = set()
-    end = 0
-    for row, following in zip(rows, rows[1:], strict=False):
-        key = (row[3], row[5])
-        if key not in expected or row[4] != "10 m above ground":
-            continue
-        if key in found or row[2] != f"d={init:%Y%m%d%H}":
-            raise ValueError("CFSv2 index has a duplicate frame or the wrong initialization")
-        found.add(key)
-        end = max(end, int(following[1]))
-    if found != expected or not 0 < end <= 100_000_000:
-        raise ValueError("CFSv2 index does not cover every six-hour wind frame through day 30")
-    request = Request(url, headers={"Range": f"bytes=0-{end - 1}"})
-    with urlopen(request, timeout=120) as response, (work / "cfs-wind.grib2").open("wb") as output:
-        if not response.headers.get("Content-Range", "").startswith(f"bytes 0-{end - 1}/"):
-            raise ValueError("CFSv2 returned the wrong GRIB byte range")
-        shutil.copyfileobj(response, output)
-        if output.tell() != end:
-            raise ValueError("CFSv2 returned truncated winds")
+    def fetch(lead):
+        for attempt in range(3):
+            try:
+                return gfs_field(init, lead, {"UGRD", "VGRD"}, "10 m above ground")
+            except HTTPError as error:
+                if error.code not in {429, 500, 502, 503, 504} or attempt == 2:
+                    raise
+            except (URLError, TimeoutError):
+                if attempt == 2:
+                    raise
+            time.sleep(2**attempt)
+
+    with ThreadPoolExecutor(max_workers=8) as pool, (work / "gfs-wind.grib2").open("wb") as output:
+        for frame in pool.map(fetch, GFS_WIND_HOURS):
+            output.write(frame)
 
 
-def normalize_winds(init, work):
-    # WW3's lat/lon forcing needs an equidistant grid. CFSv2 uses Gaussian latitudes.
+def normalize_winds(init, work, mesh):
+    # Reverse the GFS latitude axis for WW3. The 1° option uses coincident grid points.
+    stride = 4 if mesh.arm == "global-1deg" else 1
     with (
-        nc.Dataset(work / "cfs-native.nc") as source,
-        nc.Dataset(work / "cfs-winds.nc", "w") as target,
+        nc.Dataset(work / "gfs-native.nc") as source,
+        nc.Dataset(work / "gfs-winds.nc", "w") as target,
     ):
-        lat = np.asarray(source["latitude"][:])
-        lon = np.asarray(source["longitude"][:])
-        order = np.argsort(lat)
-        if (
-            lat.shape != (190,)
-            or not np.all(np.diff(lat[order]) > 0)
-            or not np.allclose(lat[order][[0, -1]], [-89.277, 89.277], atol=0.2)
-            or lon.shape != (384,)
-            or not np.allclose(lon, np.arange(384) * (360 / 384), atol=1e-4)
+        lat = np.arange(90, -90.25, -0.25)
+        lon = np.arange(1440) / 4
+        if not np.array_equal(source["latitude"][:], lat) or not np.array_equal(
+            source["longitude"][:], lon
         ):
-            raise ValueError("CFSv2 winds do not have the expected global Gaussian grid")
+            raise ValueError("GFS winds do not match the expected global 0.25° grid")
         clock = source["time"]
         calendar = getattr(clock, "calendar", "standard")
         dates = nc.num2date(clock[:], clock.units, calendar)
         units = f"hours since {init:%Y-%m-%d %H:%M:%S}"
-        if not np.array_equal(nc.date2num(dates, units, calendar), list(LEADS)):
-            raise ValueError("CFSv2 wind times do not match the requested forecast cycle")
-        target_lat = np.arange(-90, 91)
-        target_lon = np.arange(360)
+        if not np.array_equal(nc.date2num(dates, units, calendar), GFS_WIND_HOURS):
+            raise ValueError("GFS wind times do not match the requested forecast cycle")
+        target_lat = lat[::-stride]
+        target_lon = lon[::stride]
         for name, values, unit in (
-            ("time", LEADS, units),
+            ("time", GFS_WIND_HOURS, units),
             ("latitude", target_lat, "degrees_north"),
             ("longitude", target_lon, "degrees_east"),
         ):
@@ -127,19 +146,14 @@ def normalize_winds(init, work):
         for name in ("u10", "v10"):
             variable = source[name]
             if variable.dimensions != dims:
-                raise ValueError(f"CFSv2 {name} has an unexpected shape")
+                raise ValueError(f"GFS {name} has an unexpected shape")
             out = target.createVariable(name, "f4", dims, fill_value=1e20)
             out.units = "m s-1"
-            for frame in range(len(LEADS)):
+            for frame in range(len(GFS_WIND_HOURS)):
                 values = np.ma.filled(variable[frame], np.nan)
                 if not np.isfinite(values).all():
-                    raise ValueError(f"CFSv2 {name} has missing wind values")
-                along_lon = np.stack(
-                    [np.interp(target_lon, lon, row, period=360) for row in values]
-                )
-                out[frame] = np.stack(
-                    [np.interp(target_lat, lat[order], col[order]) for col in along_lon.T], axis=1
-                )
+                    raise ValueError(f"GFS {name} has missing wind values")
+                out[frame] = np.ascontiguousarray(values[::-stride, ::stride])
 
 
 RESIDENT_COUNTERS = (
@@ -166,6 +180,31 @@ def resident_evidence(work):
     return evidence
 
 
+def prepare_native_grid(init, work, grid):
+    # Limit the spatial propagation step at high latitudes and mask ice at initialization.
+    (work / "ice.grib2").write_bytes(gfs_field(init, 0, {"ICEC"}, "surface"))
+    subprocess.run(
+        ["grib_to_netcdf", "-D", "NC_FLOAT", "-o", "ice.nc", "ice.grib2"],
+        cwd=work,
+        check=True,
+    )
+    with nc.Dataset(work / "ice.nc") as source:
+        if not (
+            np.allclose(source["latitude"][:], np.arange(90, -90.25, -0.25))
+            and np.allclose(source["longitude"][:], np.arange(1440) / 4)
+        ):
+            raise ValueError("GFS sea ice does not match the native WW3 grid")
+        concentration = np.ma.filled(source["siconc"][0], 0)[::-1]
+    mask_path = work / "glo_15mxt.mask"
+    mask = np.loadtxt(mask_path, dtype=int)
+    mask[concentration >= 0.15] = 0
+    np.savetxt(mask_path, mask, fmt="%d")
+    grid, changes = re.subn(r"(DTXY\s*=\s*)450\.", r"\g<1>110.", grid)
+    if changes != 1:
+        raise ValueError("Unexpected native-grid propagation timestep")
+    return grid
+
+
 def run_model(init, work, repo, binaries, mesh, grid_data):
     work.mkdir(parents=True, exist_ok=False)
     inputs = repo / "WW3/regtests" / GRID_CASE
@@ -174,6 +213,8 @@ def run_model(init, work, repo, binaries, mesh, grid_data):
         shutil.copyfile(data / name, work / name)
     shutil.copyfile(inputs / mesh.parameters, work / mesh.parameters)
     grid = (inputs / mesh.namelist).read_text()
+    if mesh.arm == "global-0p25":
+        grid = prepare_native_grid(init, work, grid)
     (work / "ww3_grid.nml").write_text(grid.replace("../input/", ""))
 
     download_wind(init, work)
@@ -188,7 +229,7 @@ def run_model(init, work, repo, binaries, mesh, grid_data):
   FORCING%TIMESTOP = '{end}'
 /
 &FILE_NML
-  FILE%FILENAME = 'cfs-winds.nc'
+  FILE%FILENAME = 'gfs-winds.nc'
   FILE%LONGITUDE = 'longitude'
   FILE%LATITUDE = 'latitude'
   FILE%VAR(1) = 'u10'
@@ -247,8 +288,8 @@ def run_model(init, work, repo, binaries, mesh, grid_data):
             "-D",
             "NC_FLOAT",
             "-o",
-            "cfs-native.nc",
-            "cfs-wind.grib2",
+            "gfs-native.nc",
+            "gfs-wind.grib2",
         ],
         "ww3_grid": [binaries / "ww3_grid"],
         "ww3_prnc": [binaries / "ww3_prnc"],
@@ -267,7 +308,7 @@ def run_model(init, work, repo, binaries, mesh, grid_data):
                 stderr=subprocess.STDOUT,
             )
         if name == "ecCodes":
-            normalize_winds(init, work)
+            normalize_winds(init, work, mesh)
 
 
 def sha256(path):
@@ -284,9 +325,9 @@ def export(init, work, output, repo, binaries, mesh):
     relative = Path(cycle) / MODEL / mesh.arm
     target = output / relative
     forcing = {
-        "source": "NOAA CFSv2",
+        "source": "NOAA GFS",
         "cycle": cycle,
-        "dataset": "CFSv2 control member 01, 6-hourly 10 m winds",
+        "dataset": "GFS 0.25° 10 m winds, hourly through +120 h and three-hourly through +168 h",
         "wind_level": "10 m",
     }
     revision = subprocess.check_output(["git", "-C", repo, "rev-parse", "HEAD"], text=True).strip()
@@ -299,15 +340,24 @@ def export(init, work, output, repo, binaries, mesh):
         "resident_counters": resident_evidence(work),
         "ww3_shel_sha256": sha256(binaries / "ww3_shel"),
         "spinup_hours": SPINUP_HOURS,
-        "wind_archive": wind_url(init),
-        "wind_grib_sha256": sha256(work / "cfs-wind.grib2"),
-        "wind_regrid": "linear to a 1° global grid with periodic longitude",
+        "wind_archive": gfs_url(init, 6).rsplit(".f006", 1)[0],
+        "wind_grib_sha256": sha256(work / "gfs-wind.grib2"),
+        "wind_regrid": "native 0.25° grid"
+        if mesh.arm == "global-0p25"
+        else "subsampled to coincident 1° points",
         "grid_source": f"WW3/regtests/{GRID_CASE}/{mesh.namelist}",
         "grid_inputs_sha256": {
             name: sha256(work / name) for name in ("ww3_grid.nml", mesh.parameters, *mesh.files)
         },
     }
 
+    if mesh.arm == "global-0p25":
+        provenance.update(
+            spectrum={"nk": 50, "nth": 36, "xfr": 1.07, "freq1": 0.035},
+            propagation_step_s=110,
+            ice_mask_threshold=0.15,
+            ice_grib_sha256=sha256(work / "ice.grib2"),
+        )
     steps = []
     with nc.Dataset(work / "ww3.field.nc") as field:
         lon = np.asarray(field["longitude"][:])
@@ -395,7 +445,7 @@ def export(init, work, output, repo, binaries, mesh):
             "forcing": forcing,
             "source": f"https://github.com/h0ffmann/ww3-gpu/tree/{revision}",
             "licence": "MIT + LGPL-3.0",
-            "note": f"WW3 {mesh.label} wind-forced run with a 24 h calm spinup. CFSv2-forced subseasonal outlook. Sea ice and currents are excluded.",
+            "note": f"WW3 {mesh.label} wind-forced run with a 24 h calm spinup. NOAA GFS wind forcing. Native grid uses a fixed initialization sea-ice mask. Currents are excluded.",
             "provenance": provenance,
         },
     )

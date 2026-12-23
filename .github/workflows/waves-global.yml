@@ -12,7 +12,7 @@ on:
         options: ["0.25", "1"]
         default: "0.25"
       cycle:
-        description: CFSv2 UTC cycle in YYYY-MM-DDTHHZ format
+        description: GFS UTC cycle in YYYY-MM-DDTHHZ format
         required: true
         type: string
 
@@ -32,7 +32,7 @@ jobs:
     outputs:
       cycle: ${{ steps.cycle.outputs.cycle }}
     steps:
-      - name: Resolve the CFSv2 cycle
+      - name: Resolve the GFS cycle
         id: cycle
         env:
           GH_TOKEN: ${{ github.token }}
@@ -57,12 +57,12 @@ jobs:
             CYCLE=$(date -u -d "@$next" +%Y-%m-%dT%HZ)
             day=$(date -u -d "@$next" +%Y%m%d)
             hour=$(date -u -d "@$next" +%H)
-            url="https://nomads.ncep.noaa.gov/pub/data/nccf/com/cfs/prod/cfs.$day/$hour/time_grib_01/wnd10m.01.$day$hour.daily.grb2.idx"
+            url="https://noaa-gfs-bdp-pds.s3.amazonaws.com/gfs.$day/$hour/atmos/gfs.t${hour}z.pgrb2.0p25.f168.idx"
             status=$(curl -sS --retry 2 -o index.txt -w '%{http_code}' "$url")
             if [[ "$status" == 403 || "$status" == 404 ]]; then exit 0; fi
             test "$status" = 200
             for component in UGRD VGRD; do
-              grep -q ":${component}:10 m above ground:720 hour fcst:" index.txt || exit 0
+              rg -q ":${component}:10 m above ground:168 hour fcst:" index.txt || exit 0
             done
           fi
           echo "cycle=$CYCLE" >> "$GITHUB_OUTPUT"
@@ -71,7 +71,7 @@ jobs:
     needs: owner
     if: needs.owner.outputs.cycle != ''
     runs-on: [self-hosted, Linux, X64, piabrota3]
-    timeout-minutes: 330
+    timeout-minutes: 480
     steps:
       - uses: actions/checkout@v7
         with:
@@ -94,7 +94,7 @@ jobs:
       - name: Run global WW3 and export the map feed
         env:
           CYCLE: ${{ needs.owner.outputs.cycle }}
-          RESOLUTION: ${{ inputs.resolution || vars.MAROLA_WAVE_RESOLUTION || '1' }}
+          RESOLUTION: ${{ inputs.resolution || '0.25' }}
         run: |
           export WW3_CHECKOUT="$GITHUB_WORKSPACE/ww3-source"
           export CASE_ROOT
@@ -114,6 +114,7 @@ jobs:
 
       - uses: actions/upload-artifact@v7
         with:
+          # Keep the artifact name expected by deployed publishers.
           name: marola-global-wave-30d
           path: ${{ env.CASE_ROOT }}/feed/
           if-no-files-found: error
