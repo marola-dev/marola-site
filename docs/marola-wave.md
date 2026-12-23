@@ -19,30 +19,48 @@ Piabrota3 has an Intel Core i9-14900 and an NVIDIA GeForce RTX 4090 with 24 GiB 
 |---|---|---|---:|---:|---:|
 | 2026-12-22 06:00 | 0.25° native | 24 frequencies × 12 directions | 15 days | 2h 08m 10s | 2h 13m 10s |
 | 2026-12-22 18:00 | 0.25° native | 50 frequencies × 36 directions | 7 days | Canceled after about one hour of solver time | No publication |
+| 2026-12-23 12:00 | 0.25° native | 50 frequencies × 36 directions | 7 days | 1h 34m 12s including input preparation | Local test only |
 
 The 15-day row records an earlier experiment with CFSv2 winds and a smaller spectrum.
 The original seven-day attempt was canceled. A subsequent [optimized replay](https://github.com/h0ffmann/ww3-gpu/blob/v1.0.1/notebooks/profiling/marola-rtx4090.tsv) of the same prepared winds took 5,664.971 s in the solver and 21.747 s for conversion and map export. Peak solver memory was 16,820 MiB. This single local replay excludes wind preparation, upload and publication.
 
-### Original seven-day attempt by stage
+### Seven-day test with ww3-gpu 1.0.1
 
-| Stage | Dec 22 18:00 UTC wall time | What it measures |
+On December 23 the runner used freshly downloaded GFS winds and sea ice. The time
+from local launch to the final manifest was 5,652.25 s. That leaves about 4 h 26 min
+in a six-hour slot before queueing, compilation and publication. Four starts per day
+fit this compute budget. Sustained delivery still needs repeated operational cycles.
+
+| Stage | Wall seconds | Work |
 |---|---:|---|
-| CUDA toolchain and WW3 build | Reused binaries | Nix environment and compilation are reported separately by Actions |
-| GFS sea ice | ~0.2 s decode | ecCodes decode, excluding the HTTP request |
-| GFS wind download | ~31 s | Fetch exact u10 and v10 messages for all 131 forecast times |
-| Wind GRIB decode | ~4.3 s | ecCodes converts the selected messages to NetCDF |
-| Wind normalization | ~0.7 s | Order the latitude axis and check the time and grid |
-| `ww3_grid` | ~8.4 s | Prepare the native model grid and masks |
-| `ww3_prnc` | ~6.3 s | Convert the wind fields to WW3 forcing |
-| `ww3_shel` | Canceled after about one hour | Integrate the wave spectrum on the GPU |
-| `ww3_ounf` | Not reached | Convert WW3 output to NetCDF |
-| Map export | Not reached | Serialize 24 forecast fields and write the forecast index |
-| Transfer, MLflow archive, public verification | Not reached | Transfer completed files, archive them on piabrota2, and read them back |
+| Sea ice and mask | 1.697 | Fetch and decode the analysis and prepare the mask |
+| Wind download | 31.798 | Fetch both 10 m wind components at 131 times |
+| GRIB decode | 4.037 | Convert fields to NetCDF |
+| Wind normalization | 0.615 | Verify time, grid and latitude order |
+| `ww3_grid` | 8.348 | Prepare the model grid |
+| `ww3_prnc` | 6.299 | Convert winds to WW3 forcing |
+| `ww3_shel` | 5,576.570 | Integrate from +6 to +168 hours |
+| `ww3_ounf` | 7.303 | Convert native output to NetCDF |
+| Map export | 13.422 | Serialize 24 fields |
+| Build and publication | Unmeasured | Reused the CUDA build. No transfer to MLflow or the public site in this test. |
 
-The estimates above come from consecutive output file timestamps. Future forecast indices record
-monotonic wall seconds in `provenance.stage_wall_seconds` for sea ice and mask preparation,
-wind download, GRIB decode, wind normalization, each WW3 executable, and map export.
-Actions supplies separate step timestamps for queueing, setup, and artifact upload.
+The forecast index records monotonic timings in `provenance.stage_wall_seconds`.
+The local total includes setup outside those stages. The solver peaked at
+16,826 MiB sampled every two seconds. Maximum sampled temperatures were 64 °C
+on the GPU and 87 °C on the CPU.
+
+| Solver component | Calls | Call time (s) | Kernel time within calls (s) |
+|---|---:|---:|---:|
+| XYP3 | 324 | 2,651.631 | 2,557.523 |
+| KTP3 | 648 | 1,531.290 | 1,338.816 |
+| SRCE | 325 | 1,352.537 | 1,247.939 |
+| OUTG | 24 | 1.058 | 0.484 |
+
+Each field had 563,260 sea points on the 1,440 × 721 grid. This count varies
+with the ice mask. Checks covered all 24 valid times, the five data arrays and
+five locations offshore from Brazil. The wrapper exited with status 143 after
+the manifest was written. A separate export with the corrected WW3-kokkos
+revision completed successfully and reproduced all 24 field files byte for byte.
 
 ## Reproduce a cycle
 
