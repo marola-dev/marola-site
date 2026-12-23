@@ -80,14 +80,14 @@ jobs:
       - uses: actions/checkout@v7
         with:
           repository: h0ffmann/ww3-gpu
-          ref: be2ead53bbc0553fa6ac8d408bf3c269c210d1be
+          ref: d853c0b4e894e4b0dad3ff721b01899426bd2de3 # v1.0.1
           path: ww3-source
           persist-credentials: false
 
       - name: Set up WW3 and its pinned toolchain
         working-directory: ww3-source
         run: |
-          git -c 'url.https://github.com/.insteadOf=git@github.com:' submodule update --init --no-recommend-shallow WW3 picasso
+          git -c 'url.https://github.com/.insteadOf=git@github.com:' submodule update --init --no-recommend-shallow WW3 WW3-kokkos picasso
           command -v nix
           nvidia-smi -L
 

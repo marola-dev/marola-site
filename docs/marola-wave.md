@@ -21,9 +21,9 @@ Piabrota3 has an Intel Core i9-14900 and an NVIDIA GeForce RTX 4090 with 24 GiB 
 | 2026-12-22 18:00 | 0.25° native | 50 frequencies × 36 directions | 7 days | Canceled after about one hour of solver time | No publication |
 
 The 15-day row records an earlier experiment with CFSv2 winds and a smaller spectrum.
-The seven-day run did not finish. The controlled batch benchmark below measures the full-spectrum solver over a shorter interval.
+The original seven-day attempt was canceled. A subsequent [optimized replay](https://github.com/h0ffmann/ww3-gpu/blob/v1.0.1/notebooks/profiling/marola-rtx4090.tsv) of the same prepared winds took 5,664.971 s in the solver and 21.747 s for conversion and map export. Peak solver memory was 16,820 MiB. This single local replay excludes wind preparation, upload and publication.
 
-### Seven-day run by stage
+### Original seven-day attempt by stage
 
 | Stage | Dec 22 18:00 UTC wall time | What it measures |
 |---|---:|---|
@@ -73,11 +73,12 @@ Keep the hardware, WW3 revision, wind checksum, solver time, total time, and pea
 
 ### GPU tuning without changing the forecast
 
-The WW3-GPU binary defaults cap propagation batches at 1,024 MiB and source-term
-batches at 512 MiB. Marola's Python runner defaults to the tested 4,096 MiB and
-1,024 MiB caps. The full-spectrum run used roughly 7.4 GiB of 24 GiB during the first
-four simulated hours. More space for batches may reduce kernel launches and
-copies. Measure the effect before changing the scheduled runner.
+The workflow pins [ww3-gpu 1.0.1](https://github.com/h0ffmann/ww3-gpu/releases/tag/v1.0.1).
+Marola sets propagation and source-term caps of 8,192 and 1,024 MiB on the RTX 4090,
+with 256 threads per XYP3 team and MetOcean 7.14 compatibility enabled. XYP3
+partitions eligible rows while preserving accumulation order. The full 50 × 36
+spectrum stays unchanged. The runner records the WW3-kokkos solver revision
+separately from the WW3-GPU release and enables kernel timers.
 
 Copy a prepared case into separate working directories outside the active run.
 Keep identical grid, wind, start and end times, and output times in each copy.
@@ -101,7 +102,7 @@ Pass `--propagation-batch-mib 4096 --source-term-batch-mib 1024` to override the
 for one run. Alternatively, set `WW_KOKKOS_PROP3_BATCH_MIB` and
 `WW_KOKKOS_SRCE_BATCH_MIB` in the environment. CLI flags take priority.
 For scheduled runs, set GitHub Actions repository variables with those same
-names. Unset variables use 4,096 MiB for propagation and 1,024 MiB for source terms.
+names. Unset variables use 8,192 MiB for propagation and 1,024 MiB for source terms.
 
 Both values are positive integers in MiB. They cap work batches rather than
 the entire GPU allocation. The forecast index records the actual configuration
@@ -126,3 +127,8 @@ The larger batches were 2.95× faster and increased sampled peak solver VRAM by
 `71d8f823211da9e0b345ba5f7aee8118cead5dfb9e2055b3a57cbd2029b0ae56`.
 This short trial does not establish sustained seven-day runtime or the
 contribution of each cap independently.
+
+
+With the 1.0.1 row partition and 8,192/1,024 MiB caps, the same one-hour test took
+97.745 s and peaked at 16,312 MiB. It produced the same SHA-256 above.
+This trial changes both scheduling and batch size.

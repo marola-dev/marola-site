@@ -21,7 +21,7 @@ import netCDF4 as nc
 import numpy as np
 
 MODEL = "ww3-gpu"
-DEFAULT_PROPAGATION_BATCH_MIB = 4096
+DEFAULT_PROPAGATION_BATCH_MIB = 8192
 DEFAULT_SOURCE_TERM_BATCH_MIB = 1024
 
 
@@ -289,6 +289,9 @@ def run_model(init, work, repo, binaries, mesh, grid_data, timings, gpu_batches)
     resident_env = {
         **env,
         "WW_KOKKOS_PRESET": "resident",
+        "WW_KOKKOS_XYP3_TEAM": str(gpu_batches["xyp3_team"]),
+        "WW_KOKKOS_METOCEAN_714": "1",
+        "WW_KOKKOS_TIMERS": "1",
         "WW_KOKKOS_STRICT": "1",
         "WW_KOKKOS_VA_RESIDENT": "1",
         "WW_KOKKOS_VA_COUNT": "1",
@@ -352,7 +355,7 @@ def export(init, work, output, repo, binaries, mesh, timings):
     }
     revision = subprocess.check_output(["git", "-C", repo, "rev-parse", "HEAD"], text=True).strip()
     ww3_revision = subprocess.check_output(
-        ["git", "-C", repo / "WW3", "rev-parse", "HEAD"], text=True
+        ["git", "-C", repo / "WW3-kokkos", "rev-parse", "HEAD"], text=True
     ).strip()
     provenance = {
         "ww3_revision": ww3_revision,
@@ -509,7 +512,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--cycle", required=True, help="NOAA cycle in YYYY-MM-DDTHHZ form")
     parser.add_argument(
-        "--ww3", required=True, type=Path, help="ww3-gpu checkout with WW3 initialized"
+        "--ww3", required=True, type=Path, help="ww3-gpu checkout with WW3 and WW3-kokkos initialized"
     )
     parser.add_argument("--ww3-bin", type=Path, help="compiled WW3 CUDA executables")
     parser.add_argument("--work-dir", required=True, type=Path)
@@ -523,7 +526,7 @@ def main():
         "--propagation-batch-mib",
         type=positive_mib,
         default=os.environ.get("WW_KOKKOS_PROP3_BATCH_MIB") or DEFAULT_PROPAGATION_BATCH_MIB,
-        help="GPU propagation batch cap in MiB (default: 4096)",
+        help="GPU propagation batch cap in MiB (default: 8192)",
     )
     parser.add_argument(
         "--source-term-batch-mib",
@@ -546,6 +549,7 @@ def main():
         gpu_batches = {
             "propagation_mib": args.propagation_batch_mib,
             "source_terms_mib": args.source_term_batch_mib,
+            "xyp3_team": 256,
         }
         run_model(init, work, repo, binaries, mesh, args.grid_data, timings, gpu_batches)
     export(init, work, args.output.resolve(), repo, binaries, mesh, timings)
