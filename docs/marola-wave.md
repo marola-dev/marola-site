@@ -69,3 +69,27 @@ nix develop "path:$WW3_CHECKOUT/picasso/labs/pratico#cuda" --command bash -euo p
 ```
 
 Keep the hardware, WW3 revision, wind checksum, solver time, total time, and peak GPU memory with the result. Check the index for the expected cycle and all 24 leads. After operational publication, compare the public index and forecast fields with the files in the MLflow archive. Exact historical replay requires the original GFS inputs once NOAA rotates the cycle out of its live archive.
+
+### GPU tuning without changing the forecast
+
+The CUDA defaults cap propagation batches at 1,024 MiB and source-term batches
+at 512 MiB. The full-spectrum run used roughly 7.4 GiB of 24 GiB during the first
+four simulated hours. More space for batches may reduce kernel launches and
+copies. Measure the effect before changing the scheduled runner.
+
+Copy a prepared case into separate working directories outside the active run.
+Keep identical grid, wind, start and end times, and output times in each copy.
+Use the same pinned binary and resident settings. Run the baseline first, then
+try one variable at a time in the `ww3_shel` process environment:
+
+| Trial | Override | What to compare |
+|---|---|---|
+| Baseline | No batch overrides | Solver wall time and peak VRAM |
+| Larger propagation batch | `WW_KOKKOS_PROP3_BATCH_MIB=4096` | Wall time, propagation launch counts, output bytes |
+| Larger source-term batch | `WW_KOKKOS_SRCE_BATCH_MIB=1024` | Wall time, source-term launch counts, output bytes |
+
+Run these trials serially on the same device and compare forecast output hashes.
+Use `nvidia-smi` to record peak device memory. The forecast wrapper sanitizes
+Kokkos variables, so these experimental overrides belong on the direct
+`ww3_shel` command, inside the pinned Nix shell. Leave room for the model's
+other allocations and any workloads that share the GPU.
