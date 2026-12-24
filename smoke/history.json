@@ -2,6 +2,17 @@
  "schema": 1,
  "runs": [
   {
+   "run_id": "51626658211",
+   "run_url": "https://github.com/marola-dev/marola-app/actions/runs/51626658211",
+   "when": "2026-12-24T16:41:56Z",
+   "lat": -27.6733,
+   "lon": -48.47,
+   "model": "llama3.2:1b",
+   "ok": false,
+   "top_pick": null,
+   "review": null
+  },
+  {
    "run_id": "51385652717",
    "run_url": "https://github.com/marola-dev/marola-app/actions/runs/51385652717",
    "when": "2026-12-23T16:50:35Z",
@@ -665,17 +676,6 @@
     "score": 45,
     "verdict": "revise"
    }
-  },
-  {
-   "run_id": "41681694185",
-   "run_url": "https://github.com/marola-dev/marola-app/actions/runs/41681694185",
-   "when": "2026-11-03T17:20:39Z",
-   "lat": -27.6733,
-   "lon": -48.47,
-   "model": "llama3.2:1b",
-   "ok": false,
-   "top_pick": null,
-   "review": null
   }
  ]
 }
