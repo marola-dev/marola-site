@@ -2,6 +2,23 @@
  "schema": 1,
  "runs": [
   {
+   "run_id": "51970468496",
+   "run_url": "https://github.com/marola-dev/marola-app/actions/runs/51970468496",
+   "when": "2026-12-26T15:48:23Z",
+   "lat": -27.6733,
+   "lon": -48.47,
+   "model": "llama3.2:1b",
+   "ok": true,
+   "top_pick": {
+    "name": "Praia da Armação",
+    "score": 65
+   },
+   "review": {
+    "score": 70,
+    "verdict": "approve"
+   }
+  },
+  {
    "run_id": "51816352251",
    "run_url": "https://github.com/marola-dev/marola-app/actions/runs/51816352251",
    "when": "2026-12-25T16:43:47Z",
@@ -665,17 +682,6 @@
     "score": 60,
     "verdict": "approve"
    }
-  },
-  {
-   "run_id": "42075133180",
-   "run_url": "https://github.com/marola-dev/marola-app/actions/runs/42075133180",
-   "when": "2026-11-05T17:38:11Z",
-   "lat": -27.6733,
-   "lon": -48.47,
-   "model": "llama3.2:1b",
-   "ok": false,
-   "top_pick": null,
-   "review": null
   }
  ]
 }
