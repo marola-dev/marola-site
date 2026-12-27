@@ -2,7 +2,7 @@ name: Global Marola Wave forecast
 
 on:
   schedule:
-    # Poll availability so delayed GitHub schedules can catch up missed UTC slots.
+    # Resolve the newest available cycle when piabrota3 picks up the job.
     - cron: "37 * * * *"
   workflow_dispatch:
     inputs:
@@ -29,11 +29,8 @@ jobs:
     if: github.ref_type == 'branch' && github.ref_name == github.event.repository.default_branch
     runs-on: ubuntu-latest
     timeout-minutes: 2
-    outputs:
-      cycle: ${{ steps.cycle.outputs.cycle }}
     steps:
-      - name: Resolve the GFS cycle
-        id: cycle
+      - name: Authorize manual cycle selection
         env:
           GH_TOKEN: ${{ github.token }}
           ACTOR: ${{ github.triggering_actor }}
@@ -44,32 +41,10 @@ jobs:
             test "$(gh api "repos/$GITHUB_REPOSITORY/collaborators/$ACTOR/permission" --jq .permission)" = admin
             [[ "$CYCLE" =~ ^([0-9]{4}-[0-9]{2}-[0-9]{2})T(00|06|12|18)Z$ ]]
             date -u -d "${BASH_REMATCH[1]} ${BASH_REMATCH[2]}:00:00 UTC" +%F >/dev/null
-          else
-            latest=$(curl -fsS --retry 2 https://marola.dev/waves/global/latest.json | jq -er .run_init)
-            [[ "$latest" =~ ^([0-9-]+)T(00|06|12|18)Z$ ]]
-            previous=$(date -u -d "${BASH_REMATCH[1]} ${BASH_REMATCH[2]}:00 UTC" +%s)
-            now=$(date -u +%s)
-            # Recover in order for one day. Older runs can be requested manually.
-            next=$((previous + 21600))
-            floor=$(((now / 21600 - 4) * 21600))
-            if (( next < floor )); then next=$floor; fi
-            if (( next > now )); then exit 0; fi
-            CYCLE=$(date -u -d "@$next" +%Y-%m-%dT%HZ)
-            day=$(date -u -d "@$next" +%Y%m%d)
-            hour=$(date -u -d "@$next" +%H)
-            url="https://noaa-gfs-bdp-pds.s3.amazonaws.com/gfs.$day/$hour/atmos/gfs.t${hour}z.pgrb2.0p25.f168.idx"
-            status=$(curl -sS --retry 2 -o index.txt -w '%{http_code}' "$url")
-            if [[ "$status" == 403 || "$status" == 404 ]]; then exit 0; fi
-            test "$status" = 200
-            for component in UGRD VGRD; do
-              rg -q ":${component}:10 m above ground:168 hour fcst:" index.txt || exit 0
-            done
           fi
-          echo "cycle=$CYCLE" >> "$GITHUB_OUTPUT"
 
   forecast:
     needs: owner
-    if: needs.owner.outputs.cycle != ''
     runs-on: [self-hosted, Linux, X64, piabrota3]
     timeout-minutes: 480
     steps:
@@ -77,7 +52,20 @@ jobs:
         with:
           persist-credentials: false
 
+      - name: Select the newest ready cycle at runner pickup
+        id: cycle
+        env:
+          CYCLE: ${{ inputs.cycle }}
+        run: |
+          set -euo pipefail
+          if [[ "$GITHUB_EVENT_NAME" == schedule ]]; then
+            CYCLE=$(python3 scripts/wave_cycle.py)
+          fi
+          echo "Selected cycle: ${CYCLE:-no new complete GFS winds}"
+          echo "cycle=$CYCLE" >> "$GITHUB_OUTPUT"
+
       - uses: actions/checkout@v7
+        if: steps.cycle.outputs.cycle != ''
         with:
           repository: h0ffmann/ww3-gpu
           ref: d853c0b4e894e4b0dad3ff721b01899426bd2de3 # v1.0.1
@@ -85,6 +73,7 @@ jobs:
           persist-credentials: false
 
       - name: Set up WW3 and its pinned toolchain
+        if: steps.cycle.outputs.cycle != ''
         working-directory: ww3-source
         run: |
           git -c 'url.https://github.com/.insteadOf=git@github.com:' submodule update --init --no-recommend-shallow WW3 WW3-kokkos picasso
@@ -92,8 +81,9 @@ jobs:
           nvidia-smi -L
 
       - name: Run global WW3 and export the map feed
+        if: steps.cycle.outputs.cycle != ''
         env:
-          CYCLE: ${{ needs.owner.outputs.cycle }}
+          CYCLE: ${{ steps.cycle.outputs.cycle }}
           RESOLUTION: ${{ inputs.resolution || '0.25' }}
           WW_KOKKOS_PROP3_BATCH_MIB: ${{ vars.WW_KOKKOS_PROP3_BATCH_MIB }}
           WW_KOKKOS_SRCE_BATCH_MIB: ${{ vars.WW_KOKKOS_SRCE_BATCH_MIB }}
@@ -115,6 +105,7 @@ jobs:
           WW3_JOB
 
       - uses: actions/upload-artifact@v7
+        if: steps.cycle.outputs.cycle != ''
         with:
           # Keep the artifact name expected by deployed publishers.
           name: marola-global-wave-30d
