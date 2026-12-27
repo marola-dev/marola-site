@@ -7,7 +7,7 @@ GFS winds are hourly through +120 h and three-hourly thereafter. The runner chec
 ## CI and publication
 
 1. [Pull request CI](../.github/workflows/ci.yml) checks Python, Haskell, Elm, and the packaged site. The PR checks run without a CUDA forecast job.
-2. [The forecast workflow](../.github/workflows/waves-global.yml) polls hourly for the next available UTC cycle. The cycle slots are 00, 06, 12, and 18 UTC. It catches up in order within the one-day lookback.
+2. [The forecast workflow](../.github/workflows/waves-global.yml) requests an hourly check. When piabrota3 picks up the job, it checks 00, 06, 12 and 18 UTC slots newest first, up to 24 hours back. It runs only the newest unpublished cycle with both 10 m wind components at +168 h. Earlier missed slots are skipped. Use manual dispatch for an explicit backfill.
 3. The self-hosted runner on piabrota3 builds pinned WW3 binaries, fetches GFS data, solves on the GPU, and uploads the forecast feed. Forecast jobs are serialized.
 4. Piabrota2 downloads the artifact, validates its grid and leads, and archives it in the `marola-wave` MLflow experiment. It publishes the forecast after the archive completes. Check the [public manifest](https://marola.dev/waves/global/latest.json) and the [MLflow catalog guide](forecast-mlflow.md).
 
