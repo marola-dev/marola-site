@@ -1,145 +1,175 @@
 {
     "alerts": [
         {
-            "id": "4101",
-            "lat": -25.5723,
-            "level": "moderate",
-            "level_label": "MODERADA",
-            "lon": -49.6008,
-            "region": "Curitiba",
-            "region_code": "4101",
+            "id": "4304",
+            "lat": -29.8823,
+            "level": "high",
+            "level_label": "ALTA",
+            "lon": -55.9159,
+            "region": "Uruguaiana",
+            "region_code": "4304",
             "risks": [
                 {
                     "kind": "hydrological",
-                    "level": "moderate",
-                    "level_label": "MODERADA",
-                    "text": "Considera-se MODERADA a possibilidade de ocorr\u00eancia de eventos hidrol\u00f3gicos nas Regi\u00f5es Geogr\u00e1ficas Intermedi\u00e1rias de Crici\u00fama, Lages, Joinville, Blumenau e Florian\u00f3polis (SC); e Curitiba (PR); devido \u00e0 previs\u00e3o de pancadas de chuva, de intensidade moderada a forte, que poder\u00e3o gerar acumulados elevados e favorecer a ocorr\u00eancia de enxurradas urbanas, alagamentos em \u00e1reas rebaixadas e extravasamentos de c\u00f3rregos e rios em bacias de pequeno porte. Regi\u00e3o Sudeste : S\u00e3o Paulo"
-                },
-                {
-                    "kind": "geological",
-                    "level": "moderate",
-                    "level_label": "MODERADA",
-                    "text": "Considera-se MODERADA a possibilidade de ocorr\u00eancia de eventos de movimento de massa nas Regi\u00f5es Geogr\u00e1ficas Intermedi\u00e1rias de Lages, Blumenau e Joinville (SC); e Curitiba (PR), devido \u00e0 presen\u00e7a de \u00e1reas com alta suscetibilidade a estes processos e \u00e0 previs\u00e3o de pancadas de chuva com intensidade moderada a forte, que podem gerar altos acumulados ao longo do dia, e deflagrar deslizamentos pontuais em encostas naturais e/ou taludes artificiais."
+                    "level": "high",
+                    "level_label": "ALTA",
+                    "text": "Considera-se ALTA a possibilidade de ocorr\u00eancia ou perman\u00eancia de eventos de inunda\u00e7\u00e3o na Regi\u00e3o Geogr\u00e1fica Intermedi\u00e1ria de Uruguaiana (RS), com destaque para os munic\u00edpios de Alegrete, Quara\u00ed e Ros\u00e1rio do Sul. Os rios Ibirapuit\u00e3, Quara\u00ed, Ibicu\u00ed e Santa Maria, respectivamente, est\u00e3o com n\u00edveis acima da cota de inunda\u00e7\u00e3o devido aos acumulados de chuva observados nas \u00faltimas 168h. A previs\u00e3o meteorol\u00f3gica indica acumulados de chuva significativos nesta regi\u00e3o, que podem contribuir para a manuten\u00e7\u00e3o de n\u00edveis elevados ou poss\u00edveis incrementos nos n\u00edveis observados."
                 }
             ],
-            "uf": "PR"
+            "uf": "RS"
         },
         {
-            "id": "4207",
-            "lat": -27.0596,
+            "id": "3109",
+            "lat": -22.2001,
             "level": "moderate",
             "level_label": "MODERADA",
-            "lon": -49.4356,
-            "region": "Blumenau",
-            "region_code": "4207",
+            "lon": -45.685,
+            "region": "Pouso Alegre",
+            "region_code": "3109",
             "risks": [
                 {
                     "kind": "hydrological",
                     "level": "moderate",
                     "level_label": "MODERADA",
-                    "text": "Considera-se MODERADA a possibilidade de ocorr\u00eancia de eventos hidrol\u00f3gicos nas Regi\u00f5es Geogr\u00e1ficas Intermedi\u00e1rias de Crici\u00fama, Lages, Joinville, Blumenau e Florian\u00f3polis (SC); e Curitiba (PR); devido \u00e0 previs\u00e3o de pancadas de chuva, de intensidade moderada a forte, que poder\u00e3o gerar acumulados elevados e favorecer a ocorr\u00eancia de enxurradas urbanas, alagamentos em \u00e1reas rebaixadas e extravasamentos de c\u00f3rregos e rios em bacias de pequeno porte. Regi\u00e3o Sudeste : S\u00e3o Paulo"
-                },
+                    "text": "Considera-se MODERADA a possibilidade de eventos hidrol\u00f3gicos nas Regi\u00f5es Geogr\u00e1ficas Intermedi\u00e1rias de S\u00e3o Paulo, S\u00e3o Jos\u00e9 dos Campos e Campinas (SP); e Pouso Alegre (MG); devido \u00e0 previs\u00e3o de pancadas de chuva isoladas, r\u00e1pidas e de intensidade m\u00e9dia a forte, que poder\u00e3o favorecer a ocorr\u00eancia de enxurradas urbanas, alagamentos em \u00e1reas rebaixadas e extravasamentos de c\u00f3rregos e rios em bacias de pequeno porte."
+                }
+            ],
+            "uf": "MG"
+        },
+        {
+            "id": "4305",
+            "lat": -28.14,
+            "level": "moderate",
+            "level_label": "MODERADA",
+            "lon": -54.4408,
+            "region": "Iju\u00ed",
+            "region_code": "4305",
+            "risks": [
                 {
-                    "kind": "geological",
+                    "kind": "hydrological",
                     "level": "moderate",
                     "level_label": "MODERADA",
-                    "text": "Considera-se MODERADA a possibilidade de ocorr\u00eancia de eventos de movimento de massa nas Regi\u00f5es Geogr\u00e1ficas Intermedi\u00e1rias de Lages, Blumenau e Joinville (SC); e Curitiba (PR), devido \u00e0 presen\u00e7a de \u00e1reas com alta suscetibilidade a estes processos e \u00e0 previs\u00e3o de pancadas de chuva com intensidade moderada a forte, que podem gerar altos acumulados ao longo do dia, e deflagrar deslizamentos pontuais em encostas naturais e/ou taludes artificiais."
+                    "text": "Considera-se MODERADA a possibilidade de eventos hidrol\u00f3gicos nas Regi\u00f5es Geogr\u00e1ficas Intermedi\u00e1rias de Iju\u00ed e Santa Maria (RS); e Chapec\u00f3 (SC),devido \u00e0 previs\u00e3o de chuva, de intensidade m\u00e9dia a forte, que poder\u00e3o gerar acumulados elevados e favorecer a ocorr\u00eancia de enxurradas urbanas, alagamentos em \u00e1reas rebaixadas e extravasamentos de c\u00f3rregos e rios em bacias de pequeno porte. Tamb\u00e9m s\u00e3o esperados incrementos nos n\u00edveis dos rios Uruguai e afluentes e Jacu\u00ed e afluentes. Regi\u00e3o Sudeste : S\u00e3o Paulo e Minas Gerais"
+                }
+            ],
+            "uf": "RS"
+        },
+        {
+            "id": "4302",
+            "lat": -31.7727,
+            "level": "moderate",
+            "level_label": "MODERADA",
+            "lon": -53.296,
+            "region": "Pelotas",
+            "region_code": "4302",
+            "risks": [
+                {
+                    "kind": "hydrological",
+                    "level": "moderate",
+                    "level_label": "MODERADA",
+                    "text": "Considera-se MODERADA a possibilidade de ocorr\u00eancia ou perman\u00eancia de eventos de inunda\u00e7\u00e3o na Regi\u00e3o Geogr\u00e1fica Intermedi\u00e1ria de Pelotas (RS). Apesar da redu\u00e7\u00e3o do volume de chuvas previsto para esta regi\u00e3o, a propaga\u00e7\u00e3o da onda de cheia, resultante de acumulados pr\u00e9vios pode contribuir para a manuten\u00e7\u00e3o de n\u00edveis elevados ou poss\u00edveis incrementos nos n\u00edveis observados nos rios Santa Maria, Camaqu\u00e3, Jaguar\u00e3o, Arroio Grande e Piratini, respectivamente."
+                }
+            ],
+            "uf": "RS"
+        },
+        {
+            "id": "4303",
+            "lat": -29.899,
+            "level": "moderate",
+            "level_label": "MODERADA",
+            "lon": -54.059,
+            "region": "Santa Maria",
+            "region_code": "4303",
+            "risks": [
+                {
+                    "kind": "hydrological",
+                    "level": "moderate",
+                    "level_label": "MODERADA",
+                    "text": "Considera-se MODERADA a possibilidade de eventos hidrol\u00f3gicos nas Regi\u00f5es Geogr\u00e1ficas Intermedi\u00e1rias de Iju\u00ed e Santa Maria (RS); e Chapec\u00f3 (SC),devido \u00e0 previs\u00e3o de chuva, de intensidade m\u00e9dia a forte, que poder\u00e3o gerar acumulados elevados e favorecer a ocorr\u00eancia de enxurradas urbanas, alagamentos em \u00e1reas rebaixadas e extravasamentos de c\u00f3rregos e rios em bacias de pequeno porte. Tamb\u00e9m s\u00e3o esperados incrementos nos n\u00edveis dos rios Uruguai e afluentes e Jacu\u00ed e afluentes. Regi\u00e3o Sudeste : S\u00e3o Paulo e Minas Gerais"
+                }
+            ],
+            "uf": "RS"
+        },
+        {
+            "id": "4204",
+            "lat": -26.9249,
+            "level": "moderate",
+            "level_label": "MODERADA",
+            "lon": -52.4158,
+            "region": "Chapec\u00f3",
+            "region_code": "4204",
+            "risks": [
+                {
+                    "kind": "hydrological",
+                    "level": "moderate",
+                    "level_label": "MODERADA",
+                    "text": "Considera-se MODERADA a possibilidade de eventos hidrol\u00f3gicos nas Regi\u00f5es Geogr\u00e1ficas Intermedi\u00e1rias de Iju\u00ed e Santa Maria (RS); e Chapec\u00f3 (SC),devido \u00e0 previs\u00e3o de chuva, de intensidade m\u00e9dia a forte, que poder\u00e3o gerar acumulados elevados e favorecer a ocorr\u00eancia de enxurradas urbanas, alagamentos em \u00e1reas rebaixadas e extravasamentos de c\u00f3rregos e rios em bacias de pequeno porte. Tamb\u00e9m s\u00e3o esperados incrementos nos n\u00edveis dos rios Uruguai e afluentes e Jacu\u00ed e afluentes. Regi\u00e3o Sudeste : S\u00e3o Paulo e Minas Gerais"
                 }
             ],
             "uf": "SC"
         },
         {
-            "id": "4202",
-            "lat": -28.5962,
+            "id": "3510",
+            "lat": -22.4758,
             "level": "moderate",
             "level_label": "MODERADA",
-            "lon": -49.3677,
-            "region": "Crici\u00fama",
-            "region_code": "4202",
+            "lon": -47.0993,
+            "region": "Campinas",
+            "region_code": "3510",
             "risks": [
                 {
                     "kind": "hydrological",
                     "level": "moderate",
                     "level_label": "MODERADA",
-                    "text": "Considera-se MODERADA a possibilidade de ocorr\u00eancia de eventos hidrol\u00f3gicos nas Regi\u00f5es Geogr\u00e1ficas Intermedi\u00e1rias de Crici\u00fama, Lages, Joinville, Blumenau e Florian\u00f3polis (SC); e Curitiba (PR); devido \u00e0 previs\u00e3o de pancadas de chuva, de intensidade moderada a forte, que poder\u00e3o gerar acumulados elevados e favorecer a ocorr\u00eancia de enxurradas urbanas, alagamentos em \u00e1reas rebaixadas e extravasamentos de c\u00f3rregos e rios em bacias de pequeno porte. Regi\u00e3o Sudeste : S\u00e3o Paulo"
+                    "text": "Considera-se MODERADA a possibilidade de eventos hidrol\u00f3gicos nas Regi\u00f5es Geogr\u00e1ficas Intermedi\u00e1rias de S\u00e3o Paulo, S\u00e3o Jos\u00e9 dos Campos e Campinas (SP); e Pouso Alegre (MG); devido \u00e0 previs\u00e3o de pancadas de chuva isoladas, r\u00e1pidas e de intensidade m\u00e9dia a forte, que poder\u00e3o favorecer a ocorr\u00eancia de enxurradas urbanas, alagamentos em \u00e1reas rebaixadas e extravasamentos de c\u00f3rregos e rios em bacias de pequeno porte."
                 }
             ],
-            "uf": "SC"
+            "uf": "SP"
         },
         {
-            "id": "4201",
-            "lat": -27.7225,
+            "id": "3511",
+            "lat": -23.0517,
             "level": "moderate",
             "level_label": "MODERADA",
-            "lon": -48.8864,
-            "region": "Florian\u00f3polis",
-            "region_code": "4201",
+            "lon": -45.3089,
+            "region": "S\u00e3o Jos\u00e9 dos Campos",
+            "region_code": "3511",
             "risks": [
                 {
                     "kind": "hydrological",
                     "level": "moderate",
                     "level_label": "MODERADA",
-                    "text": "Considera-se MODERADA a possibilidade de ocorr\u00eancia de eventos hidrol\u00f3gicos nas Regi\u00f5es Geogr\u00e1ficas Intermedi\u00e1rias de Crici\u00fama, Lages, Joinville, Blumenau e Florian\u00f3polis (SC); e Curitiba (PR); devido \u00e0 previs\u00e3o de pancadas de chuva, de intensidade moderada a forte, que poder\u00e3o gerar acumulados elevados e favorecer a ocorr\u00eancia de enxurradas urbanas, alagamentos em \u00e1reas rebaixadas e extravasamentos de c\u00f3rregos e rios em bacias de pequeno porte. Regi\u00e3o Sudeste : S\u00e3o Paulo"
+                    "text": "Considera-se MODERADA a possibilidade de eventos hidrol\u00f3gicos nas Regi\u00f5es Geogr\u00e1ficas Intermedi\u00e1rias de S\u00e3o Paulo, S\u00e3o Jos\u00e9 dos Campos e Campinas (SP); e Pouso Alegre (MG); devido \u00e0 previs\u00e3o de pancadas de chuva isoladas, r\u00e1pidas e de intensidade m\u00e9dia a forte, que poder\u00e3o favorecer a ocorr\u00eancia de enxurradas urbanas, alagamentos em \u00e1reas rebaixadas e extravasamentos de c\u00f3rregos e rios em bacias de pequeno porte."
                 }
             ],
-            "uf": "SC"
+            "uf": "SP"
         },
         {
-            "id": "4206",
-            "lat": -26.3561,
+            "id": "3501",
+            "lat": -23.7327,
             "level": "moderate",
             "level_label": "MODERADA",
-            "lon": -49.7495,
-            "region": "Joinville",
-            "region_code": "4206",
+            "lon": -46.5855,
+            "region": "S\u00e3o Paulo",
+            "region_code": "3501",
             "risks": [
                 {
                     "kind": "hydrological",
                     "level": "moderate",
                     "level_label": "MODERADA",
-                    "text": "Considera-se MODERADA a possibilidade de ocorr\u00eancia de eventos hidrol\u00f3gicos nas Regi\u00f5es Geogr\u00e1ficas Intermedi\u00e1rias de Crici\u00fama, Lages, Joinville, Blumenau e Florian\u00f3polis (SC); e Curitiba (PR); devido \u00e0 previs\u00e3o de pancadas de chuva, de intensidade moderada a forte, que poder\u00e3o gerar acumulados elevados e favorecer a ocorr\u00eancia de enxurradas urbanas, alagamentos em \u00e1reas rebaixadas e extravasamentos de c\u00f3rregos e rios em bacias de pequeno porte. Regi\u00e3o Sudeste : S\u00e3o Paulo"
-                },
-                {
-                    "kind": "geological",
-                    "level": "moderate",
-                    "level_label": "MODERADA",
-                    "text": "Considera-se MODERADA a possibilidade de ocorr\u00eancia de eventos de movimento de massa nas Regi\u00f5es Geogr\u00e1ficas Intermedi\u00e1rias de Lages, Blumenau e Joinville (SC); e Curitiba (PR), devido \u00e0 presen\u00e7a de \u00e1reas com alta suscetibilidade a estes processos e \u00e0 previs\u00e3o de pancadas de chuva com intensidade moderada a forte, que podem gerar altos acumulados ao longo do dia, e deflagrar deslizamentos pontuais em encostas naturais e/ou taludes artificiais."
+                    "text": "Considera-se MODERADA a possibilidade de eventos hidrol\u00f3gicos nas Regi\u00f5es Geogr\u00e1ficas Intermedi\u00e1rias de S\u00e3o Paulo, S\u00e3o Jos\u00e9 dos Campos e Campinas (SP); e Pouso Alegre (MG); devido \u00e0 previs\u00e3o de pancadas de chuva isoladas, r\u00e1pidas e de intensidade m\u00e9dia a forte, que poder\u00e3o favorecer a ocorr\u00eancia de enxurradas urbanas, alagamentos em \u00e1reas rebaixadas e extravasamentos de c\u00f3rregos e rios em bacias de pequeno porte."
                 }
             ],
-            "uf": "SC"
-        },
-        {
-            "id": "4203",
-            "lat": -27.7924,
-            "level": "moderate",
-            "level_label": "MODERADA",
-            "lon": -50.2609,
-            "region": "Lages",
-            "region_code": "4203",
-            "risks": [
-                {
-                    "kind": "hydrological",
-                    "level": "moderate",
-                    "level_label": "MODERADA",
-                    "text": "Considera-se MODERADA a possibilidade de ocorr\u00eancia de eventos hidrol\u00f3gicos nas Regi\u00f5es Geogr\u00e1ficas Intermedi\u00e1rias de Crici\u00fama, Lages, Joinville, Blumenau e Florian\u00f3polis (SC); e Curitiba (PR); devido \u00e0 previs\u00e3o de pancadas de chuva, de intensidade moderada a forte, que poder\u00e3o gerar acumulados elevados e favorecer a ocorr\u00eancia de enxurradas urbanas, alagamentos em \u00e1reas rebaixadas e extravasamentos de c\u00f3rregos e rios em bacias de pequeno porte. Regi\u00e3o Sudeste : S\u00e3o Paulo"
-                },
-                {
-                    "kind": "geological",
-                    "level": "moderate",
-                    "level_label": "MODERADA",
-                    "text": "Considera-se MODERADA a possibilidade de ocorr\u00eancia de eventos de movimento de massa nas Regi\u00f5es Geogr\u00e1ficas Intermedi\u00e1rias de Lages, Blumenau e Joinville (SC); e Curitiba (PR), devido \u00e0 presen\u00e7a de \u00e1reas com alta suscetibilidade a estes processos e \u00e0 previs\u00e3o de pancadas de chuva com intensidade moderada a forte, que podem gerar altos acumulados ao longo do dia, e deflagrar deslizamentos pontuais em encostas naturais e/ou taludes artificiais."
-                }
-            ],
-            "uf": "SC"
+            "uf": "SP"
         }
     ],
     "bulletin": {
-        "date": "2026-12-27",
-        "published_at": "2026-12-27T03:17:00-03:00",
-        "title": "27/12/2026 - Previs\u00e3o de Riscos Geo-Hidrol\u00f3gicos",
-        "url": "https://www.gov.br/cemaden/pt-br/assuntos/riscos-geo-hidrologicos/27-12-2026-previsao-de-riscos-geo-hidrologicos-1"
+        "date": "2026-12-29",
+        "published_at": "2026-12-29T03:15:00-03:00",
+        "title": "29/12/2026 - Previs\u00e3o de riscos geo-hidrol\u00f3gicos",
+        "url": "https://www.gov.br/cemaden/pt-br/assuntos/riscos-geo-hidrologicos/29-12-2026-previsao-de-riscos-geo-hidrologicos-1"
     },
-    "generated_at": "2026-12-27T09:44:58-03:00",
+    "generated_at": "2026-12-29T11:38:01-03:00",
     "schema_version": 1,
     "source": {
         "full_name": "Centro Nacional de Monitoramento e Alertas de Desastres Naturais",
