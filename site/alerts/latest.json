@@ -13,43 +13,7 @@
                     "kind": "hydrological",
                     "level": "high",
                     "level_label": "ALTA",
-                    "text": "Considera-se ALTA a possibilidade de ocorr\u00eancia ou perman\u00eancia de eventos de inunda\u00e7\u00e3o na Regi\u00e3o Geogr\u00e1fica Intermedi\u00e1ria de Uruguaiana (RS), com destaque para os munic\u00edpios de Alegrete, Quara\u00ed e Ros\u00e1rio do Sul. Os rios Ibirapuit\u00e3, Quara\u00ed, Ibicu\u00ed e Santa Maria, respectivamente, est\u00e3o com n\u00edveis acima da cota de inunda\u00e7\u00e3o devido aos acumulados de chuva observados nas \u00faltimas 168h. A previs\u00e3o meteorol\u00f3gica indica acumulados de chuva significativos nesta regi\u00e3o, que podem contribuir para a manuten\u00e7\u00e3o de n\u00edveis elevados ou poss\u00edveis incrementos nos n\u00edveis observados."
-                }
-            ],
-            "uf": "RS"
-        },
-        {
-            "id": "3109",
-            "lat": -22.2001,
-            "level": "moderate",
-            "level_label": "MODERADA",
-            "lon": -45.685,
-            "region": "Pouso Alegre",
-            "region_code": "3109",
-            "risks": [
-                {
-                    "kind": "hydrological",
-                    "level": "moderate",
-                    "level_label": "MODERADA",
-                    "text": "Considera-se MODERADA a possibilidade de eventos hidrol\u00f3gicos nas Regi\u00f5es Geogr\u00e1ficas Intermedi\u00e1rias de S\u00e3o Paulo, S\u00e3o Jos\u00e9 dos Campos e Campinas (SP); e Pouso Alegre (MG); devido \u00e0 previs\u00e3o de pancadas de chuva isoladas, r\u00e1pidas e de intensidade m\u00e9dia a forte, que poder\u00e3o favorecer a ocorr\u00eancia de enxurradas urbanas, alagamentos em \u00e1reas rebaixadas e extravasamentos de c\u00f3rregos e rios em bacias de pequeno porte."
-                }
-            ],
-            "uf": "MG"
-        },
-        {
-            "id": "4305",
-            "lat": -28.14,
-            "level": "moderate",
-            "level_label": "MODERADA",
-            "lon": -54.4408,
-            "region": "Iju\u00ed",
-            "region_code": "4305",
-            "risks": [
-                {
-                    "kind": "hydrological",
-                    "level": "moderate",
-                    "level_label": "MODERADA",
-                    "text": "Considera-se MODERADA a possibilidade de eventos hidrol\u00f3gicos nas Regi\u00f5es Geogr\u00e1ficas Intermedi\u00e1rias de Iju\u00ed e Santa Maria (RS); e Chapec\u00f3 (SC),devido \u00e0 previs\u00e3o de chuva, de intensidade m\u00e9dia a forte, que poder\u00e3o gerar acumulados elevados e favorecer a ocorr\u00eancia de enxurradas urbanas, alagamentos em \u00e1reas rebaixadas e extravasamentos de c\u00f3rregos e rios em bacias de pequeno porte. Tamb\u00e9m s\u00e3o esperados incrementos nos n\u00edveis dos rios Uruguai e afluentes e Jacu\u00ed e afluentes. Regi\u00e3o Sudeste : S\u00e3o Paulo e Minas Gerais"
+                    "text": "Considera-se ALTA a possibilidade de ocorr\u00eancia ou perman\u00eancia de eventos de inunda\u00e7\u00e3o na Regi\u00e3o Geogr\u00e1fica Intermedi\u00e1ria de Uruguaiana (RS), com destaque para os munic\u00edpios de Alegrete, Quara\u00ed e Ros\u00e1rio do Sul. Os rios Ibirapuit\u00e3, Quara\u00ed, Ibicu\u00ed e Santa Maria, respectivamente, est\u00e3o com n\u00edveis acima da cota de inunda\u00e7\u00e3o devido aos acumulados de chuva observados nos \u00faltimos dias. A previs\u00e3o meteorol\u00f3gica indica acumulados de chuva significativos nesta regi\u00e3o, que podem contribuir para a nova eleva\u00e7\u00e3o ou manuten\u00e7\u00e3o de n\u00edveis j\u00e1 elevados dos rios."
                 }
             ],
             "uf": "RS"
@@ -67,7 +31,7 @@
                     "kind": "hydrological",
                     "level": "moderate",
                     "level_label": "MODERADA",
-                    "text": "Considera-se MODERADA a possibilidade de ocorr\u00eancia ou perman\u00eancia de eventos de inunda\u00e7\u00e3o na Regi\u00e3o Geogr\u00e1fica Intermedi\u00e1ria de Pelotas (RS). Apesar da redu\u00e7\u00e3o do volume de chuvas previsto para esta regi\u00e3o, a propaga\u00e7\u00e3o da onda de cheia, resultante de acumulados pr\u00e9vios pode contribuir para a manuten\u00e7\u00e3o de n\u00edveis elevados ou poss\u00edveis incrementos nos n\u00edveis observados nos rios Santa Maria, Camaqu\u00e3, Jaguar\u00e3o, Arroio Grande e Piratini, respectivamente."
+                    "text": "Considera-se MODERADA a possibilidade de ocorr\u00eancia de eventos de inunda\u00e7\u00e3o na Regi\u00e3o Geogr\u00e1fica Intermedi\u00e1ria de Pelotas (RS). A previs\u00e3o meteorol\u00f3gica indica acumulados de chuva significativos nesta regi\u00e3o, que poder\u00e1 contribuir para a nova eleva\u00e7\u00e3o ou manuten\u00e7\u00e3o de n\u00edveis j\u00e1 elevados dos rios Santa Maria, Camaqu\u00e3, Jaguar\u00e3o, Arroio Grande e Piratini. Tamb\u00e9m \u00e9 MODERADA a possibilidade de ocorr\u00eancia de alagamentos nesta regi\u00e3o, principalmente nas \u00e1reas de maior urbaniza\u00e7\u00e3o devido a previs\u00e3o de pancadas de forte intensidade."
                 }
             ],
             "uf": "RS"
@@ -85,91 +49,19 @@
                     "kind": "hydrological",
                     "level": "moderate",
                     "level_label": "MODERADA",
-                    "text": "Considera-se MODERADA a possibilidade de eventos hidrol\u00f3gicos nas Regi\u00f5es Geogr\u00e1ficas Intermedi\u00e1rias de Iju\u00ed e Santa Maria (RS); e Chapec\u00f3 (SC),devido \u00e0 previs\u00e3o de chuva, de intensidade m\u00e9dia a forte, que poder\u00e3o gerar acumulados elevados e favorecer a ocorr\u00eancia de enxurradas urbanas, alagamentos em \u00e1reas rebaixadas e extravasamentos de c\u00f3rregos e rios em bacias de pequeno porte. Tamb\u00e9m s\u00e3o esperados incrementos nos n\u00edveis dos rios Uruguai e afluentes e Jacu\u00ed e afluentes. Regi\u00e3o Sudeste : S\u00e3o Paulo e Minas Gerais"
+                    "text": "Considera-se MODERADA a possibilidade de eventos hidrol\u00f3gicos na Regi\u00e3o Geogr\u00e1fica Intermedi\u00e1ria de Santa Maria (RS), devido \u00e0 previs\u00e3o de chuva, de intensidade moderada a forte, favorecendo a ocorr\u00eancia de alagamentos em \u00e1reas rebaixadas e os extravasamentos de c\u00f3rregos e rios em bacias de pequeno porte."
                 }
             ],
             "uf": "RS"
-        },
-        {
-            "id": "4204",
-            "lat": -26.9249,
-            "level": "moderate",
-            "level_label": "MODERADA",
-            "lon": -52.4158,
-            "region": "Chapec\u00f3",
-            "region_code": "4204",
-            "risks": [
-                {
-                    "kind": "hydrological",
-                    "level": "moderate",
-                    "level_label": "MODERADA",
-                    "text": "Considera-se MODERADA a possibilidade de eventos hidrol\u00f3gicos nas Regi\u00f5es Geogr\u00e1ficas Intermedi\u00e1rias de Iju\u00ed e Santa Maria (RS); e Chapec\u00f3 (SC),devido \u00e0 previs\u00e3o de chuva, de intensidade m\u00e9dia a forte, que poder\u00e3o gerar acumulados elevados e favorecer a ocorr\u00eancia de enxurradas urbanas, alagamentos em \u00e1reas rebaixadas e extravasamentos de c\u00f3rregos e rios em bacias de pequeno porte. Tamb\u00e9m s\u00e3o esperados incrementos nos n\u00edveis dos rios Uruguai e afluentes e Jacu\u00ed e afluentes. Regi\u00e3o Sudeste : S\u00e3o Paulo e Minas Gerais"
-                }
-            ],
-            "uf": "SC"
-        },
-        {
-            "id": "3510",
-            "lat": -22.4758,
-            "level": "moderate",
-            "level_label": "MODERADA",
-            "lon": -47.0993,
-            "region": "Campinas",
-            "region_code": "3510",
-            "risks": [
-                {
-                    "kind": "hydrological",
-                    "level": "moderate",
-                    "level_label": "MODERADA",
-                    "text": "Considera-se MODERADA a possibilidade de eventos hidrol\u00f3gicos nas Regi\u00f5es Geogr\u00e1ficas Intermedi\u00e1rias de S\u00e3o Paulo, S\u00e3o Jos\u00e9 dos Campos e Campinas (SP); e Pouso Alegre (MG); devido \u00e0 previs\u00e3o de pancadas de chuva isoladas, r\u00e1pidas e de intensidade m\u00e9dia a forte, que poder\u00e3o favorecer a ocorr\u00eancia de enxurradas urbanas, alagamentos em \u00e1reas rebaixadas e extravasamentos de c\u00f3rregos e rios em bacias de pequeno porte."
-                }
-            ],
-            "uf": "SP"
-        },
-        {
-            "id": "3511",
-            "lat": -23.0517,
-            "level": "moderate",
-            "level_label": "MODERADA",
-            "lon": -45.3089,
-            "region": "S\u00e3o Jos\u00e9 dos Campos",
-            "region_code": "3511",
-            "risks": [
-                {
-                    "kind": "hydrological",
-                    "level": "moderate",
-                    "level_label": "MODERADA",
-                    "text": "Considera-se MODERADA a possibilidade de eventos hidrol\u00f3gicos nas Regi\u00f5es Geogr\u00e1ficas Intermedi\u00e1rias de S\u00e3o Paulo, S\u00e3o Jos\u00e9 dos Campos e Campinas (SP); e Pouso Alegre (MG); devido \u00e0 previs\u00e3o de pancadas de chuva isoladas, r\u00e1pidas e de intensidade m\u00e9dia a forte, que poder\u00e3o favorecer a ocorr\u00eancia de enxurradas urbanas, alagamentos em \u00e1reas rebaixadas e extravasamentos de c\u00f3rregos e rios em bacias de pequeno porte."
-                }
-            ],
-            "uf": "SP"
-        },
-        {
-            "id": "3501",
-            "lat": -23.7327,
-            "level": "moderate",
-            "level_label": "MODERADA",
-            "lon": -46.5855,
-            "region": "S\u00e3o Paulo",
-            "region_code": "3501",
-            "risks": [
-                {
-                    "kind": "hydrological",
-                    "level": "moderate",
-                    "level_label": "MODERADA",
-                    "text": "Considera-se MODERADA a possibilidade de eventos hidrol\u00f3gicos nas Regi\u00f5es Geogr\u00e1ficas Intermedi\u00e1rias de S\u00e3o Paulo, S\u00e3o Jos\u00e9 dos Campos e Campinas (SP); e Pouso Alegre (MG); devido \u00e0 previs\u00e3o de pancadas de chuva isoladas, r\u00e1pidas e de intensidade m\u00e9dia a forte, que poder\u00e3o favorecer a ocorr\u00eancia de enxurradas urbanas, alagamentos em \u00e1reas rebaixadas e extravasamentos de c\u00f3rregos e rios em bacias de pequeno porte."
-                }
-            ],
-            "uf": "SP"
         }
     ],
     "bulletin": {
-        "date": "2026-12-29",
-        "published_at": "2026-12-29T03:15:00-03:00",
-        "title": "29/12/2026 - Previs\u00e3o de riscos geo-hidrol\u00f3gicos",
-        "url": "https://www.gov.br/cemaden/pt-br/assuntos/riscos-geo-hidrologicos/29-12-2026-previsao-de-riscos-geo-hidrologicos-1"
+        "date": "2026-12-30",
+        "published_at": "2026-12-30T03:24:00-03:00",
+        "title": "30/12/2026 - Previs\u00e3o de riscos geo-hidrol\u00f3gicos",
+        "url": "https://www.gov.br/cemaden/pt-br/assuntos/riscos-geo-hidrologicos/30-12-2026-previsao-de-riscos-geo-hidrologicos-1"
     },
-    "generated_at": "2026-12-29T11:38:01-03:00",
+    "generated_at": "2026-12-30T10:45:20-03:00",
     "schema_version": 1,
     "source": {
         "full_name": "Centro Nacional de Monitoramento e Alertas de Desastres Naturais",
