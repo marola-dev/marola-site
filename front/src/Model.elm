@@ -10,7 +10,6 @@ import Language exposing (Language)
 import Layer exposing (Layer)
 import Params exposing (Query)
 import Platforms
-import Playlist
 import Trails exposing (Trails)
 import Water exposing (Condition(..), Water, WaterPoint)
 import WaterFile
@@ -156,7 +155,6 @@ type alias Model =
     , blurbOpen : Bool
     , sosOpen : Bool
     , playlistOpen : Bool
-    , trackId : String
     , playerOffset : ( Int, Int )
     , playerDrag : Maybe { x : Int, y : Int }
     , map : MapState
@@ -235,7 +233,6 @@ initial loc path query reducedMotion =
     , blurbOpen = False
     , sosOpen = False
     , playlistOpen = False
-    , trackId = Tuple.first Playlist.first
     , playerOffset = ( 0, 0 )
     , playerDrag = Nothing
     , map = MapNone

@@ -418,7 +418,9 @@ Fjalla name or numeral is what the eye lands on, Inter explains it, mono dates a
   The foot (source, IBGE code) is mono 11 px.
 - **Player** (`#player`): the playlist's frame in a `--surface` panel that sits beside the layer
   rail and above the attribution, not inside the rail's scrolling box (its `overflow` used to clip
-  sized to its contents: a 16 px grip, a link to GREAT RESET and both curators, a native selector for the 60 tracks saved on 10 November 2026, and Spotify’s 152 px track embed. The credit is mono 12 px in `--muted`. The grip (a 16 px bar with a
+  the player to a dark sliver). It is 420 px wide at most (`min(420px, calc(100vw - 88px))`) and
+  sized to its contents: a 16 px grip, app and web links for the full playlist, a credit line naming both people who made the list (Spotify shows only
+  the account that owns it), and Spotify's 152 px compact playlist, which carries its own link to
   open the playlist in Spotify. The credit is mono 12 px in `--muted`. The grip (a 16 px bar with a
   32 px handle in `--muted`, `cursor: grab`) drags the panel anywhere over the map: the drag runs in Elm's own pointer
   subscriptions and only the moved pixels go through a port, because the CSP keeps position out of
