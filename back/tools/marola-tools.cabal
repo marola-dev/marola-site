@@ -31,6 +31,7 @@ library
     Marola.Tools.SmokeSubmit
     Marola.Tools.SmokeBoard
     Marola.Tools.PackageSmoke
+    Marola.Tools.Water
     Marola.Tools.WaveTrack
     Marola.Tools.Main
   build-depends:
@@ -72,5 +73,7 @@ test-suite marola-tools-test
   build-depends:
     , base
     , marola-tools
+    , aeson
+    , time
     , hspec        >=2.11 && <2.12
     , text

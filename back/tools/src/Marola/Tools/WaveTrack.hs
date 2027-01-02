@@ -393,6 +393,7 @@ syncMain [repository, url, publicDir, workDir, experimentName] = do
     let checkout = staging </> "candidate"
         remote = checkout </> "waves"
     callProcess "git" ["clone", "--quiet", "--depth=1", "--filter=blob:none", "--sparse", "--branch", "site-data", "--", repository, checkout]
+    callProcess "git" ["-C", checkout, "sparse-checkout", "set", "waves"]
     syncForecast False url (T.pack experimentName) staging remote public requireComparable
 syncMain _ = die "usage: marola-tools wave-sync <site-data-git-url> <tracking-url> <public-wave-dir> <private-work-dir> <experiment-name>"
 
