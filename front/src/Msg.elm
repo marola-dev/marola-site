@@ -83,7 +83,6 @@ type Msg
     | SosClosed
     | LanguagePicked Language
     | PlaylistPressed
-    | TrackSelected String
     | PlayerDragStarted Int Int
     | PlayerDragged Int Int
     | PlayerDragEnded
