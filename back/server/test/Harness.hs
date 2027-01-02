@@ -180,6 +180,8 @@ start tweak extra = do
               githubSecretFile = Just (root </> "github-secret"),
               githubBase = "https://github.test",
               githubApiBase = "https://api.github.test",
+              chatUpstream = Nothing,
+              chatTokenFile = Nothing,
               embedFrom = []
             }
   logs <- newIORef []
@@ -337,6 +339,8 @@ bareConfig db =
       githubSecretFile = Nothing,
       githubBase = "",
       githubApiBase = "",
+      chatUpstream = Nothing,
+      chatTokenFile = Nothing,
       embedFrom = []
     }
 

@@ -8,6 +8,7 @@ import Data.Time (getCurrentTime)
 import Marola.Csp qualified as Csp
 import Marola.Server.App qualified as App
 import Marola.Server.Board qualified as Board
+import Marola.Server.ChatStore qualified as ChatStore
 import Marola.Server.Config (Config (..))
 import Marola.Server.Config qualified as Config
 import Marola.Server.DevAccount qualified as DevAccount
@@ -18,10 +19,11 @@ import Network.Wai.Handler.Warp qualified as Warp
 import System.Environment (getArgs, lookupEnv)
 import System.Exit (ExitCode (..), exitWith)
 import System.IO (stderr, stdout)
+import Text.Read (readMaybe)
 
 usage :: Text
 usage =
-  "usage: marola-server            serve on 127.0.0.1:$MAROLA_PORT\n       marola-server csp        print the Content-Security-Policy\n       marola-server inbox [--delete <id>]\n       marola-server studies ...   marola-server reports ...   (the board: see docs/6-board.md)\n       marola-server dev-account --login <name> --age-days <n>   (MAROLA_DEV=1, tests only)"
+  "usage: marola-server            serve on 127.0.0.1:$MAROLA_PORT\n       marola-server csp        print the Content-Security-Policy\n       marola-server chat-prune --days 90\n       marola-server inbox [--delete <id>]\n       marola-server studies ...   marola-server reports ...   (the board: see docs/6-board.md)\n       marola-server dev-account --login <name> --age-days <n>   (MAROLA_DEV=1, tests only)"
 
 exit :: Int -> IO ()
 exit 0 = pure ()
@@ -52,6 +54,11 @@ run args = do
         now <- getCurrentTime
         dev <- lookupEnv "MAROLA_DEV"
         DevAccount.run cfg now dev rest out err >>= exit
+      ["chat-prune", "--days", days]
+        | Just n <- readMaybe (T.unpack days),
+          n > 0 -> do
+            now <- getCurrentTime
+            ChatStore.prune cfg.db now n
       [] -> serve cfg
       _ -> err usage >> exit 2
 

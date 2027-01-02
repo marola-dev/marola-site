@@ -4,6 +4,7 @@ import Alerts
 import Area exposing (Area)
 import Beach exposing (Beach, Selection)
 import Board exposing (Board)
+import Chat
 import Geo exposing (Point)
 import I18n exposing (Locale)
 import Language exposing (Language)
@@ -121,6 +122,7 @@ type alias DayEntry =
 type alias Model =
     { loc : Locale
     , catalogsPending : Int
+    , chat : Chat.Model
     , path : String
     , query : Query
     , areas : List Area
@@ -199,6 +201,7 @@ initial : Locale -> String -> Query -> Bool -> Model
 initial loc path query reducedMotion =
     { loc = loc
     , catalogsPending = List.length Language.all
+    , chat = Chat.initial
     , path = path
     , query = query
     , areas = []

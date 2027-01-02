@@ -27,6 +27,8 @@ data Config = Config
     -- | @MAROLA_DEV=1@: cookies without @Secure@ and the @__Host-@ prefix, and the GitHub URLs may be
     -- overridden. For the smoke script on plain HTTP and a fake GitHub; never set in production.
     dev :: Bool,
+    chatUpstream :: Maybe String,
+    chatTokenFile :: Maybe FilePath,
     githubClientId :: Maybe Text,
     -- | The file that holds the OAuth client secret. The secret itself is never in the environment.
     githubSecretFile :: Maybe FilePath,
@@ -81,6 +83,8 @@ fromEnv get = do
             studiesQuota = q,
             tiles = ti,
             dev = dev,
+            chatUpstream = if get "MAROLA_CHAT_ENABLED" == Just "1" then nonEmpty "MAROLA_CHAT_UPSTREAM" else Nothing,
+            chatTokenFile = nonEmpty "MAROLA_CHAT_TOKEN_FILE",
             githubClientId = T.pack <$> nonEmpty "MAROLA_GITHUB_CLIENT_ID",
             githubSecretFile = secret,
             githubBase = url "MAROLA_GITHUB_BASE" "https://github.com",
@@ -99,6 +103,9 @@ fromProcessEnv = do
           "MAROLA_STUDIES",
           "MAROLA_TILES",
           "MAROLA_DEV",
+          "MAROLA_CHAT_ENABLED",
+          "MAROLA_CHAT_UPSTREAM",
+          "MAROLA_CHAT_TOKEN_FILE",
           "MAROLA_GITHUB_CLIENT_ID",
           "MAROLA_GITHUB_CLIENT_SECRET_FILE",
           "MAROLA_GITHUB_BASE",

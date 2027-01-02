@@ -44,6 +44,29 @@ MAROLA_DEV=1 marola-server dev-account --login <name> --age-days <n>
 | `MAROLA_GITHUB_CLIENT_ID`, `MAROLA_GITHUB_CLIENT_SECRET_FILE` | the GitHub OAuth login; without them `/auth/github/login` offers the public-gist challenge, and the callback still answers 503 |
 | `MAROLA_DEV` | `1` on a developer's machine only: plain-HTTP cookies, GitHub URLs from `MAROLA_GITHUB_BASE` and `MAROLA_GITHUB_API_BASE`, and `dev-account` |
 
+## Chat
+
+Chat defaults to offline. For a local app listening on port 8787, run the site with
+`MAROLA_CHAT_ENABLED=1 MAROLA_CHAT_UPSTREAM=http://127.0.0.1:8787 MAROLA_DEV=1`.
+Open the page at `http://localhost:8080`. In production, omit dev mode, use a private
+upstream and set `MAROLA_CHAT_TOKEN_FILE` to the protected bearer credential shared with
+the app. Restart after rotating it. nginx must preserve the public Host and replace
+X-Forwarded-For with the client address.
+
+`GET /api/chat/health` checks the app without setting a cookie. `POST /api/chat` accepts
+JSON with a trimmed question of 1–500 characters, `lang` (`pt-BR` or `en`) and optional
+`scope` (`ocean` by default, or `repos`). Browsers must send a matching Origin or Referer.
+Each accepted question starts or reuses a signed chat session independent of the GitHub
+login. The cookie expires after 24 hours. After 30 minutes without a question, the next
+question starts a new session with a fresh cookie. The 20-second deadline includes
+waiting for the worker and calling the app. SQLite holds the question and response, including refusals and failed attempts.
+Only the identifiers, status and latency go to the chat log.
+
+Keep the database and its adjacent monthly salt outside the served directories. Exclude
+the salt from backups. Schedule `marola-server chat-prune --days 90` daily with the same
+`MAROLA_DB` as the service. It removes expired turns, inactive sessions and expired
+blocks, retaining only aggregate status counts for deleted turns.
+
 ## Behaviour worth knowing
 
 - `/tiles/<name>.pmtiles` is the one path that answers a `Range` (one range, 206 or 416), and it
