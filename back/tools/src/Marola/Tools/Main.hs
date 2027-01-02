@@ -14,6 +14,7 @@ import Marola.Tools.Smoke qualified as Smoke
 import Marola.Tools.SmokeBoard qualified as SmokeBoard
 import Marola.Tools.SmokeStudies qualified as SmokeStudies
 import Marola.Tools.SmokeSubmit qualified as SmokeSubmit
+import Marola.Tools.Water qualified as Water
 import Marola.Tools.WaveTrack qualified as WaveTrack
 import System.Environment (getArgs)
 import System.Exit (ExitCode (..), exitFailure, exitWith)
@@ -35,6 +36,7 @@ usage =
       "  smoke-studies <base> <key> <pdf> <sha256> <studies-dir>",
       "  smoke-submit <base> <pdf> <sha256>",
       "  smoke-board <base> <id> <sha256> <studies-dir> hidden|purged",
+      "  water-refresh <water-dir> refresh IMA and IAT snapshots",
       "  wave-sync <repository> <tracking-url> <public-dir> <work-dir> <experiment-name>",
       "  wave-sync-global <wave-dir> <tracking-url> <public-dir> <work-dir> <experiment-name>",
       "  wave-import <postgres-conninfo> <regional|global> <wave-dir>",
@@ -65,6 +67,7 @@ main =
     ("wave-import" : rest) -> WaveTrack.importMain rest
     ("wave-publish" : rest) -> WaveTrack.publishMain rest
     ("wave-sync-global" : rest) -> WaveTrack.syncGlobalMain rest
+    ["water-refresh", dir] -> Water.refresh dir
     ("wave-sync" : rest) -> WaveTrack.syncMain rest
     ("wave-track" : rest) -> WaveTrack.main rest
     _ -> hPutStrLn stderr usage >> exitFailure

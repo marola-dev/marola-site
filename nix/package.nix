@@ -145,6 +145,7 @@ stdenv.mkDerivation {
   passthru = {
     inherit pages server;
     windRefresh = true;
+    waterRefresh = true;
     wavePostgres = true;
     waveGlobalMlflow = true;
   };
