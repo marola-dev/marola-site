@@ -3,9 +3,9 @@ module View.Layers exposing (key, player, rail)
 {-| The rail of map layers and the key of the one on show.
 -}
 
-import Config
 import DateFmt
 import Html exposing (Html)
+import Html.Attributes
 import Html.Events
 import Html.Keyed
 import Icu
@@ -13,6 +13,7 @@ import Json.Decode as D
 import Layer exposing (Layer)
 import Model exposing (Model, Panel(..), WindState(..))
 import Msg exposing (Msg(..))
+import Playlist
 import Raster
 import Ui exposing (attr, cls, idAttr)
 import View.Alerts
@@ -21,9 +22,7 @@ import View.WaveKey
 import Words
 
 
-{-| The iframe exists only while the player is open, so Spotify is not contacted before a click. Spotify's
-compact embed carries its own link to the playlist, so the player is the iframe under a credit line
-that names both people who made the list (Spotify shows only the account that owns it). It sits beside
+{-| The iframe exists only while the player is open, so Spotify is not contacted before a click. The selector opens individual tracks. The original playlist link sits above it. The player sits beside
 the layer rail, above the attribution, not inside the rail's scrolling box (which clipped it to a
 sliver); the grip at its top edge drags it anywhere over the map: the drag lives in the update (Elm's
 own pointer subscriptions); only the moved pixels, which the CSP keeps out of inline styles, go
@@ -42,9 +41,19 @@ player model =
                 , Html.Events.preventDefaultOn "mousedown" (D.map2 PlayerDragStarted (D.field "pageX" D.int) (D.field "pageY" D.int) |> D.map (\m -> ( m, True )))
                 ]
                 []
-            , Html.p [ cls "credit" ] [ Html.text (Words.t model "player.credit") ]
+            , Html.div [ cls "player-info" ]
+                [ Html.a [ attr "href" Playlist.url, attr "target" "_blank", attr "rel" "noopener" ] [ Html.text "GREAT RESET ↗" ]
+                , Html.span [ cls "credit" ] [ Html.text (Words.t model "player.credit") ]
+                ]
+            , Html.select [ attr "aria-label" (Words.t model "player.label"), Html.Events.onInput TrackSelected ]
+                (List.map
+                    (\( trackId, label ) ->
+                        Html.option [ Html.Attributes.value trackId, Html.Attributes.selected (trackId == model.trackId) ] [ Html.text label ]
+                    )
+                    Playlist.tracks
+                )
             , Html.iframe
-                [ attr "src" Config.playlistEmbed
+                [ attr "src" ("https://open.spotify.com/embed/track/" ++ model.trackId ++ "?theme=0")
                 , attr "title" (Words.t model "player.label")
                 , attr "allow" "autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"
                 , attr "loading" "lazy"

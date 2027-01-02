@@ -1,4 +1,4 @@
-module Config exposing (areaCode, areaMinZoom, areaZoom, attributions, bandColour, enabledLayers, gibsAttribution, gibsTiles, maplibreModule, maplibreWorker, maxZoom, piabrota, playlistEmbed, pmtilesModule, repo, sourceLink, styleUrl, waterwayCasing, waterwayColour, waveDiffRamp, waveForecastRamp, waveMaxM, waveRamp, windRamp)
+module Config exposing (areaCode, areaMinZoom, areaZoom, attributions, bandColour, enabledLayers, gibsAttribution, gibsTiles, maplibreModule, maplibreWorker, maxZoom, piabrota, pmtilesModule, repo, sourceLink, styleUrl, waterwayCasing, waterwayColour, waveDiffRamp, waveForecastRamp, waveMaxM, waveRamp, windRamp)
 
 {-| The constants of the page: where the map comes from, which layers are live, and the colours
 MapLibre needs as values. Every colour here is a token of `style.css`.
@@ -71,14 +71,6 @@ areaMinZoom =
 maxZoom : Int
 maxZoom =
     17
-
-
-{-| GREAT RESET, the playlist Piabrota ART features. Loaded only once the visitor opens the
-player; the CSP's `frame-src` names this origin alone.
--}
-playlistEmbed : String
-playlistEmbed =
-    "https://open.spotify.com/embed/playlist/2hsuqvhCouatM8DtmKKl7U?theme=0"
 
 
 piabrota : String
