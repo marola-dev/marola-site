@@ -686,6 +686,7 @@ suite =
                 in
                 all
                     [ Expect.equal on.playlistOpen True
+                    , Expect.equal (Tuple.first (Update.update (TrackSelected "another") on)).trackId "another"
                     , Expect.equal effects []
                     , Expect.equal (Tuple.first (Update.update PlaylistPressed on)).playlistOpen False
                     ]

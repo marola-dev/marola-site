@@ -1679,6 +1679,9 @@ update message model =
         LanguagePicked language ->
             languagePicked model language
 
+        TrackSelected trackId ->
+            ( { model | trackId = trackId }, [] )
+
         PlaylistPressed ->
             ( { model | playlistOpen = not model.playlistOpen, playerOffset = ( 0, 0 ) }, [] )
 
