@@ -1,6 +1,8 @@
 module Main (main) where
 
 import BoardSpec qualified
+import ChatSpec qualified
+import ChatStoreSpec qualified
 import ContactSpec qualified
 import FileSpec qualified
 import HeaderSpec qualified
@@ -21,6 +23,8 @@ main = hspec $ do
   LimitSpec.spec
   FileSpec.spec
   TileSpec.spec
+  ChatSpec.spec
+  ChatStoreSpec.spec
   ContactSpec.spec
   SessionSpec.spec
   LoginSpec.spec

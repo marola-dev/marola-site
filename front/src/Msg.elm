@@ -3,6 +3,7 @@ module Msg exposing (FetchError(..), Fold(..), Loaded(..), Msg(..))
 import Alerts
 import Area exposing (Area)
 import Board exposing (Board)
+import Chat
 import Dict exposing (Dict)
 import Geo exposing (Point)
 import Language exposing (Language)
@@ -40,6 +41,7 @@ type Fold
 
 type Msg
     = CatalogLoaded Language (Result FetchError (Dict String String))
+    | ChatMessage Chat.Msg
     | AreasLoaded (Result FetchError (List Area))
     | LatestLoaded String (Result FetchError (List DayEntry))
     | BoardLoaded String String String (Result FetchError Loaded)

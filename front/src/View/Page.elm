@@ -11,6 +11,7 @@ import Ui exposing (attr, cls, idAttr)
 import View.Alerts
 import View.Bar
 import View.Card
+import View.Chat
 import View.Footer
 import View.Layers
 import View.List
@@ -154,5 +155,5 @@ view model =
             ]
 
          else
-            [ View.Nav.view model, View.Bar.tools model, stage model, View.Footer.view model ]
+            [ View.Nav.view model, View.Bar.tools model, stage model, View.Footer.view model, View.Chat.view model ]
         )

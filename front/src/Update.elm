@@ -8,6 +8,7 @@ import Alerts
 import Area exposing (Area)
 import Beach exposing (Beach, Selection(..))
 import Board exposing (Board)
+import Chat
 import Config
 import Dict exposing (Dict)
 import Effect exposing (Camera(..), Effect(..))
@@ -1370,12 +1371,12 @@ languagePicked model language =
             ( next, effects ) =
                 let
                     m =
-                        setParam { model | loc = { loc | language = language } } "lang" (Language.tag language)
+                        setParam { model | loc = { loc | language = language }, chat = Chat.initial } "lang" (Language.tag language)
                 in
                 sync m (trailEffects m ++ waterwayEffects m)
         in
         ( next
-        , [ StoreLanguage language, url next, SetDocument (Language.tag language) (I18n.t next.loc "title.map" []) ]
+        , [ CheckChat, StoreLanguage language, url next, SetDocument (Language.tag language) (I18n.t next.loc "title.map" []) ]
             ++ effects
         )
 
@@ -1479,6 +1480,12 @@ init env =
            )
         ++ wind
         ++ platformsEff
+        ++ (if Params.get env.query "embed" == Just "1" then
+                []
+
+            else
+                [ CheckChat ]
+           )
     )
 
 
@@ -1508,6 +1515,13 @@ place name one found =
 update : Msg -> Model -> ( Model, List Effect )
 update message model =
     case message of
+        ChatMessage msg ->
+            let
+                ( chat, effects ) =
+                    Chat.update model.loc.language msg model.chat
+            in
+            ( { model | chat = chat }, effects )
+
         CatalogLoaded language result ->
             catalogLoaded model language result
 

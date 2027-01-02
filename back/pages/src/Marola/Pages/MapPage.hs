@@ -12,10 +12,10 @@ import Marola.Pages.Language qualified as Language
 
 -- | The text of front/index.html's description; the rest are its translations.
 descriptionPt, descriptionEn, descriptionJa, descriptionZh :: Text
-descriptionPt = "Todas as praias da região ordenadas pelas condições de hoje e de amanhã: mar, vento, ondas, maré, qualidade da água e águas-vivas. Dados abertos e sem cookies."
-descriptionEn = "Every beach in the area ranked by today's and tomorrow's conditions: sea, wind, waves, tide, water quality and jellyfish. Open data, no cookies."
-descriptionJa = "今日と明日の海況で並べた地域のすべてのビーチ: 海、風、波、潮位、水質、クラゲ。公開データで、Cookieなし。"
-descriptionZh = "依今天與明天的海況排序的區域所有海灘: 海況、風、浪、潮汐、水質與水母。公開資料，無 Cookie。"
+descriptionPt = "Todas as praias da região ordenadas pelas condições de hoje e de amanhã: mar, vento, ondas, maré, qualidade da água e águas-vivas. Dados abertos."
+descriptionEn = "Every beach in the area ranked by today's and tomorrow's conditions: sea, wind, waves, tide, water quality and jellyfish. Open data."
+descriptionJa = "今日と明日の海況で並べた地域のすべてのビーチ: 海、風、波、潮位、水質、クラゲ。公開データ。"
+descriptionZh = "依今天與明天的海況排序的區域所有海灘: 海況、風、浪、潮汐、水質與水母。公開資料。"
 
 description :: Language -> Text
 description l = case l of

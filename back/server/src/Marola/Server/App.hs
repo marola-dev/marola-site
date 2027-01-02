@@ -35,6 +35,7 @@ import Data.Time.Clock.POSIX (getPOSIXTime)
 import Data.Typeable (typeOf)
 import Marola.Json
 import Marola.Layout qualified as Layout
+import Marola.Server.Chat qualified as Chat
 import Marola.Server.Config (Config (..))
 import Marola.Server.Contact qualified as Contact
 import Marola.Server.Files qualified as Files
@@ -97,13 +98,16 @@ newEnv config clock github logger = do
   general <- RateLimit.newWindow generalPermits 60
   tiles <- RateLimit.newWindow Tiles.permits 60
   strict <- RateLimit.newWindow strictPermits 600
-  pure Env {config = config, clock = clock, github = github, logger = logger, csrfKey = key, catalog = cat, keyRates = keyRates, general = general, tiles = tiles, strict = strict}
+  chat <- Chat.new config clock key logger
+  pure Env {chat = chat, config = config, clock = clock, github = github, logger = logger, csrfKey = key, catalog = cat, keyRates = keyRates, general = general, tiles = tiles, strict = strict}
 
 -- | Every endpoint; a request that matches none goes to the base map's tiles ('Tiles.prefix') or
 -- to the static files.
 routes :: [Route]
 routes =
-  [ Route "POST" "/contact" True (\env req _ -> Contact.handle env req),
+  [ Route "POST" "/api/chat" False (\env req _ -> env.chat req),
+    Route "GET" "/api/chat/health" False (\env req _ -> env.chat req),
+    Route "POST" "/contact" True (\env req _ -> Contact.handle env req),
     Route "POST" "/en/contact" True (\env req _ -> Contact.handle env req),
     Route "POST" "/ja/contact" True (\env req _ -> Contact.handle env req),
     Route "POST" "/zh-Hant/contact" True (\env req _ -> Contact.handle env req),

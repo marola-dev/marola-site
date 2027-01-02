@@ -45,6 +45,9 @@ library
     Marola.Server.Multipart
     Marola.Server.StudyApi
     Marola.Server.OpenApi
+    Marola.Server.Chat
+    Marola.Server.ChatStore
+    Marola.Server.ChatLimit
     Marola.Server.Contact
     Marola.Server.Web
     Marola.Server.Inbox
@@ -100,6 +103,8 @@ test-suite marola-server-test
     LimitSpec
     FileSpec
     TileSpec
+    ChatSpec
+    ChatStoreSpec
     ContactSpec
     SessionSpec
     LoginSpec

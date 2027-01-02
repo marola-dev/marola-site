@@ -11,6 +11,7 @@ import Area
 import Browser
 import Browser.Dom
 import Browser.Events
+import Chat
 import Config
 import Effect exposing (Effect(..))
 import Http
@@ -131,6 +132,28 @@ run effect =
     case effect of
         FetchCatalog language ->
             fetch (Catalog language)
+
+        CheckChat ->
+            Http.request
+                { method = "GET"
+                , headers = []
+                , url = "./api/chat/health"
+                , body = Http.emptyBody
+                , expect = Http.expectStringResponse (Result.withDefault False >> Chat.Health >> ChatMessage) (Chat.healthy >> Ok)
+                , timeout = Just 4000
+                , tracker = Nothing
+                }
+
+        AskChat lang payload ->
+            Http.request
+                { method = "POST"
+                , headers = []
+                , url = "./api/chat"
+                , body = Http.jsonBody payload
+                , expect = Http.expectStringResponse (Result.withDefault Chat.Offline >> Chat.Received lang >> ChatMessage) (Chat.response >> Ok)
+                , timeout = Just 25000
+                , tracker = Nothing
+                }
 
         FetchAreas ->
             fetch Areas

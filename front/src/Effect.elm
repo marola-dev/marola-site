@@ -4,6 +4,7 @@ module Effect exposing (Camera(..), Effect(..))
 one place that carries it out through the ports.
 -}
 
+import Json.Encode
 import Language exposing (Language)
 
 
@@ -20,6 +21,8 @@ type Camera
 
 type Effect
     = FetchCatalog Language
+    | CheckChat
+    | AskChat Language Json.Encode.Value
     | FetchAreas
     | FetchLatest String
     | FetchBoard String String String

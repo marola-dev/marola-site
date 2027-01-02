@@ -183,6 +183,15 @@ steps =
     ( 4,
       [ "alter table studies add column archive text"
       ]
+    ),
+    ( 5,
+      [ "create table chat_session (id text primary key, created_at text not null, last_seen text not null, ip_hash text not null, ua_hash text not null, lang text not null, turns integer not null, prompt_tokens integer, output_tokens integer)",
+        "create table chat_turn (id text primary key, session_id text not null references chat_session(id), at text not null, question text not null, answer text, sources_json text not null, model text, model_revision text, latency_ms integer not null, status text not null, prompt_tokens integer, output_tokens integer, scope text not null)",
+        "create index chat_turn_at on chat_turn(at)",
+        "create index chat_turn_session on chat_turn(session_id)",
+        "create table chat_block (ip_hash text primary key, until text not null, reason text)",
+        "create table chat_counts (status text primary key, turns integer not null)"
+      ]
     )
   ]
 

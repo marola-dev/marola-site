@@ -65,6 +65,7 @@ data Env = Env
   { config :: Config,
     clock :: IO UTCTime,
     github :: GithubHttp,
+    chat :: Request -> IO Response,
     logger :: Logger,
     csrfKey :: ByteString,
     catalog :: Catalog,

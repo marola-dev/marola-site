@@ -892,7 +892,8 @@ ok(new Set(areaIds).size === areaIds.length, AREAS_PATH + ': area ids are unique
   for (const [lang, cat] of Object.entries(CATALOGS)) {
     const shouty = Object.entries(cat).filter(([k, v]) => {
       if (/^dir\./.test(k)) return !/^[A-Z]{1,2}$/.test(v); // compass abbreviations, shown uppercase
-      const rest = CASE_OK.reduce((acc, w) => acc.split(w).join(''), v);
+      const copy = k.startsWith('chat.') ? v.replace(/\b(?:marolaGPT|IP)\b/g, '') : v;
+      const rest = CASE_OK.reduce((acc, w) => acc.split(w).join(''), copy);
       return rest !== rest.toLowerCase();
     }).map(([k]) => k);
     ok(shouty.length === 0, lang + '.json: every value is lowercase outside the allowlist', shouty.join(', '));
